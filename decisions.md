@@ -1,7 +1,12 @@
 # peukenneuker — decisions
 
 **Current direction:** small ASCII game about little acts of care, playable in the browser via
-GitHub Pages. Branches: dev (work) → stage (preview) → main (live).
+GitHub Pages. Branches, each with its own address: dev (/dev/, for me) → stage (/stage/, for clients and
+investors) → main (/, live and usable).
+
+## 2026-12-05 — dev gets its own address: /dev/
+dev is for me (work in progress), stage for clients and investors, main is the usable live
+game. The Pages workflow builds all three on any push to one of them.
 
 ## 2026-12-05 — The map is the house from the floorplan
 docs/floorplan.jpg (outside court, entry, main room with bureau, dining table, living area,

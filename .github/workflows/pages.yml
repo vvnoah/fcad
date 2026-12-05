@@ -1,12 +1,13 @@
 # Build the game for the web and publish it on GitHub Pages.
-#   main  -> https://<user>.github.io/peukenneuker/        (live)
-#   stage -> https://<user>.github.io/peukenneuker/stage/  (preview)
-# A push to either branch rebuilds both, so neither overwrites the other.
+#   main  -> https://<user>.github.io/peukenneuker/        (live: usable)
+#   stage -> https://<user>.github.io/peukenneuker/stage/  (for clients and investors)
+#   dev   -> https://<user>.github.io/peukenneuker/dev/    (for me: work in progress)
+# A push to any of them rebuilds all three, so none overwrites another.
 name: pages
 
 on:
   push:
-    branches: [main, stage]
+    branches: [main, stage, dev]
   workflow_dispatch:            # "Run workflow" button, handy from the phone
 
 permissions:
@@ -14,7 +15,7 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:                    # one deploy at a time (each run builds main + stage)
+concurrency:                    # one deploy at a time (each run builds main + stage + dev)
   group: pages
   cancel-in-progress: false     # finish the running deploy; the next one waits
 
@@ -40,21 +41,26 @@ jobs:
         with: { ref: main, path: main }
       - uses: actions/checkout@v4
         with: { ref: stage, path: stage }
+      - uses: actions/checkout@v4
+        with: { ref: dev, path: dev }
 
-      - name: Export main -> site/, stage -> site/stage/
+      - name: Export main -> site/, stage -> site/stage/, dev -> site/dev/
         run: |
           export_web() {   # $1 = project dir, $2 = output dir
             mkdir -p "$2"
             godot --headless --path "$1" --import
             godot --headless --path "$1" --export-release "Web" "$PWD/$2/index.html"
           }
-          # Give the stage build its own app name, so the two home-screen icons differ.
-          sed -i 's/^config\/name="\(.*\)"/config\/name="\1 (stage)"/' stage/project.godot
+          # Give stage and dev their own app name, so the home-screen icons differ.
+          for b in stage dev; do
+            sed -i "s/^config\/name=\"\(.*\)\"/config\/name=\"\1 ($b)\"/" $b/project.godot
+          done
           export_web main  site
           export_web stage site/stage
+          export_web dev   site/dev
           touch site/.nojekyll
           find site -maxdepth 2 -type f | sort
-          echo '--- manifests'; cat site/index.manifest.json site/stage/index.manifest.json
+          echo '--- manifests'; cat site/index.manifest.json site/stage/index.manifest.json site/dev/index.manifest.json
 
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
