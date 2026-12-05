@@ -1,0 +1,67 @@
+# Build the game for the web and publish it on GitHub Pages.
+#   main  -> https://<user>.github.io/peukenneuker/        (live)
+#   stage -> https://<user>.github.io/peukenneuker/stage/  (preview)
+# A push to either branch rebuilds both, so neither overwrites the other.
+name: pages
+
+on:
+  push:
+    branches: [main, stage]
+  workflow_dispatch:            # "Run workflow" button, handy from the phone
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:                    # never two deploys at once
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Godot + web export templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          curl -sSL "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o godot.zip
+          curl -sSL "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o templates.tpz
+          unzip -q godot.zip && mv Godot_v*_linux.x86_64 /usr/local/bin/godot
+          dir=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dir"
+          unzip -q -j templates.tpz 'templates/web_*' 'templates/version.txt' -d "$dir"   # only web templates
+          ls "$dir"
+
+      - uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - uses: actions/checkout@v4
+        with: { ref: stage, path: stage }
+
+      - name: Export main -> site/, stage -> site/stage/
+        run: |
+          export_web() {   # $1 = project dir, $2 = output dir
+            mkdir -p "$2"
+            godot --headless --path "$1" --import
+            godot --headless --path "$1" --export-release "Web" "$PWD/$2/index.html"
+          }
+          export_web main  site
+          export_web stage site/stage
+          touch site/.nojekyll
+          find site -maxdepth 2 -type f | sort
+
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
