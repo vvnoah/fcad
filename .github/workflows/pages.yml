@@ -14,9 +14,9 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:                    # never two deploys at once
+concurrency:                    # one deploy at a time (each run builds main + stage)
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false     # finish the running deploy; the next one waits
 
 env:
   GODOT_VERSION: 4.7.2
