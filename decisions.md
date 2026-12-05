@@ -3,6 +3,12 @@
 **Current direction:** small ASCII game about little acts of care, playable in the browser via
 GitHub Pages. Branches: dev (work) → stage (preview) → main (live).
 
+## 2026-12-05 — Landscape, mobile-game style touch controls
+Phone is held sideways: map in the middle, D-pad bottom-left, E bottom-right, floating on top.
+TouchScreenButton for multi-touch (walk + E together). iOS Safari can't lock orientation, so
+portrait shows "Turn your phone sideways". ^ circles the @ to show facing; @ itself never moves
+off its spot. Base size 854x480 (replaces 480x800 portrait).
+
 ## 2026-12-05 — Phone controls: on-screen D-pad + E, only on touch devices
 Shown when DisplayServer.is_touchscreen_available(). You now face the way you walk, so E works
 without separate "look" keys. Base size 480x800 so the map stays readable on a phone held upright.

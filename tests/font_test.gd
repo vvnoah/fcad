@@ -1,10 +1,10 @@
 extends SceneTree
 # Every Label/Button must resolve to the bundled font (web has no system fallback).
 func _initialize() -> void:
-	var main = load("res://main.gd").new()
+	var main = load("res://main.tscn").instantiate()
+	main.touch = true                       # headless has no touchscreen; pretend
 	root.add_child(main)
 	await process_frame
-	main.add_child(main._build_touch_controls())   # headless has no touchscreen, so add them by hand
 	await process_frame
 	var font = load("res://fonts/LiberationMono-Regular.ttf")
 	var bad := 0
