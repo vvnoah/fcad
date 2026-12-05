@@ -4,6 +4,10 @@
 GitHub Pages. Branches, each with its own address: dev (/dev/, for me) → stage (/stage/, for clients and
 investors) → main (/, live and usable).
 
+## 2026-12-05 — Hallway and bedroom east of the entry
+From the start you face a door: a short hallway leads to a bedroom with a bed. The bed restores
+all energy; a chair now gives +1, so resting well means going to bed.
+
 ## 2026-12-05 — Solid colours instead of ASCII
 The map stays text in main.gd (easy to edit), but world/map_view.gd draws each character as a
 coloured square; lamps and switches draw themselves (draw_on). Squares grow to fit the screen

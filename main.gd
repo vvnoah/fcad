@@ -2,7 +2,8 @@ extends Control
 
 const GAME_FONT := preload("res://fonts/LiberationMono-Regular.ttf")
 # The house, from docs/floorplan.jpg. # wall  - window  | closed door  = open door
-# : outside court (enclosed: only way in or out is the entry door)  D bureau  T table  h chair  ~ carpet  o person  ! cigarette butt
+# : outside court (enclosed: only way in or out is the entry door)  D bureau  T table  h chair  ~ carpet  B bed
+# o person  ! cigarette butt.  Entry → hallway (east) → bedroom (south-east).
 # The kitchen (left) is dark: its lights and switch live in world/rooms/kitchen.tscn.
 const MAP_ROWS := [
 	"            ##################",
@@ -10,18 +11,18 @@ const MAP_ROWS := [
 	"            #:::::o::::::::::#",
 	"            #:::::::::::::!::#",
 	"#############-------#|########",
-	"#......DDDD.........|..#      ",
-	"#|####........~~~~..####      ",
-	"#....#..TT...~~~~~~.#         ",
-	"#....#.hTTh.~~hTTh~~#         ",
-	"#....#..TT..~~~~~~~~#         ",
-	"#....|.......o~~~~~.#         ",
-	"#....#........~~~~..#         ",
-	"######--------------#         ",
+	"#......DDDD.........|..|.....#",
+	"#|####........~~~~..########|#",
+	"#....#..TT...~~~~~~.#........#",
+	"#....#.hTTh.~~hTTh~~#........#",
+	"#....#..TT..~~~~~~~~#.....BB.#",
+	"#....|.......o~~~~~.#.....BB.#",
+	"#....#........~~~~..#.....BB.#",
+	"######--------------##########",
 ]
 const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const MOVE_SPEED := 5.0
-const SOLID := ["#", "|", "-", " ", "D", "T", "h", "o"]   # you can't walk into these
+const SOLID := ["#", "|", "-", " ", "D", "T", "h", "o", "B"]   # you can't walk into these
 const ROOM_SCENE := preload("res://world/rooms/kitchen.tscn")
 const OBJECTS := ["o", "!"]   # stand on a floor; ground_at() finds which floor
 # What E says about things that only need looking at.
@@ -283,7 +284,7 @@ func _interact() -> void:
 			message = "You pocket a cigarette butt. One small patch of pavement feels cared for."
 		"o":
 			if energy <= 0:
-				message = "You're too drained to talk. Find a chair and sit for a while."
+				message = "You're too drained to talk. Go to bed, or sit for a moment."
 			else:
 				energy -= 1
 				conversations += 1
@@ -295,8 +296,11 @@ func _interact() -> void:
 			world[target.y][target.x] = "|"
 			message = "You close the door behind you."
 		"h":
+			energy = mini(energy + 1, 5)
+			message = "You sit down for a moment. A little more room for the world. (+1 energy)"
+		"B":
 			energy = 5
-			message = "You sit down for a while. A little more room for the world again. Energy restored."
+			message = "You sleep, and wake with a little more room for the world. Energy restored."
 		_:
 			message = LOOK.get(tile_char, "")
 	_render()

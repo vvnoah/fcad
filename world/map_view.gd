@@ -18,6 +18,7 @@ const COLORS := {
 	"D": Color("#5e4129"),   # bureau
 	"T": Color("#7a5532"),   # table
 	"h": Color("#b08552"),   # chair
+	"B": Color("#d8d3c4"),   # bed
 }
 const DARK := Color("#161b18")     # a floor tile no light reaches
 const PERSON := Color("#4f7a5a")
