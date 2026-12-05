@@ -5,15 +5,15 @@ func _initialize() -> void:
 	root.add_child(main)
 	await process_frame
 	var spot := Vector2i(2, 9)   # a kitchen floor tile
-	var drawn = func(cell: Vector2i) -> String: return main.map_label.text.split("\n")[cell.y][cell.x]
-	print("dark at start: kitchen floor drawn as '%s' %s" % [drawn.call(spot), "ok" if drawn.call(spot) == " " else "WRONG"])
+	var dark = func(cell: Vector2i) -> bool: return main.map_view.color_at(cell) == MapView.DARK
+	print("dark at start: %s" % ("ok" if dark.call(spot) else "WRONG"))
 	main.player = Vector2(4.5, 10.5); main.facing = 2   # just in from the side door, facing the switch
 	main._interact()
 	var lamps = [main.room.get_node("Lamp1"), main.room.get_node("Lamp2")]
 	var on: bool = lamps.all(func(l): return l.is_on)
-	print("after E: both lamps on %s, floor drawn as '%s' %s — %s" % [on, drawn.call(spot), "ok" if on and drawn.call(spot) == "." else "WRONG", main.message])
+	print("after E: both lamps on %s, floor lit %s — %s" % [on, "ok" if on and not dark.call(spot) else "WRONG", main.message])
 	main._interact()
 	var off: bool = lamps.all(func(l): return not l.is_on)
-	print("E again: both off %s, floor '%s' %s" % [off, drawn.call(spot), "ok" if off and drawn.call(spot) == " " else "WRONG"])
-	print("outside the kitchen stays lit: '%s' %s" % [drawn.call(Vector2i(7, 5)), "ok" if drawn.call(Vector2i(7, 5)) == "D" else "WRONG"])
+	print("E again: both off %s, floor dark %s" % [off, "ok" if off and dark.call(spot) else "WRONG"])
+	print("outside the kitchen stays lit (bureau colour): %s" % ("ok" if main.map_view.color_at(Vector2i(7, 5)) == MapView.COLORS["D"] else "WRONG"))
 	quit()

@@ -20,14 +20,23 @@ const MAP_ROWS := [
 	"######--------------#         ",
 ]
 const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
-const MAP_FONT_SIZE := 22
 const MOVE_SPEED := 5.0
 const SOLID := ["#", "|", "-", " ", "D", "T", "h", "o"]   # you can't walk into these
 const ROOM_SCENE := preload("res://world/rooms/kitchen.tscn")
+const OBJECTS := ["o", "!"]   # stand on a floor; ground_at() finds which floor
+# What E says about things that only need looking at.
+const LOOK := {
+	"#": "Solid wall.",
+	"-": "A window. Outside, the light is changing.",
+	"D": "Your bureau. Papers waiting for a better day.",
+	"T": "A table. Room for more than one.",
+	"~": "The carpet in the living area. Soft underfoot.",
+	":": "The outside court. Tiles, a drain, a bit of sky.",
+	".": "Nothing here needs your attention right now.",
+}
 
 var world: Array = []
 var room: Room             # lights + switches; see world/rooms/kitchen.tscn
-var tile := Vector2.ZERO   # size of one map character, measured from the font in _ready()
 var player := Vector2(21.5, 5.5)   # in the entry, just in from the court
 var facing := 1            # index into DIRECTIONS: 0 up, 1 right, 2 down, 3 left
 var energy := 5
@@ -36,10 +45,7 @@ var conversations := 0
 var held := Vector2.ZERO   # direction held on the on-screen D-pad
 var message := "Home. The little things still need doing."
 var touch := false
-var map_label: Label
-var map_view: Control
-var player_marker: Label
-var facing_marker: Label
+var map_view: MapView      # draws the map in solid colours; see world/map_view.gd
 var status_label: Label
 var message_label: Label
 var rotate_hint: Control
@@ -53,8 +59,6 @@ func _ready() -> void:
 		world.append(cells)
 	room = ROOM_SCENE.instantiate()
 	add_child(room)
-	# Measure one character instead of hardcoding it, so @ lines up with the map exactly.
-	tile = Vector2(GAME_FONT.get_char_size("#".unicode_at(0), MAP_FONT_SIZE).x, GAME_FONT.get_height(MAP_FONT_SIZE))
 	touch = touch or DisplayServer.is_touchscreen_available()   # tests can switch it on
 	_build_ui()
 	if touch:
@@ -98,23 +102,16 @@ func _build_ui() -> void:
 	status_label = _label("", 14, Color("#d9e2d0"))
 	top.add_child(status_label)
 
-	map_view = Control.new()
-	map_view.custom_minimum_size = tile * Vector2(MAP_ROWS[0].length(), MAP_ROWS.size())
+	map_view = MapView.new()
+	map_view.main = self
 	map_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	map_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_view.gui_input.connect(_on_map_gui_input)
 	column.add_child(map_view)
-	map_label = _label("", MAP_FONT_SIZE, Color("#d9e2d0"))
-	map_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	map_view.add_child(map_label)
-	player_marker = _marker("@")
-	facing_marker = _marker("^")
-	facing_marker.add_theme_color_override("font_color", Color("#7fc4d9"))
 
 	message_label = _label("", 15, Color("#e8c98c"))
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message_label.custom_minimum_size.x = map_view.custom_minimum_size.x
 	message_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(message_label)
 
@@ -142,19 +139,18 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	return label
 
-# A one-character label exactly one tile big, centred, so it can rotate around its middle.
-func _marker(glyph: String) -> Label:
-	var label := _label(glyph, MAP_FONT_SIZE, Color("#e8c98c"))
-	label.size = tile
-	label.pivot_offset = tile / 2
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	map_view.add_child(label)
-	return label
-
 func _on_viewport_resized() -> void:
-	var view := get_viewport_rect().size
+	_fit(get_viewport_rect().size)
+
+# Make the squares as big as the screen allows: leave room for the title and message
+# above and below, and on touch screens for the D-pad and E button left and right.
+func _fit(view: Vector2) -> void:
+	var cols: int = MAP_ROWS[0].length()
+	var free := Vector2(view.x - (500.0 if touch else 24.0), view.y - 150.0)
+	map_view.tile = floorf(clampf(minf(free.x / cols, free.y / MAP_ROWS.size()), 8.0, 48.0))
+	map_view.custom_minimum_size = map_view.tile * Vector2(cols, MAP_ROWS.size())
+	message_label.custom_minimum_size.x = maxf(map_view.custom_minimum_size.x, 320.0)
+	map_view.queue_redraw()
 	rotate_hint.visible = touch and view.x < view.y
 	if touch:
 		_place_touch_controls(view)
@@ -246,15 +242,14 @@ func _process(delta: float) -> void:
 			player.x = next_position.x
 		elif _can_occupy(Vector2(player.x, next_position.y)):
 			player.y = next_position.y
-	_place_markers()
+	map_view.queue_redraw()
 
-# @ sits on the player; ^ circles around it, pointing where you face.
-func _place_markers() -> void:
-	var centre := player * tile
-	player_marker.position = centre - tile / 2
-	var dir := Vector2(DIRECTIONS[facing])
-	facing_marker.position = centre + dir * Vector2(tile.x * 0.9, tile.y * 0.6) - tile / 2
-	facing_marker.rotation = facing * PI / 2   # 0 up, 90° right, 180° down, 270° left
+# The floor under a person or a butt: the tile to its left (court, carpet or floor).
+func ground_at(cell: Vector2i) -> String:
+	var c: String = world[cell.y][cell.x]
+	if c in OBJECTS and cell.x > 0:
+		return ground_at(cell - Vector2i(1, 0))
+	return c
 
 func _can_occupy(spot: Vector2) -> bool:
 	var cell := Vector2i(floori(spot.x), floori(spot.y))
@@ -265,7 +260,7 @@ func _can_occupy(spot: Vector2) -> bool:
 
 func _on_map_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		var offset: Vector2 = event.position - player * tile
+		var offset: Vector2 = event.position - player * map_view.tile
 		if absf(offset.x) > absf(offset.y):
 			facing = 1 if offset.x > 0 else 3
 		else:
@@ -283,7 +278,7 @@ func _interact() -> void:
 	var tile_char: String = world[target.y][target.x]
 	match tile_char:
 		"!":
-			world[target.y][target.x] = "."
+			world[target.y][target.x] = ground_at(target - Vector2i(1, 0))   # court stays court
 			litter += 1
 			message = "You pocket a cigarette butt. One small patch of pavement feels cared for."
 		"o":
@@ -302,38 +297,11 @@ func _interact() -> void:
 		"h":
 			energy = 5
 			message = "You sit down for a while. A little more room for the world again. Energy restored."
-		"#":
-			message = "Solid wall."
-		"-":
-			message = "A window. Outside, the light is changing."
-		"D":
-			message = "Your bureau. Papers waiting for a better day."
-		"T":
-			message = "A table. Room for more than one."
-		"~":
-			message = "The carpet in the living area. Soft underfoot."
-		":":
-			message = "The outside court. Tiles, a drain, a bit of sky."
-		".":
-			message = "Nothing here needs your attention right now."
+		_:
+			message = LOOK.get(tile_char, "")
 	_render()
 
 func _render() -> void:
-	# Things (lamps, switches) are drawn over the map; unlit cells are drawn blank.
-	var rows: Array[String] = []
-	for y in world.size():
-		var row := ""
-		for x in world[y].size():
-			var cell := Vector2i(x, y)
-			var thing := room.thing_at(cell)
-			if thing:
-				row += thing.glyph()
-			elif room.is_lit(cell):
-				row += world[y][x]
-			else:
-				row += " "
-		rows.append(row)
-	map_label.text = "\n".join(rows)
-	_place_markers()
+	map_view.queue_redraw()
 	status_label.text = "Energy %s   Butts %d   Chats %d" % ["●".repeat(energy) + "○".repeat(5 - energy), litter, conversations]
 	message_label.text = message

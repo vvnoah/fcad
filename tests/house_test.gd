@@ -16,4 +16,7 @@ func _initialize() -> void:
 	main.player = Vector2(6.5, 8.5); main.facing = 1   # facing a dining chair
 	main._interact()
 	print("chair restores energy: %d %s" % [main.energy, "ok" if main.energy == 5 else "WRONG"])
+	main.player = Vector2(13.5, 1.5); main.facing = 1   # butt at (14,1) in the court
+	main._interact()
+	print("butt picked up, court stays court: %s" % ("ok" if main.world[1][14] == ":" else "WRONG " + main.world[1][14]))
 	quit()

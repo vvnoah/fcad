@@ -17,7 +17,7 @@ func _initialize() -> void:
 		main.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		main.position = Vector2.ZERO
 		main.size = view
-		main._place_touch_controls(view)
+		main._fit(view)
 		await process_frame
 		var map_rect: Rect2 = main.map_view.get_global_rect()
 		var msg: Rect2 = main.message_label.get_global_rect()
@@ -28,5 +28,5 @@ func _initialize() -> void:
 			var r := Rect2(btn.position - btn.shape.size / 2, btn.shape.size)
 			if not Rect2(Vector2.ZERO, view).encloses(r): bad.append(key + " off screen")
 			if r.intersects(map_rect): bad.append(key + " covers map")
-		print("%-6s %s %s  map x %d-%d%s" % ["ok" if bad.is_empty() else "WRONG", screen, view, map_rect.position.x, map_rect.end.x, "" if bad.is_empty() else "  " + ", ".join(bad)])
+		print("%-6s %s %s  squares %dpx, map x %d-%d%s" % ["ok" if bad.is_empty() else "WRONG", screen, view, main.map_view.tile, map_rect.position.x, map_rect.end.x, "" if bad.is_empty() else "  " + ", ".join(bad)])
 	quit()

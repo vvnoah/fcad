@@ -4,6 +4,11 @@
 GitHub Pages. Branches, each with its own address: dev (/dev/, for me) → stage (/stage/, for clients and
 investors) → main (/, live and usable).
 
+## 2026-12-05 — Solid colours instead of ASCII
+The map stays text in main.gd (easy to edit), but world/map_view.gd draws each character as a
+coloured square; lamps and switches draw themselves (draw_on). Squares grow to fit the screen
+(21 px on an iPhone 12 mini in landscape). Measure code with ~/ai/bin/code-stats.
+
 ## 2026-12-05 — dev gets its own address: /dev/
 dev is for me (work in progress), stage for clients and investors, main is the usable live
 game. The Pages workflow builds all three on any push to one of them.

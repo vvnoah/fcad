@@ -13,5 +13,11 @@ func interact() -> String:
 	toggled.emit(is_on)
 	return "Click. The lights come on." if is_on else "Click. Darkness again."
 
-func glyph() -> String:
-	return "s"
+# How a switch looks: a small plate with a lever, up when on.
+func draw_on(canvas: CanvasItem, rect: Rect2) -> void:
+	var plate := rect.grow(-rect.size.x * 0.25)
+	canvas.draw_rect(plate, Color("#e6e2d6"))
+	var lever := Rect2(plate.position + Vector2(plate.size.x * 0.35, 0), Vector2(plate.size.x * 0.3, plate.size.y * 0.5))
+	if not is_on:
+		lever.position.y += plate.size.y * 0.5
+	canvas.draw_rect(lever, Color("#3b403b"))
