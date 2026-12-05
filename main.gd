@@ -26,6 +26,7 @@ var facing := 1
 var energy := 5
 var litter := 3
 var conversations := 0
+var held := Vector2.ZERO   # direction held on the on-screen D-pad
 var message := "A quiet street. The little things still need doing."
 var map_label: Label
 var map_view: Control
@@ -44,16 +45,16 @@ func _ready() -> void:
 	set_process(true)
 
 func _build_ui() -> void:
+	# MarginContainer gives the screen edge some room; the VBox stacks everything inside it.
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		margin.add_theme_constant_override(side, 16)
+	add_child(margin)
 	var outer := VBoxContainer.new()
-	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	outer.add_theme_constant_override("separation", 12)
 	outer.add_theme_font_override("font", GAME_FONT)
-	outer.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	add_child(outer)
-	outer.add_theme_constant_override("margin_left", 24)
-	outer.add_theme_constant_override("margin_top", 24)
-	outer.add_theme_constant_override("margin_right", 24)
-	outer.add_theme_constant_override("margin_bottom", 24)
+	margin.add_child(outer)
 
 	var title := Label.new()
 	title.text = "PEUKENNEUKER  /  LITTLE ACTS"
@@ -92,11 +93,59 @@ func _build_ui() -> void:
 	message_label.add_theme_color_override("font_color", Color("#e8c98c"))
 	outer.add_child(message_label)
 
+	var touch := DisplayServer.is_touchscreen_available()
 	var help := Label.new()
-	help.text = "Move: ZQSD / arrows     Look: HJKL or click     E: interact in front     Esc: quit"
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if touch:
+		help.text = "Hold the arrows to walk; you face where you walk. Tap the map to look. E: interact with what's in front."
+	else:
+		help.text = "Move: ZQSD / arrows     Look: HJKL or click     E: interact in front     Esc: quit"
 	help.add_theme_font_size_override("font_size", 14)
 	help.add_theme_color_override("font_color", Color("#91a18e"))
 	outer.add_child(help)
+	if touch:
+		outer.add_child(_build_touch_controls())
+
+# On-screen D-pad + E button for phones. Holding an arrow adds to `held`,
+# which _process treats exactly like a pressed key.
+func _build_touch_controls() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	var pad := GridContainer.new()
+	pad.columns = 3
+	# 3x3 grid; "" = empty cell. Arrows are WGL4 glyphs, so the bundled font has them.
+	var layout := [["", "▲", ""], ["◄", "", "►"], ["", "▼", ""]]
+	var dirs := {"▲": Vector2.UP, "◄": Vector2.LEFT, "►": Vector2.RIGHT, "▼": Vector2.DOWN}
+	for line in layout:
+		for glyph in line:
+			if glyph == "":
+				var gap := Control.new()
+				gap.custom_minimum_size = Vector2(64, 64)
+				pad.add_child(gap)
+				continue
+			var button := _touch_button(glyph)
+			var dir: Vector2 = dirs[glyph]
+			button.button_down.connect(func(): held += dir)
+			button.button_up.connect(func(): held -= dir)
+			pad.add_child(button)
+	row.add_child(pad)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	var act := _touch_button("E")
+	act.custom_minimum_size = Vector2(96, 96)
+	act.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	act.pressed.connect(_interact)
+	row.add_child(act)
+	return row
+
+func _touch_button(text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(64, 64)
+	button.focus_mode = Control.FOCUS_NONE   # don't steal keyboard focus
+	button.add_theme_font_size_override("font_size", 28)
+	return button
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -115,8 +164,14 @@ func _process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): motion.y += 1.0
 	if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_LEFT): motion.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): motion.x += 1.0
+	motion += held                      # on-screen D-pad
 	if motion.length_squared() > 0.0:
 		motion = motion.normalized()
+		# Face the way you walk (strongest axis wins), so E hits what's ahead.
+		if absf(motion.x) > absf(motion.y):
+			facing = 1 if motion.x > 0 else 3
+		else:
+			facing = 0 if motion.y < 0 else 2
 		var next_position := player + motion * MOVE_SPEED * delta
 		if _can_occupy(next_position):
 			player = next_position
