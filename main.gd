@@ -2,7 +2,7 @@ extends Control
 
 const GAME_FONT := preload("res://fonts/LiberationMono-Regular.ttf")
 # The house, from docs/floorplan.jpg. # wall  - window  | closed door  = open door
-# : outside court  D bureau  T table  h chair  ~ carpet  o person  ! cigarette butt
+# : outside court (enclosed: only way in or out is the entry door)  D bureau  T table  h chair  ~ carpet  o person  ! cigarette butt
 # The kitchen (left) is dark: its lights and switch live in world/rooms/kitchen.tscn.
 const MAP_ROWS := [
 	"            ##################",

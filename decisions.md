@@ -9,7 +9,7 @@ dev is for me (work in progress), stage for clients and investors, main is the u
 game. The Pages workflow builds all three on any push to one of them.
 
 ## 2026-12-05 — The map is the house from the floorplan
-docs/floorplan.jpg (outside court, entry, main room with bureau, dining table, living area,
+docs/floorplan.jpg (enclosed outside court, reached only through the entry; main room with bureau, dining table, living area,
 kitchen as its own room) scaled to 30x13 so it fits next to the touch controls. Furniture,
 windows and people block you. The kitchen is the dark room with the switch. No bed: sitting
 on a chair restores energy.
