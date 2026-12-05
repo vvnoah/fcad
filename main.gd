@@ -19,8 +19,10 @@ const MAP_ROWS := [
 const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const MAP_FONT_SIZE := 22
 const MOVE_SPEED := 5.0
+const ROOM_SCENE := preload("res://world/rooms/back_room.tscn")
 
 var world: Array = []
+var room: Room             # lights + switches; see world/rooms/back_room.tscn
 var tile := Vector2.ZERO   # size of one map character, measured from the font in _ready()
 var player := Vector2(3.5, 6.5)
 var facing := 1            # index into DIRECTIONS: 0 up, 1 right, 2 down, 3 left
@@ -45,6 +47,8 @@ func _ready() -> void:
 		for x in range(row.length()):
 			cells.append(row.substr(x, 1))
 		world.append(cells)
+	room = ROOM_SCENE.instantiate()
+	add_child(room)
 	# Measure one character instead of hardcoding it, so @ lines up with the map exactly.
 	tile = Vector2(GAME_FONT.get_char_size("#".unicode_at(0), MAP_FONT_SIZE).x, GAME_FONT.get_height(MAP_FONT_SIZE))
 	touch = touch or DisplayServer.is_touchscreen_available()   # tests can switch it on
@@ -267,6 +271,11 @@ func _interact() -> void:
 	var target: Vector2i = Vector2i(floori(player.x), floori(player.y)) + DIRECTIONS[facing]
 	if target.x < 0 or target.y < 0 or target.y >= world.size() or target.x >= world[0].size():
 		return
+	var thing := room.thing_at(target)   # a switch or lamp handles E itself
+	if thing:
+		message = thing.interact()
+		_render()
+		return
 	var tile_char: String = world[target.y][target.x]
 	match tile_char:
 		"!":
@@ -296,9 +305,20 @@ func _interact() -> void:
 	_render()
 
 func _render() -> void:
+	# Things (lamps, switches) are drawn over the map; unlit cells are drawn blank.
 	var rows: Array[String] = []
-	for row in world:
-		rows.append("".join(row))
+	for y in world.size():
+		var row := ""
+		for x in world[y].size():
+			var cell := Vector2i(x, y)
+			var thing := room.thing_at(cell)
+			if thing:
+				row += thing.glyph()
+			elif room.is_lit(cell):
+				row += world[y][x]
+			else:
+				row += " "
+		rows.append(row)
 	map_label.text = "\n".join(rows)
 	_place_markers()
 	status_label.text = "Energy %s   Butts %d   Chats %d" % ["●".repeat(energy) + "○".repeat(5 - energy), litter, conversations]
