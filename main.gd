@@ -45,6 +45,10 @@ func _ready() -> void:
 	set_process(true)
 
 func _build_ui() -> void:
+	# One theme font for everything. Per-node font overrides don't reach child nodes, and
+	# on the web there are no system fonts to fall back on, so symbols like ▲ ● need this.
+	theme = Theme.new()
+	theme.default_font = GAME_FONT
 	# MarginContainer gives the screen edge some room; the VBox stacks everything inside it.
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
