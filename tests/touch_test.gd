@@ -20,7 +20,7 @@ func _initialize() -> void:
 		print("facing %d: ^ offset %s  rotation %d°  @ still %s" % [f, rel.round(), roundi(rad_to_deg(main.facing_marker.rotation)), "ok" if main.player_marker.position == at else "WRONG"])
 	# E while walking: both buttons pressed at once (multi-touch)
 	b["right"].pressed.emit()
-	main.player = Vector2(6.5, 4.5); main.facing = 1   # '!' is at (7,4)
+	main.player = Vector2(13.5, 2.5); main.facing = 1   # '!' is at (14,2) in the koer
 	var before: int = main.litter
 	b["act"].pressed.emit()
 	print("E while holding ►: litter %d -> %d %s" % [before, main.litter, "ok" if main.litter == before + 1 else "WRONG"])

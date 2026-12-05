@@ -1,36 +1,40 @@
 extends Control
 
 const GAME_FONT := preload("res://fonts/LiberationMono-Regular.ttf")
+# The house, from docs/floorplan.jpg. # wall  - window  | closed door  = open door
+# : koer (courtyard)  K kitchen counter  D bureau  T table  ~ living rug  Z bed
+# o person  ! cigarette butt.  Lights and switches live in world/rooms/back_room.tscn.
 const MAP_ROWS := [
-	"##############################",
-	"#..............#.............#",
-	"#..Z...........|.............#",
-	"#..............|.............#",
-	"#......!.......|......o......#",
-	"#..............|.............#",
-	"#..o...........=.............#",
-	"#..............|.............#",
-	"#..............|.......!.....#",
-	"#..............|.............#",
-	"#..............#.............#",
-	"#............................#",
-	"##############################",
+	"           ###################",
+	"           #:::::::::::::!:::#",
+	"           #::!:::::o::::::::#",
+	"           #:::::::::::::::::#",
+	"############-------##|########",
+	"#......DDDD...~~~..#...#.....#",
+	"#K...........~~~~~.|...|.....#",
+	"#K......TTT.~~~~~~~#...#.....#",
+	"#K......TTT.~~~~~~~#...#.....#",
+	"#K......TTT.~~~~o~~#...#.....#",
+	"#KKKK........~~~~~.#...#...Z.#",
+	"#.............~~~..#...#.....#",
+	"#------------------###########",
 ]
 const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const MAP_FONT_SIZE := 22
 const MOVE_SPEED := 5.0
+const SOLID := ["#", "|", "-", " ", "K", "D", "T", "o", "Z"]   # you can't walk into these
 const ROOM_SCENE := preload("res://world/rooms/back_room.tscn")
 
 var world: Array = []
 var room: Room             # lights + switches; see world/rooms/back_room.tscn
 var tile := Vector2.ZERO   # size of one map character, measured from the font in _ready()
-var player := Vector2(3.5, 6.5)
+var player := Vector2(21.5, 10.5)   # in the hall
 var facing := 1            # index into DIRECTIONS: 0 up, 1 right, 2 down, 3 left
 var energy := 5
 var litter := 0
 var conversations := 0
 var held := Vector2.ZERO   # direction held on the on-screen D-pad
-var message := "A quiet street. The little things still need doing."
+var message := "Home. The little things still need doing."
 var touch := false
 var map_label: Label
 var map_view: Control
@@ -257,7 +261,7 @@ func _can_occupy(spot: Vector2) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.y >= world.size() or cell.x >= world[0].size():
 		return false
 	var tile_char: String = world[cell.y][cell.x]
-	return tile_char != "#" and tile_char != "|"
+	return not tile_char in SOLID
 
 func _on_map_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
@@ -300,6 +304,18 @@ func _interact() -> void:
 			message = "You sleep, and wake with a little more room for the world. Energy restored."
 		"#":
 			message = "Solid wall."
+		"-":
+			message = "A window. Outside, the light is changing."
+		"K":
+			message = "The kitchen counter. A kettle, a few crumbs."
+		"D":
+			message = "Your bureau. Papers waiting for a better day."
+		"T":
+			message = "The table. Room for more than one."
+		"~":
+			message = "The living room. Soft underfoot."
+		":":
+			message = "The koer. Tiles, a drain, a bit of sky."
 		".":
 			message = "Nothing here needs your attention right now."
 	_render()

@@ -3,6 +3,11 @@
 **Current direction:** small ASCII game about little acts of care, playable in the browser via
 GitHub Pages. Branches: dev (work) → stage (preview) → main (live).
 
+## 2026-12-05 — The map is the house from the floorplan
+docs/floorplan.jpg (koer, kitchen, bureau, table, living, hall, back room) scaled to 30x13 so it
+still fits next to the touch controls. Furniture, windows, people and the bed now block you.
+Back room = the dark room with the switch; the bed is there.
+
 ## 2026-12-05 — Components in core/, rooms in world/, wired by signals
 Small parts (core/light, core/interaction) know nothing about each other. A room scene
 (world/rooms/*.tscn) places them and connects their signals. Folders appear when the code
