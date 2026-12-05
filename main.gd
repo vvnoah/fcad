@@ -2,33 +2,33 @@ extends Control
 
 const GAME_FONT := preload("res://fonts/LiberationMono-Regular.ttf")
 # The house, from docs/floorplan.jpg. # wall  - window  | closed door  = open door
-# : koer (courtyard)  K kitchen counter  D bureau  T table  ~ living rug  Z bed
-# o person  ! cigarette butt.  Lights and switches live in world/rooms/back_room.tscn.
+# : outside court  D bureau  T table  h chair  ~ carpet  o person  ! cigarette butt
+# The kitchen (left) is dark: its lights and switch live in world/rooms/kitchen.tscn.
 const MAP_ROWS := [
-	"           ###################",
-	"           #:::::::::::::!:::#",
-	"           #::!:::::o::::::::#",
-	"           #:::::::::::::::::#",
-	"############-------##|########",
-	"#......DDDD...~~~..#...#.....#",
-	"#K...........~~~~~.|...|.....#",
-	"#K......TTT.~~~~~~~#...#.....#",
-	"#K......TTT.~~~~~~~#...#.....#",
-	"#K......TTT.~~~~o~~#...#.....#",
-	"#KKKK........~~~~~.#...#...Z.#",
-	"#.............~~~..#...#.....#",
-	"#------------------###########",
+	"            ##################",
+	"            #:!::::::::::::::#",
+	"            #:::::o::::::::::#",
+	"            #:::::::::::::!::#",
+	"#############-------#|########",
+	"#......DDDD.........|..#      ",
+	"#|####........~~~~..####      ",
+	"#....#..TT...~~~~~~.#         ",
+	"#....#.hTTh.~~hTTh~~#         ",
+	"#....#..TT..~~~~~~~~#         ",
+	"#....|.......o~~~~~.#         ",
+	"#....#........~~~~..#         ",
+	"######--------------#         ",
 ]
 const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const MAP_FONT_SIZE := 22
 const MOVE_SPEED := 5.0
-const SOLID := ["#", "|", "-", " ", "K", "D", "T", "o", "Z"]   # you can't walk into these
-const ROOM_SCENE := preload("res://world/rooms/back_room.tscn")
+const SOLID := ["#", "|", "-", " ", "D", "T", "h", "o"]   # you can't walk into these
+const ROOM_SCENE := preload("res://world/rooms/kitchen.tscn")
 
 var world: Array = []
-var room: Room             # lights + switches; see world/rooms/back_room.tscn
+var room: Room             # lights + switches; see world/rooms/kitchen.tscn
 var tile := Vector2.ZERO   # size of one map character, measured from the font in _ready()
-var player := Vector2(21.5, 10.5)   # in the hall
+var player := Vector2(21.5, 5.5)   # in the entry, just in from the court
 var facing := 1            # index into DIRECTIONS: 0 up, 1 right, 2 down, 3 left
 var energy := 5
 var litter := 0
@@ -288,7 +288,7 @@ func _interact() -> void:
 			message = "You pocket a cigarette butt. One small patch of pavement feels cared for."
 		"o":
 			if energy <= 0:
-				message = "You're too drained to talk. Find somewhere quiet and sleep."
+				message = "You're too drained to talk. Find a chair and sit for a while."
 			else:
 				energy -= 1
 				conversations += 1
@@ -299,23 +299,21 @@ func _interact() -> void:
 		"=":
 			world[target.y][target.x] = "|"
 			message = "You close the door behind you."
-		"Z":
+		"h":
 			energy = 5
-			message = "You sleep, and wake with a little more room for the world. Energy restored."
+			message = "You sit down for a while. A little more room for the world again. Energy restored."
 		"#":
 			message = "Solid wall."
 		"-":
 			message = "A window. Outside, the light is changing."
-		"K":
-			message = "The kitchen counter. A kettle, a few crumbs."
 		"D":
 			message = "Your bureau. Papers waiting for a better day."
 		"T":
-			message = "The table. Room for more than one."
+			message = "A table. Room for more than one."
 		"~":
-			message = "The living room. Soft underfoot."
+			message = "The carpet in the living area. Soft underfoot."
 		":":
-			message = "The koer. Tiles, a drain, a bit of sky."
+			message = "The outside court. Tiles, a drain, a bit of sky."
 		".":
 			message = "Nothing here needs your attention right now."
 	_render()
