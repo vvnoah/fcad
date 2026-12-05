@@ -54,7 +54,7 @@ jobs:
           export_web stage site/stage
           touch site/.nojekyll
           find site -maxdepth 2 -type f | sort
-          echo '--- manifests'; cat site/*.webmanifest site/stage/*.webmanifest 2>/dev/null || ls site
+          echo '--- manifests'; cat site/index.manifest.json site/stage/index.manifest.json
 
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
