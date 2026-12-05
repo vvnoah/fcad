@@ -3,6 +3,12 @@
 **Current direction:** small ASCII game about little acts of care, playable in the browser via
 GitHub Pages. Branches: dev (work) → stage (preview) → main (live).
 
+## 2026-12-05 — Installable web app (PWA) instead of plain browser page
+Browser gaming on iPhone is cramped (Safari bars, 40 MB reload). Add to Home Screen gives full
+screen without Safari's bars and caches the game. Standalone display, landscape, own icon (@ + ^).
+Stage is named "peukenneuker (stage)" so both can sit on the home screen. Native iOS needs a Mac +
+paid Apple account, so not now.
+
 ## 2026-12-05 — Landscape, mobile-game style touch controls
 Phone is held sideways: map in the middle, D-pad bottom-left, E bottom-right, floating on top.
 TouchScreenButton for multi-touch (walk + E together). iOS Safari can't lock orientation, so

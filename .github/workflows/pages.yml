@@ -48,10 +48,13 @@ jobs:
             godot --headless --path "$1" --import
             godot --headless --path "$1" --export-release "Web" "$PWD/$2/index.html"
           }
+          # Give the stage build its own app name, so the two home-screen icons differ.
+          sed -i 's/^config\/name="\(.*\)"/config\/name="\1 (stage)"/' stage/project.godot
           export_web main  site
           export_web stage site/stage
           touch site/.nojekyll
           find site -maxdepth 2 -type f | sort
+          echo '--- manifests'; cat site/*.webmanifest site/stage/*.webmanifest 2>/dev/null || ls site
 
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
