@@ -5,6 +5,10 @@ FCAD: collect thoughts without AI (brain dumps, handovers), sort them, move proj
 Designs are drawn in FreeCAD (parametric floor plans) or written in OpenSCAD, then walked through in Godot.
 Fern, the AI helper, is always optional. Data stays on the device.
 
+## 2026-12-06 — Each thumb owns half the screen: left walks, right looks
+Moving and looking at once made the view jump. A finger now keeps its job until lifted, and look
+moves are measured per finger (oversized steps skipped), since browsers can mix two fingers up.
+
 ## 2026-12-06 — one controls.gd for keys, touch and controller
 Noah couldn't tell how to move on the phone: the joystick only appeared under a thumb. Now it's
 always drawn bottom-left with first-run hints. Keys and controller go through input actions,

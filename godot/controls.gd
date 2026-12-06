@@ -8,7 +8,8 @@
 # Sources:
 #   Keyboard     W A S D move, Space jump            (mouse look is in player.gd)
 #   Controller   left stick move, right stick look, A / Cross jump
-#   Touch        joystick bottom-left, drag the right half to look, JUMP bottom-right
+#   Touch        left thumb walks (joystick), right thumb looks, JUMP bottom-right;
+#                each thumb keeps its job until lifted, so both can move at once
 #
 # Keyboard and controller go through Godot's input actions (set up in _ready),
 # so adding another button later is one line.
@@ -19,6 +20,7 @@ const STICK_MARGIN := 120.0    # joystick rest position, from the bottom-left co
 const JUMP_RADIUS := 50.0
 const TOUCH_SENS := 0.006      # radians per pixel dragged
 const PAD_LOOK_SPEED := 3.0    # radians per second with the right stick fully over
+const MAX_STEP := 80.0         # pixels: a bigger look step in one event is a mix-up, skip it
 
 var _look := Vector2.ZERO      # turning collected since the player last asked
 var _jump := false
@@ -26,6 +28,7 @@ var _stick := Vector2.ZERO     # touch joystick, -1..1
 var _stick_finger := -1        # which finger is on the joystick (-1 = none)
 var _look_finger := -1
 var _stick_centre := Vector2.ZERO
+var _look_last := Vector2.ZERO # where the look finger was last seen
 var _hint := true              # show "move / look" labels until the first touch
 
 
@@ -84,15 +87,19 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		visible = true          # some browsers don't say there's a touch screen until it's touched
 		_hint = false
+		var left_half: bool = event.position.x < _screen().x / 2
 		if event.pressed:
+			# Each thumb owns one half of the screen: left walks, right looks.
+			# A finger keeps its job until lifted, so walking can't turn the view.
 			if event.position.distance_to(_jump_button()) < JUMP_RADIUS * 1.3:
 				_jump = true
-			elif event.position.x < _screen().x / 2 and _stick_finger == -1:
+			elif left_half and _stick_finger == -1:
 				# Joystick: centre it where the thumb lands, so it can't be missed.
 				_stick_finger = event.index
 				_stick_centre = event.position
-			elif _look_finger == -1:
+			elif not left_half and _look_finger == -1:
 				_look_finger = event.index
+				_look_last = event.position
 		else:   # finger lifted
 			if event.index == _stick_finger:
 				_stick_finger = -1
@@ -105,7 +112,12 @@ func _input(event: InputEvent) -> void:
 			_stick = (event.position - _stick_centre).limit_length(STICK_RADIUS) / STICK_RADIUS
 			queue_redraw()
 		elif event.index == _look_finger:
-			_look += event.relative * TOUCH_SENS
+			# Measure from this finger's own last spot, not event.relative: with two
+			# thumbs down, browsers can mix the fingers up, which made the view jump.
+			var step: Vector2 = event.position - _look_last
+			_look_last = event.position
+			if step.length() < MAX_STEP:   # a real thumb can't leap this far in one event
+				_look += step * TOUCH_SENS
 
 
 func _draw() -> void:
