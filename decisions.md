@@ -1,0 +1,20 @@
+# decisions — fcad-0
+
+## Current direction
+FCAD: collect thoughts without AI (brain dumps, handovers), sort them, move projects forward.
+Designs are made in open CAD tools (OpenSCAD first, FreeCAD later) and walked through in Godot.
+Fern, the AI helper, is always optional. Data stays on the device.
+
+## 2026-12-06 — "SAS AI safety compliant" means three things
+1. Meet a named AI safety standard (which one is still open).
+2. Follow SAS-style trustworthy-AI principles (human oversight, transparency, privacy).
+3. Fern is optional, data stays local, nothing goes to an AI without an OK.
+
+## 2026-12-06 — first test: OpenSCAD -> STL -> OBJ -> Godot
+OpenSCAD is plain text, so people and Fern can both read and change designs.
+OpenSCAD 2021 exports STL and Godot loads OBJ, so a small no-dependency Python script converts
+between them (mm -> m, Z-up -> Y-up). Godot builds the world in code and loads every OBJ in
+godot/models/, so new designs show up without editing scenes.
+
+## 2026-12-06 — Godot 4.7 with the mobile renderer
+Phone first: the mobile renderer runs on iPhone and the web. Touch controls come later.
