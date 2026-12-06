@@ -5,6 +5,10 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — Woordzoeker with your own meanings, in woordzoeker/
+Find a word, then write what it makes you think of (Fern → ver in German → varen, sailing → varen, the plant).
+Those meanings are yours: later twigs for Birdhouse/Woordbord, and clues Fern can quiz you with. Fern learns them, never fills them in.
+
 ## 2026-12-06 — Teach Fern by playing puzzles together, step by step
 Puzzles (like Roodkapje's forest path) can be generated endlessly and checked automatically, so no personal data is needed.
 You play or judge on phone/PC; examples help right away in the prompt, and a nightly LoRA run on the laptop (RTX 3060, 6 GB) makes them stick.

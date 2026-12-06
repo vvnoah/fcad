@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Woordzoeker met betekenis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+/* VOICE: de puzzelpagina van de krant: rustig, zwart op papier, je pakt er een markeerstift bij.
+   IDEA: een krantenpuzzel waar je met markeerstift woorden omcirkelt en in de kantlijn schrijft.
+   PICTURE: het letterraster zelf, groot, met gekleurde markeerstrepen over gevonden woorden.
+   COLOUR and TYPE: krantenpapier en drukinkt; markeerstift-geel, -roze, -groen, -blauw als accent; Archivo.
+   LAYOUT: raster links, woordenlijst met kantlijn-notities rechts; op de gsm eronder. */
+:root{color-scheme:light dark;--bg:light-dark(#efefe9,#17171b);--paper:light-dark(#fbfbf8,#222227);--ink:light-dark(#111,#ececec);
+ --mute:light-dark(#5d5d58,#a3a3a8);--rule:light-dark(#cfcfc6,#3a3a42);--sel:light-dark(#8a8a85,#9a9aa3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.band{padding:clamp(16px,3vw,40px) max(4vw,12px);max-width:1180px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;border-bottom:3px double var(--ink);padding-bottom:10px;margin-bottom:18px}
+h1{margin:0 auto 0 0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0;width:100%}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--paper)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #f5c400;outline-offset:2px}
+.page{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:clamp(8px,2vw,18px);box-shadow:0 2px 0 var(--rule)}
+#g{position:relative;width:100%;aspect-ratio:1;container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#g svg{position:absolute;inset:0;width:100%;height:100%}
+#letters{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr)}
+#letters span{display:grid;place-items:center;font-weight:800;font-size:calc(100cqi / var(--n) * .55);line-height:1;pointer-events:none}
+.status{margin:10px 2px 0;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2{font-size:22px;line-height:1.1;margin:0 0 4px}
+.hint{color:var(--mute);margin:0 0 12px;font-size:15px}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--rule);padding:8px 0}
+.w{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.04em}
+.w i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);flex:none}
+li.f .w span{text-decoration:line-through;text-decoration-thickness:3px}
+textarea{display:block;width:100%;margin-top:6px;font:16px/1.4 Archivo,sans-serif;color:var(--ink);background:transparent;
+ border:0;border-left:3px solid var(--rule);padding:4px 10px;resize:vertical;min-height:44px}
+li:not(.f) textarea{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+details{margin-top:18px;border-top:3px double var(--ink);padding-top:10px}
+summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+details textarea{border:1px solid var(--rule);border-radius:6px;min-height:90px;margin:6px 0 10px}
+#done{margin-top:12px;padding:14px;border:2px solid var(--ink);border-radius:8px;background:light-dark(#fff3a8,#4a4210);font-weight:600}
+#done[hidden]{display:none}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:760px){.page{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band">
+ <header>
+  <h1>Woordzoeker</h1>
+  <button class="main" id="new">Nieuwe puzzel</button>
+  <p class="sub">Trek een streep over een woord, in elke richting, ook achterstevoren en schuin. Gevonden? Schrijf erbij waar het je aan doet denken.</p>
+ </header>
+ <div class="page">
+  <section class="sheet">
+   <div id="g" aria-label="Letterraster"><svg id="marks" aria-hidden="true"></svg><div id="letters"></div></div>
+   <div class="status"><span id="count"></span><span id="last" aria-live="polite"></span></div>
+  </section>
+  <section>
+   <h2>Zoek deze woorden</h2>
+   <p class="hint">Je betekenissen blijven bewaard bij het woord, ook in een volgende puzzel.</p>
+   <ul id="list"></ul>
+   <div id="done" hidden>Alles gevonden! Klaar voor een nieuwe?</div>
+   <div class="tools"><button id="copy">Kopieer mijn betekenissen</button></div>
+   <details>
+    <summary>Eigen woorden gebruiken</summary>
+    <textarea id="own" placeholder="Bijvoorbeeld: fern, varen, ver, zeilen, bos"></textarea>
+    <button id="make">Maak puzzel van deze woorden</button>
+   </details>
+   <p class="note">Betekenissen worden alleen in deze browser bewaard. Kopieer ze om ze mee te nemen naar Birdhouse of Woordbord.</p>
+  </section>
+ </div>
+</div>
+<script>
+{
+const N=10;                                   // raster van 10 x 10 letters
+const POOL=['FERN','VAREN','VER','ZEILEN','BOS','WOLF','OMA','KAP','MAND','PAD','BLOEM','HUIS','BOOM','TAK','NEST','VOGEL','WOORD','BLAD','ZAAD','WORTEL','STER','MAAN','REIS','KOEK'];
+const DIRS=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];   // alle 8 richtingen
+const FILL='EEEEEEENNNNNAAAAATTTTIIIIRRRROOOODDDSSSLLLGGVVHHKKMMUUBBPPWWJZCF';
+const INK=['#f5c400','#ff5fa2','#3fcf6a','#3aa0ff','#ff8a1e','#a66cff'];
+const $=id=>document.getElementById(id), rnd=n=>Math.floor(Math.random()*n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let G=[],words=[],found=new Map(),sel=null;    // found: woord -> {r0,c0,r1,c1,kleur}
+
+// betekenissen: één object {WOORD: tekst}, bewaard in de browser
+let notes={};try{notes=JSON.parse(localStorage.getItem('woordzoeker-notes')||'{}')}catch{}
+const saveNotes=()=>{try{localStorage.setItem('woordzoeker-notes',JSON.stringify(notes))}catch{}};
+
+// ---- puzzel maken: langste woorden eerst, willekeurige plek en richting ----
+function make(list){
+ for(let tries=0;tries<30;tries++){
+  const g=Array.from({length:N},()=>Array(N).fill('')),ok=[];
+  for(const w of [...list].sort((a,b)=>b.length-a.length)){
+   let placed=false;
+   for(let t=0;t<300&&!placed;t++){
+    const [dr,dc]=DIRS[rnd(8)],r=rnd(N),c=rnd(N),er=r+dr*(w.length-1),ec=c+dc*(w.length-1);
+    if(er<0||er>=N||ec<0||ec>=N)continue;
+    if([...w].every((ch,k)=>{const x=g[r+dr*k][c+dc*k];return !x||x===ch})){[...w].forEach((ch,k)=>g[r+dr*k][c+dc*k]=ch);placed=true}
+   }
+   if(placed)ok.push(w)
+  }
+  if(ok.length===list.length||tries===29){
+   for(const row of g)for(let c=0;c<N;c++)if(!row[c])row[c]=FILL[rnd(FILL.length)];
+   G=g;words=ok;found=new Map();render();return}
+ }
+}
+function fresh(){const p=[...POOL].sort(()=>Math.random()-.5).filter(w=>w!=='FERN').slice(0,9);make(['FERN',...p])}
+
+// ---- tekenen ----
+function render(){
+ $('g').style.setProperty('--n',N);
+ $('letters').innerHTML=G.flat().map(ch=>`<span>${ch}</span>`).join('');
+ drawMarks();
+ $('list').innerHTML=words.map(w=>`<li data-w="${esc(w)}"><div class="w"><i></i><span>${esc(w)}</span></div>
+  <textarea aria-label="Waar doet ${esc(w)} je aan denken?" placeholder="Waar doet het je aan denken?">${esc(notes[w]||'')}</textarea></li>`).join('');
+ status()}
+function line(m,color,op){return `<line x1="${m.c0+.5}" y1="${m.r0+.5}" x2="${m.c1+.5}" y2="${m.r1+.5}" stroke="${color}" stroke-opacity="${op}" stroke-width=".78" stroke-linecap="round"/>`}
+function drawMarks(){
+ $('marks').setAttribute('viewBox',`0 0 ${N} ${N}`);
+ $('marks').innerHTML=[...found.values()].map(m=>line(m,m.color,.5)).join('')+(sel?line(sel,'var(--sel)',.35):'')}
+function status(){
+ $('count').textContent=`${found.size} van ${words.length} gevonden`;
+ for(const li of $('list').children){const m=found.get(li.dataset.w);li.classList.toggle('f',!!m);li.querySelector('i').style.background=m?m.color:''}
+ $('done').hidden=!(words.length&&found.size===words.length)}
+
+// ---- strepen trekken: snap naar recht, plat of schuin ----
+function cellOf(e){const b=$('g').getBoundingClientRect();
+ return[Math.min(N-1,Math.max(0,Math.floor((e.clientY-b.top)/b.height*N))),Math.min(N-1,Math.max(0,Math.floor((e.clientX-b.left)/b.width*N)))]}
+function snap(r0,c0,r,c){let dr=r-r0,dc=c-c0;
+ if(Math.abs(dr)<Math.abs(dc)/2)dr=0;else if(Math.abs(dc)<Math.abs(dr)/2)dc=0;
+ let len=Math.max(Math.abs(dr),Math.abs(dc));const sr=Math.sign(dr),sc=Math.sign(dc);
+ while(len>0&&(r0+sr*len<0||r0+sr*len>=N||c0+sc*len<0||c0+sc*len>=N))len--;
+ return{r0,c0,r1:r0+sr*len,c1:c0+sc*len,sr,sc,len}}
+$('g').addEventListener('pointerdown',e=>{const[r,c]=cellOf(e);sel=snap(r,c,r,c);$('g').setPointerCapture(e.pointerId);drawMarks()});
+$('g').addEventListener('pointermove',e=>{if(!sel)return;const[r,c]=cellOf(e);sel=snap(sel.r0,sel.c0,r,c);drawMarks()});
+$('g').addEventListener('pointerup',()=>{if(!sel)return;
+ let s='';for(let k=0;k<=sel.len;k++)s+=G[sel.r0+sel.sr*k][sel.c0+sel.sc*k];
+ const back=[...s].reverse().join(''),w=words.find(x=>!found.has(x)&&(x===s||x===back));
+ if(w){found.set(w,{...sel,color:INK[found.size%INK.length]});$('last').textContent=`${w} gevonden!`;
+  status();const ta=$('list').querySelector(`li[data-w="${w}"] textarea`);if(ta&&matchMedia('(pointer:fine)').matches)ta.focus()}
+ else if(sel.len>0)$('last').textContent=`${s} staat niet op de lijst`;
+ sel=null;drawMarks()});
+$('g').addEventListener('pointercancel',()=>{sel=null;drawMarks()});
+
+// ---- betekenissen schrijven en kopiëren ----
+$('list').addEventListener('input',e=>{const li=e.target.closest('li');if(!li)return;
+ const v=e.target.value.trim();if(v)notes[li.dataset.w]=e.target.value;else delete notes[li.dataset.w];saveNotes()});
+$('copy').onclick=async()=>{const txt=Object.entries(notes).map(([w,t])=>`${w}: ${t.replace(/\n/g,' / ')}`).join('\n')||'(nog geen betekenissen)';
+ try{await navigator.clipboard.writeText(txt);$('copy').textContent='Gekopieerd'}catch{$('copy').textContent='Kopiëren lukte niet'}
+ setTimeout(()=>$('copy').textContent='Kopieer mijn betekenissen',1800)};
+
+$('new').onclick=fresh;
+$('make').onclick=()=>{const list=[...new Set($('own').value.toUpperCase().normalize('NFD').replace(/[^A-Z\s,;]/g,'').split(/[\s,;]+/).filter(w=>w.length>=2&&w.length<=N))].slice(0,14);
+ if(list.length)make(list);else $('last').textContent='Typ eerst een paar woorden'};
+fresh();
+}
+</script>
+</body>
+</html>
