@@ -3,6 +3,11 @@
 **Current direction:** small ASCII game about little acts of care, playable in the browser via
 GitHub Pages. Branches: dev (work) → stage (preview) → main (live).
 
+## 2026-12-05 — Components in core/, rooms in world/, wired by signals
+Small parts (core/light, core/interaction) know nothing about each other. A room scene
+(world/rooms/*.tscn) places them and connects their signals. Folders appear when the code
+for them does, never empty ahead of time.
+
 ## 2026-12-05 — Installable web app (PWA) instead of plain browser page
 Browser gaming on iPhone is cramped (Safari bars, 40 MB reload). Add to Home Screen gives full
 screen without Safari's bars and caches the game. Standalone display, landscape, own icon (@ + ^).

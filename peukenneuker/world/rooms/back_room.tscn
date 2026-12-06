@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/room.gd" id="1"]
+[ext_resource type="Script" path="res://core/interaction/switch.gd" id="2"]
+[ext_resource type="Script" path="res://core/light/light.gd" id="3"]
+
+[node name="BackRoom" type="Node"]
+script = ExtResource("1")
+area = Rect2i(16, 1, 13, 10)
+
+[node name="Switch" type="Node" parent="."]
+script = ExtResource("2")
+cell = Vector2i(16, 5)
+
+[node name="Lamp1" type="Node" parent="."]
+script = ExtResource("3")
+cell = Vector2i(19, 3)
+
+[node name="Lamp2" type="Node" parent="."]
+script = ExtResource("3")
+cell = Vector2i(25, 8)
+
+[connection signal="toggled" from="Switch" to="Lamp1" method="set_on"]
+[connection signal="toggled" from="Switch" to="Lamp2" method="set_on"]
