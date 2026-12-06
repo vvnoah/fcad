@@ -86,7 +86,7 @@ details textarea{border:1px solid var(--rule);border-radius:6px;min-height:90px;
 </div>
 <script>
 {
-const N=10;                                   // raster van 10 x 10 letters
+const MIN=10,MAX=18;let N=MIN;                // raster groeit mee: minstens 10x10, hoogstens 18x18
 const POOL=['FERN','VAREN','VER','ZEILEN','BOS','WOLF','OMA','KAP','MAND','PAD','BLOEM','HUIS','BOOM','TAK','NEST','VOGEL','WOORD','BLAD','ZAAD','WORTEL','STER','MAAN','REIS','KOEK'];
 const DIRS=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];   // alle 8 richtingen
 const FILL='EEEEEEENNNNNAAAAATTTTIIIIRRRROOOODDDSSSLLLGGVVHHKKMMUUBBPPWWJZCF';
@@ -101,6 +101,9 @@ const saveNotes=()=>{try{localStorage.setItem('woordzoeker-notes',JSON.stringify
 
 // ---- puzzel maken: langste woorden eerst, willekeurige plek en richting ----
 function make(list){
+ // zo groot als het langste woord, en ruim genoeg voor alle letters samen (ongeveer de helft van de vakjes)
+ const total=list.reduce((n,w)=>n+w.length,0);
+ N=Math.min(MAX,Math.max(MIN,...list.map(w=>w.length),Math.ceil(Math.sqrt(total*1.8))));
  for(let tries=0;tries<30;tries++){
   const g=Array.from({length:N},()=>Array(N).fill('')),ok=[];
   for(const w of [...list].sort((a,b)=>b.length-a.length)){
@@ -180,8 +183,10 @@ $('copy').onclick=async()=>{const txt=Object.entries(notes).map(([w,t])=>`${w}: 
  setTimeout(()=>$('copy').textContent='Kopieer mijn betekenissen',1800)};
 
 $('new').onclick=fresh;
-$('make').onclick=()=>{const list=[...new Set($('own').value.toUpperCase().normalize('NFD').replace(/[^A-Z\s,;]/g,'').split(/[\s,;]+/).filter(w=>w.length>=2&&w.length<=N))].slice(0,14);
- if(list.length)make(list);else $('last').textContent='Typ eerst een paar woorden'};
+$('make').onclick=()=>{const list=[...new Set($('own').value.toUpperCase().normalize('NFD').replace(/[^A-Z\s,;]/g,'').split(/[\s,;]+/).filter(w=>w.length>=2&&w.length<=MAX))].slice(0,14);
+ const long=$('own').value.split(/[\s,;]+/).filter(w=>w.length>MAX);
+ if(list.length){make(list);if(long.length)$('last').textContent=`Te lang (max ${MAX} letters): ${long.join(', ')}`}
+ else $('last').textContent='Typ eerst een paar woorden'};
 fresh();
 }
 </script>

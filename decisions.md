@@ -5,6 +5,10 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — Theme: words of the heart (the four immeasurables)
+Welwillendheid as love, mededogen as being human together, medevreugde, gelijkmoedigheid as serenity like the sea (via Gerbert Backx).
+Words where your own meaning matters more than the dictionary's: a first theme for the woordzoeker and for teaching Fern.
+
 ## 2026-12-06 — One menu bar on every page (nav.js), and a start page at vvnoah.github.io
 nav.js lives in this repo, one per branch, so the menu only lists what that branch has; it also jumps between live/stage/dev.
 Godot games get it folded into a small "menu" tab so they keep the whole screen. The deploy now copies woordzoeker/ and roodkapje/ too.
