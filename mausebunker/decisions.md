@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-06 — Goal: escape before the bunker makes you too sick
+The monster blocked the entrance; the exit is in the far bottom-left room (59 steps), behind a new doorway.
+Sickness: 5 minutes to collapse; slower, swaying view, green haze, and coughing is noise (12 m) the monster hears.
+Five medicine boxes each take half away. Light, noise and time now pull against each other. The top-left sealed room stays a mystery for later.
+
 ## 2026-12-06 — Hand-crank lamp and a monster that hears and sees
 Light drains in 90 s, 8 s of cranking fills it; cranking is heard 22 m away, walking 5 m, standing still not at all.
 The monster wanders, goes to noise, hunts when it sees you (16 m with your light on, 5 m in the dark), and finds its

@@ -20,6 +20,7 @@ var cranking := false
 var torch: SpotLight3D         # set by main.gd
 var player: CharacterBody3D    # set by main.gd
 var slow := 1.0                # walking speed factor, read by player.gd
+var cough := 0.0               # metres: set by health.gd while you cough (also noise)
 
 var _touch_crank := false
 var _sound := AudioStreamPlayer.new()
@@ -35,8 +36,8 @@ func _ready() -> void:
 	add_child(_sound)
 	var hud := CanvasLayer.new()
 	add_child(hud)
-	_meter(hud, _bar, 12, Color(1.0, 0.85, 0.3), "light")
-	_meter(hud, _noise, 40, Color(0.9, 0.3, 0.3), "noise")
+	meter(hud, _bar, 12, Color(1.0, 0.85, 0.3), "light")
+	meter(hud, _noise, 40, Color(0.9, 0.3, 0.3), "noise")
 	var touch := DisplayServer.is_touchscreen_available()
 	_touch_button(hud, "CRANK", -300, func(down): _touch_crank = down, true, touch)
 	_touch_button(hud, "LIGHT", -420, func(_down): on = not on, false, touch)
@@ -68,11 +69,12 @@ func _process(delta: float) -> void:
 
 ## How far away you can be heard right now, in metres.
 func noise_radius() -> float:
+	var loud := cough                      # a cough is heard too (health.gd)
 	if cranking:
-		return LOUD_CRANK
-	if player and Vector2(player.velocity.x, player.velocity.z).length() > 0.5:
-		return LOUD_WALK
-	return 0.0
+		loud = max(loud, LOUD_CRANK)
+	elif player and Vector2(player.velocity.x, player.velocity.z).length() > 0.5:
+		loud = max(loud, LOUD_WALK)
+	return loud
 
 
 func light_on() -> bool:
@@ -100,7 +102,7 @@ func _whirr() -> AudioStreamWAV:
 
 
 # --- on screen: two thin meters top-left, and two buttons on a phone ---------------------------
-func _meter(hud: CanvasLayer, bar: ProgressBar, top: int, colour: Color, label: String) -> void:
+func meter(hud: CanvasLayer, bar: ProgressBar, top: int, colour: Color, label: String) -> void:
 	bar.show_percentage = false
 	bar.position = Vector2(12, top)
 	bar.size = Vector2(160, 18)

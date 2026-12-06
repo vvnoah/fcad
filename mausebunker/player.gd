@@ -26,6 +26,7 @@ var yaw := 0.0              # left/right, radians
 var pitch := 0.0            # up/down, radians
 var age := 0.0
 var crank: Node             # crank.gd, set by main.gd: while cranking you walk slowly (crank.slow)
+var sick := 0.0             # 0..1, set by health.gd: slower, and the view sways
 
 
 func _ready() -> void:
@@ -71,7 +72,9 @@ func _process(delta: float) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	camera.keep_aspect = Camera3D.KEEP_WIDTH if screen.y > screen.x else Camera3D.KEEP_HEIGHT
 	var at := get_global_transform_interpolated().origin + EYES
-	camera.global_transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0)), at)
+	# Sick: the view sways slowly, more the sicker you are.
+	var sway := Vector3(sin(age * 0.9) * 0.03, sin(age * 0.7) * 0.04, sin(age * 1.3) * 0.08) * sick
+	camera.global_transform = Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0) + sway), at)
 
 
 func _physics_process(delta: float) -> void:
@@ -85,7 +88,7 @@ func _physics_process(delta: float) -> void:
 	# Which way to walk? x = right, y = back, -1..1 from keys, stick or touch.
 	var dir := controls.move_vector()
 	var move := transform.basis * Vector3(dir.x, 0, dir.y)
-	var speed: float = SPEED * (crank.slow if crank else 1.0)
+	var speed: float = SPEED * (crank.slow if crank else 1.0) * (1.0 - 0.4 * sick)
 	velocity.x = move.x * speed
 	velocity.z = move.z * speed
 	move_and_slide()

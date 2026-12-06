@@ -6,6 +6,7 @@
 #   ,  outside: floor without a ceiling (the courtyard)
 #   P  lamp post outside, flickering
 #   M  where the monster starts (monster.gd)
+#   +  medicine        E  the way out (health.gd: you get sicker the longer you stay)
 #
 # The flashlight runs on a hand-crank battery (crank.gd); cranking makes noise the monster hears.
 #
@@ -29,6 +30,9 @@ var daynight := preload("res://daynight.gd").new()
 var crank := preload("res://crank.gd").new()
 var player: CharacterBody3D
 var _monsters: Array[Vector2i] = []   # where M stands in map.txt; placed after the player exists
+var _medicine: Array[Vector2i] = []   # + in map.txt
+var _exits: Array[Vector2i] = []      # E in map.txt
+var health := preload("res://health.gd").new()
 var _caught := false
 var console := preload("res://console.gd").new()
 
@@ -120,8 +124,16 @@ func _add_lamps_and_start() -> void:
 				"P": _lamp_post(x, y)
 				"S": _add_player(centre(x, y, 1.0))
 				"M": _monsters.append(Vector2i(x, y))
+				"+": _medicine.append(Vector2i(x, y))
+				"E": _exits.append(Vector2i(x, y))
 	for m in _monsters:
 		_add_monster(m.x, m.y)
+	health.main = self
+	add_child(health)
+	for m in _medicine:
+		health.add_medicine(centre(m.x, m.y, 0.0))
+	for e in _exits:
+		health.add_exit(centre(e.x, e.y, 0.0))
 
 
 func _lamp(x: int, y: int, flickers: bool) -> void:
@@ -196,8 +208,14 @@ func _add_monster(x: int, y: int) -> void:
 	add_child(monster)
 
 
-## The monster reached you: everything stops, a red line, and after 3 seconds you start again.
+## The monster reached you.
 func caught() -> void:
+	end("Je bent gepakt", Color(0.25, 0, 0, 0.7))
+
+
+## The end of a try (caught, collapsed or escaped): everything stops, one line, and after
+## 3 seconds you start again.
+func end(text_shown: String, colour: Color) -> void:
 	if _caught:
 		return
 	_caught = true
@@ -206,11 +224,11 @@ func caught() -> void:
 			n.set_physics_process(false)
 	var layer := CanvasLayer.new()
 	var dark := ColorRect.new()
-	dark.color = Color(0.25, 0, 0, 0.7)
+	dark.color = colour
 	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(dark)
 	var text := Label.new()
-	text.text = "Je bent gepakt"
+	text.text = text_shown
 	text.add_theme_font_size_override("font_size", 48)
 	text.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	layer.add_child(text)
