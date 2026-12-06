@@ -2,7 +2,7 @@
 #   main  -> https://vvnoah.github.io/fcad/        (live: usable)
 #   stage -> https://vvnoah.github.io/fcad/stage/  (for clients and investors)
 #   dev   -> https://vvnoah.github.io/fcad/dev/    (for Noah: work in progress)
-# Each one holds every project:  index.html (the start page), birdhouse/, design/, peukenneuker/
+# Each one holds every project:  index.html (the start page), birdhouse/, woordbord/, design/, peukenneuker/
 # A push to any of the three rebuilds all three, so none overwrites another.
 name: pages
 
@@ -57,6 +57,8 @@ jobs:
             cp $b/index.html $out/                       # the start page
             # birdhouse: plain web files, copied as they are
             rsync -a --exclude tests --exclude mobile-development $b/birdhouse/ $out/birdhouse/
+            # woordbord: plain web files too (only on branches that have it yet)
+            [ -d $b/woordbord ] && rsync -a --exclude tests $b/woordbord/ $out/woordbord/
             # Godot projects: stage and dev get their own app name, so home-screen icons differ
             if [ $b != main ]; then
               sed -i "s|<title>Birdhouse</title>|<title>Birdhouse ($b)</title>|" $out/birdhouse/index.html

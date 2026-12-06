@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Woordbord</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Woordbord</h1>
+    <p id="status">Leg woorden die voor jou bij elkaar horen dicht bij elkaar.</p>
+  </header>
+  <div id="board" aria-label="Bord"></div>
+  <div id="tray" aria-label="Woorden die nog geen plek hebben"></div>
+  <form id="add">
+    <input id="word" placeholder="Eigen woord" autocomplete="off" enterkeyhint="done">
+    <button type="submit">Voeg toe</button>
+  </form>
+  <button id="save" type="button" class="accent">Bewaar als bestand</button>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
