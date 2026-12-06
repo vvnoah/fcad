@@ -4,6 +4,10 @@
 GitHub Pages. Branches, each with its own address: dev (/dev/, for me) → stage (/stage/, for clients and
 investors) → main (/, live and usable).
 
+## 2026-12-06 — Grow like early GTA: 2D top-down, then 3D from above, then third and first person
+Each step reuses the one before (same text map, same rules), so the game stays playable at every step.
+3D from above is done; third person is next, first person after that.
+
 ## 2026-12-06 — 3D view built from the same text map, 2D as minimap
 world/house_3d.gd builds the house in 3D from MAP_ROWS: walls, windows, doors and furniture as
 blocks, people and butts on top. It only shows; the rules stay in main.gd. Every frame it
