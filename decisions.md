@@ -5,6 +5,15 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — Teach Fern by playing puzzles together, step by step
+Puzzles (like Roodkapje's forest path) can be generated endlessly and checked automatically, so no personal data is needed.
+You play or judge on phone/PC; examples help right away in the prompt, and a nightly LoRA run on the laptop (RTX 3060, 6 GB) makes them stick.
+Start small: 0.5–3B model via Ollama, measure 3×3 first, then grow the board only once it succeeds. Everything stays local.
+
+## 2026-12-06 — Roodkapje: first toddler game, in roodkapje/
+Drag a path through the forest to grandma; "Vind" (hidden path) and "Maak" (free flower path).
+Smart without ML: board grows per level, idle hint after a few seconds. No child data leaves the device.
+
 ## 2026-12-06 — Mausebunker: the first real game project, in mausebunker/
 Urbex horror based on the real Mäusebunker in Berlin. Same route as design/: draw → Godot walk-through.
 
