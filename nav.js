@@ -13,6 +13,7 @@
   // The menu: one line per page. Add a page here when it gets a folder.
   const PAGES = [
     ['', 'fcad'],
+    ['werkplaats/', 'Werkplaats'],
     ['birdhouse/', 'Birdhouse'],
     ['woordbord/', 'Woordbord'],
     ['woordzoeker/', 'Woordzoeker'],

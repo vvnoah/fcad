@@ -3,7 +3,7 @@
 #   stage -> https://vvnoah.github.io/fcad/stage/  (for clients and investors)
 #   dev   -> https://vvnoah.github.io/fcad/dev/    (for Noah: work in progress)
 # Each one holds every project:  index.html (the start page), nav.js (menu bar), birdhouse/, woordbord/,
-#   woordzoeker/, roodkapje/, mausebunker/, design/, peukenneuker/
+#   woordzoeker/, roodkapje/, werkplaats/, mausebunker/, design/, peukenneuker/
 # A push to any of the three rebuilds all three, so none overwrites another.
 name: pages
 
@@ -59,7 +59,7 @@ jobs:
             # birdhouse: plain web files, copied as they are
             rsync -a --exclude tests --exclude mobile-development $b/birdhouse/ $out/birdhouse/
             # plain web projects: copied as they are (only on branches that have them yet)
-            for p in woordbord woordzoeker roodkapje; do
+            for p in woordbord woordzoeker roodkapje werkplaats; do
               if [ -d $b/$p ]; then rsync -a --exclude tests $b/$p/ $out/$p/; fi
             done
             # the menu bar every page loads (../nav.js)
