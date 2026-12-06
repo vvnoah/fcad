@@ -7,7 +7,8 @@ Play on a phone or laptop: https://vvnoah.github.io/fcad/dev/mausebunker/
 
 | File | What it is |
 |---|---|
-| `main.gd` | builds the world: for now one dark concrete corridor, fog, a flickering lamp, your flashlight |
+| `map.txt` | the floor plan as text: `#` wall, `.` floor, `L` lamp, `F` flickering lamp, `S` start. Edit it, push, the building changes |
+| `main.gd` | builds the 3D bunker from map.txt (like peukenneuker's house): walls, floor, ceiling, lamps, fog, your flashlight |
 | `player.gd`, `controls.gd` | first-person walking: keys + mouse, two thumbs, or a controller (copied from `design/godot`) |
 
-Run locally: `godot --path mausebunker` · the site build exports it on every push.
+Run locally: `godot --path mausebunker` · check: `godot --headless --path mausebunker --script tests/walk_test.gd` · the site build exports it on every push.
