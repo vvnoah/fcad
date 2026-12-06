@@ -4,6 +4,11 @@
 GitHub Pages. Branches, each with its own address: dev (/dev/, for me) → stage (/stage/, for clients and
 investors) → main (/, live and usable).
 
+## 2026-12-06 — A day with a goal: keep the court clean
+A clock runs 08:00–23:00 (~5 real minutes); a butt lands in the court every 45 minutes (max 8).
+Bed before 20:00 is a nap (full energy, 2 hours gone); after 20:00 it ends the day with a summary
+card, and at 23:00 you fall asleep anyway. E or a tap starts the next morning.
+
 ## 2026-12-05 — Hallway and bedroom east of the entry
 From the start you face a door: a short hallway leads to a bedroom with a bed. The bed restores
 all energy; a chair now gives +1, so resting well means going to bed.

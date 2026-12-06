@@ -23,6 +23,15 @@ const MAP_ROWS := [
 const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const MOVE_SPEED := 5.0
 const SOLID := ["#", "|", "-", " ", "D", "T", "h", "o", "B"]   # you can't walk into these
+# The day: game time in minutes since midnight. 3 game minutes per real second, so a
+# day from 08:00 to 23:00 takes about 5 minutes. Butts keep landing in the court.
+const DAY_START := 8 * 60
+const BEDTIME := 20 * 60          # from now on the bed ends the day; before, it's a nap
+const FALL_ASLEEP := 23 * 60      # stay up this late and you fall asleep where you stand
+const MINUTES_PER_SECOND := 3.0
+const NAP_MINUTES := 120
+const BUTT_EVERY := 45            # minutes between new butts in the court
+const MAX_BUTTS := 8              # the court never gets messier than this
 const ROOM_SCENE := preload("res://world/rooms/kitchen.tscn")
 const OBJECTS := ["o", "!"]   # stand on a floor; ground_at() finds which floor
 # What E says about things that only need looking at.
@@ -44,6 +53,13 @@ var energy := 5
 var litter := 0
 var conversations := 0
 var held := Vector2.ZERO   # direction held on the on-screen D-pad
+var day := 1
+var minutes := float(DAY_START)
+var next_butt := DAY_START + BUTT_EVERY
+var day_over := false      # true while the end-of-day card is shown
+var rng := RandomNumberGenerator.new()
+var day_card: Control      # the end-of-day summary, over the map
+var day_card_label: Label
 var message := "Home. The little things still need doing."
 var touch := false
 var map_view: MapView      # draws the map in solid colours; see world/map_view.gd
@@ -64,7 +80,9 @@ func _ready() -> void:
 	_build_ui()
 	if touch:
 		_build_touch_controls()
+	move_child(rotate_hint, -1)   # "turn your phone" covers everything, the card too
 	get_viewport().size_changed.connect(_on_viewport_resized)
+	rng.randomize()
 	_on_viewport_resized()
 	_render()
 
@@ -115,6 +133,26 @@ func _build_ui() -> void:
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(message_label)
+
+	# The end-of-day card: hidden until you go to bed (or fall asleep).
+	day_card = PanelContainer.new()
+	var card_style := StyleBoxFlat.new()
+	card_style.bg_color = Color("#141a17e6")
+	card_style.border_color = Color("#d9b879")
+	card_style.set_border_width_all(2)
+	card_style.set_corner_radius_all(10)
+	card_style.set_content_margin_all(20)
+	day_card.add_theme_stylebox_override("panel", card_style)
+	day_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	day_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	day_card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	day_card.mouse_filter = Control.MOUSE_FILTER_STOP
+	day_card.gui_input.connect(_on_day_card_input)
+	day_card.visible = false
+	add_child(day_card)
+	day_card_label = _label("", 16, Color("#e8e2d0"))
+	day_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	day_card.add_child(day_card_label)
 
 	if not touch:
 		var help := _label("Move: ZQSD / arrows   Look: HJKL or click   E: interact   Esc: quit", 13, Color("#91a18e"))
@@ -223,6 +261,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_ESCAPE: get_tree().quit()
 
 func _process(delta: float) -> void:
+	if day_over:
+		return   # the end-of-day card is up: the world waits for you
+	_pass_time(delta * MINUTES_PER_SECOND)
 	var motion := Vector2.ZERO
 	if Input.is_key_pressed(KEY_Z) or Input.is_key_pressed(KEY_UP): motion.y -= 1.0
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): motion.y += 1.0
@@ -268,6 +309,9 @@ func _on_map_gui_input(event: InputEvent) -> void:
 			facing = 2 if offset.y > 0 else 0
 
 func _interact() -> void:
+	if day_over:
+		_start_day()
+		return
 	var target: Vector2i = Vector2i(floori(player.x), floori(player.y)) + DIRECTIONS[facing]
 	if target.x < 0 or target.y < 0 or target.y >= world.size() or target.x >= world[0].size():
 		return
@@ -299,13 +343,84 @@ func _interact() -> void:
 			energy = mini(energy + 1, 5)
 			message = "You sit down for a moment. A little more room for the world. (+1 energy)"
 		"B":
+			if minutes >= BEDTIME:
+				_end_day("You go to bed.")
+				return
 			energy = 5
-			message = "You sleep, and wake with a little more room for the world. Energy restored."
+			_pass_time(NAP_MINUTES)
+			message = "You nap, and wake with a little more room for the world. Energy restored."
 		_:
 			message = LOOK.get(tile_char, "")
 	_render()
 
+# ---------------------------------------------------------------- the day
+# Move the clock on. New butts land in the court every BUTT_EVERY minutes; at
+# FALL_ASLEEP the day ends wherever you are. The status line updates once a game minute.
+func _pass_time(amount: float) -> void:
+	var shown := int(minutes)
+	minutes += amount
+	while minutes >= next_butt:
+		_drop_butt()
+		next_butt += BUTT_EVERY
+	if minutes >= FALL_ASLEEP:
+		_end_day("You nod off where you stand.")
+	elif shown < BEDTIME and minutes >= BEDTIME:
+		message = "It's getting dark out. Bed whenever you're ready."
+		_render()
+	elif int(minutes) != shown:
+		_render()
+
+# Someone flicks a butt over the wall: it lands on a random bare court tile.
+func _drop_butt() -> void:
+	var free: Array[Vector2i] = []
+	var butts := 0
+	for y in world.size():
+		for x in world[y].size():
+			if world[y][x] == "!": butts += 1
+			if world[y][x] == ":" and Vector2i(x, y) != Vector2i(player.floor()):
+				free.append(Vector2i(x, y))
+	if butts >= MAX_BUTTS or free.is_empty():
+		return
+	var cell: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+	world[cell.y][cell.x] = "!"
+
+func butts_in_court() -> int:
+	var n := 0
+	for row in world:
+		n += row.count("!")
+	return n
+
+func _end_day(how: String) -> void:
+	day_over = true
+	held = Vector2.ZERO
+	var left := butts_in_court()
+	var verdict := "The court is clean. Maybe nobody notices. That's fine too." if left == 0 \
+		else "%d butt%s still in the court. Tomorrow is another day." % [left, "" if left == 1 else "s"]
+	day_card_label.text = "%s\n\nDay %d is done.\n\nButts picked up: %d\nChats: %d\n\n%s\n\n[ E ] or tap: a new morning" % [how, day, litter, conversations, verdict]
+	day_card.visible = true
+	_render()
+
+func _on_day_card_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		_start_day()
+
+func _start_day() -> void:
+	day += 1
+	minutes = DAY_START
+	next_butt = DAY_START + BUTT_EVERY
+	energy = 5
+	litter = 0
+	conversations = 0
+	day_over = false
+	day_card.visible = false
+	message = "Day %d. Morning light through the windows." % day
+	_render()
+
+func clock_text() -> String:
+	var m := int(minutes)
+	return "%02d:%02d" % [m / 60 % 24, m % 60]
+
 func _render() -> void:
 	map_view.queue_redraw()
-	status_label.text = "Energy %s   Butts %d   Chats %d" % ["●".repeat(energy) + "○".repeat(5 - energy), litter, conversations]
+	status_label.text = "Day %d %s   Energy %s   Butts %d   Chats %d" % [day, clock_text(), "●".repeat(energy) + "○".repeat(5 - energy), litter, conversations]
 	message_label.text = message
