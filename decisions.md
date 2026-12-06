@@ -5,6 +5,10 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — As few words as possible: the layout speaks
+Start page is a headline and names, grouped by space; capture uses icons (labels stay for screen readers).
+The menu bar (nav.js) takes the same light look, with ⌂ and ▾ instead of words.
+
 ## 2026-12-06 — Look from the Figma "fcad" file: calm start page + capture pill (capture.js)
 Light paper, one deep green, "Your ideas. Your direction." The pill catches a thought from anywhere; "Inbox" = loose twigs in Birdhouse, saved as typed.
 The mic only opens the field for the keyboard's own dictation, so no new audio path. Only on the start page for now; other pages can add capture.js later.

@@ -13,53 +13,35 @@
          font: 15px/1.45 Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
   main { max-width: 480px; margin: 0 auto; padding: 20px 20px 140px; }   /* room at the bottom for the capture pill */
 
-  header { display: flex; justify-content: space-between; align-items: baseline; }
-  .logo { font-weight: 700; font-size: 20px; color: var(--green); letter-spacing: -.02em; }
-  .tag, .label { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 32px 0 40px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
 
-  h1 { margin: 40px 0 12px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
-  .lead { margin: 0 0 48px; color: var(--muted); max-width: 22em; }
-
-  .label { margin: 0 0 10px; }
-  /* Each place is one row: name, one line about it, an arrow. */
+  /* Each place is one row: a name and an arrow. */
   ul { list-style: none; margin: 0 0 40px; padding: 0; border-top: 1px solid var(--line); }
-  li a { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line);
+  li a { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; font-weight: 500; border-bottom: 1px solid var(--line);
          color: inherit; text-decoration: none; }
-  li a > span { flex: 1; }
-  li b { display: block; font-weight: 500; }
-  li small { display: block; font-size: 13px; color: var(--muted); }
   li a::after { content: "→"; color: var(--green); font-size: 18px; }
   li a:active { background: #efede6; }
   a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-  footer b { display: block; font-size: 13px; font-weight: 600; color: var(--green); }
-  footer small { font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
-  <header><span class="logo">fcad</span><span class="tag">Personal workbench</span></header>
-
   <h1>Your ideas.<br>Your direction.</h1>
-  <p class="lead">A quiet place to think, decide and move your work forward.</p>
 
-  <p class="label">Your workspace</p>
+  <!-- Two groups, told apart by space alone: work, then play. -->
   <ul>
-    <li><a href="werkplaats/"><span><b>Workshop at home</b><small>What happened lately, like a chat</small></span></a></li>
-    <li><a href="birdhouse/"><span><b>Birdhouse</b><small>Your inbox: thoughts are twigs, twigs make nests</small></span></a></li>
-    <li><a href="woordbord/"><span><b>Woordbord</b><small>Lay words that belong together close together</small></span></a></li>
-    <li><a href="woordzoeker/"><span><b>Woordzoeker</b><small>Find words, write what they make you think of</small></span></a></li>
-    <li><a href="design/"><span><b>Design</b><small>Walk around in a floor plan</small></span></a></li>
+    <li><a href="werkplaats/">Werkplaats</a></li>
+    <li><a href="birdhouse/">Birdhouse</a></li>
+    <li><a href="woordbord/">Woordbord</a></li>
+    <li><a href="woordzoeker/">Woordzoeker</a></li>
+    <li><a href="design/">Design</a></li>
   </ul>
-
-  <p class="label">Play</p>
   <ul>
-    <li><a href="roodkapje/"><span><b>Roodkapje</b><small>Find the path through the forest to grandma</small></span></a></li>
-    <li><a href="mausebunker/"><span><b>Mausebunker</b><small>Urbex horror. Bring a flashlight.</small></span></a></li>
-    <li><a href="peukenneuker/"><span><b>Peukenneuker</b><small>The house as a game</small></span></a></li>
+    <li><a href="roodkapje/">Roodkapje</a></li>
+    <li><a href="mausebunker/">Mausebunker</a></li>
+    <li><a href="peukenneuker/">Peukenneuker</a></li>
   </ul>
-
-  <footer><b>You direct. The computer serves.</b><small>Fern is the first part of FCAD.</small></footer>
 </main>
 <script src="nav.js"></script>
 <script src="capture.js"></script>

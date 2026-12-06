@@ -4,7 +4,8 @@
 // Three steps, from the Figma "fcad" file:
 //   pill  (mic, keyboard)                → tap one to open
 //   bar   (mic, "A thought…", expand, ↑) → ↑ saves straight away
-//   card  ("fern", text, Add source, Save to Inbox) → for a longer thought
+//   card  ("fern", text, mic, source, ↑) → for a longer thought
+// Icons, not words: the layout should speak for itself; every button still has a label for screen readers.
 //
 // "Inbox" = the loose twigs in Birdhouse. The text is saved exactly as you typed it
 // ("original kept"): Fern may suggest later, but never rewrites it.
@@ -25,6 +26,7 @@
   const GROW = svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>');
   const UP = svg('<path d="M12 19V5M6 11l6-6 6 6"/>');
   const X = svg('<path d="M6 6l12 12M18 6L6 18"/>');
+  const LINK = svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>');
 
   const css = `
   #fcap{--g:#2f6b4f;--ink:#1d211f;--mu:#6b706c;--soft:#eef1ec;position:fixed;z-index:2147482000;
@@ -48,12 +50,8 @@
   #fcap .top b{color:var(--g);font-weight:600}
   #fcap textarea{min-height:120px;border:0;outline:0;resize:vertical;font:inherit;font-size:16px;color:inherit}
   #fcap input.src{border:1px solid #e3e1da;border-radius:10px;padding:8px 10px;font:inherit;font-size:16px}
-  #fcap .note{font-size:11px;color:var(--mu)}
   #fcap .row{display:flex;align-items:center;gap:8px}
-  #fcap .row .grow{flex:1;text-align:left;justify-items:start;color:var(--mu)}
-  #fcap .save{padding:0 18px;height:40px;border-radius:12px;background:var(--g);color:#fff;font-weight:600}
-  #fcap .hint{font-size:12px;color:var(--mu);padding:0 4px}
-  #fcap.stack{flex-direction:column;align-items:stretch;gap:6px}
+  #fcap .row .grow{flex:1}
   #fcap .done{text-decoration:none;padding:10px 14px;border-radius:12px;background:var(--g);color:#fff;font-size:13px}`;
 
   const box = document.createElement('div');
@@ -81,16 +79,15 @@
 
   // Each step redraws the box. Small enough that this stays simple.
   function pill() {
-    box.classList.remove('stack');
     box.innerHTML = `<div class="pill"><button data-a="mic" aria-label="Speak a thought">${MIC}</button>` +
       `<button data-a="keys" aria-label="Type a thought">${KEYS}</button></div>`;
-    box.querySelector('[data-a=mic]').onclick = () => bar(true);
-    box.querySelector('[data-a=keys]').onclick = () => bar(false);
+    box.querySelector('[data-a=mic]').onclick = bar;
+    box.querySelector('[data-a=keys]').onclick = bar;
   }
 
   // The mic does not record anything itself: it opens the field so you can use your keyboard's own
   // dictation (the mic key on the iPhone keyboard). No audio goes anywhere new.
-  function bar(spoken) {
+  function bar() {
     box.innerHTML = `<div class="bar"><button class="soft" data-a="mic" aria-label="Speak">${MIC}</button>` +
       `<input placeholder="A thought…" aria-label="A thought" enterkeyhint="send">` +
       `<button class="plain" data-a="grow" aria-label="Open larger">${GROW}</button>` +
@@ -103,30 +100,18 @@
     const send = () => keep() ? done() : input.focus();
     box.querySelector('[data-a=send]').onclick = send;
     box.querySelector('[data-a=grow]').onclick = card;
-    box.querySelector('[data-a=mic]').onclick = () => { input.focus(); hint(); };
+    box.querySelector('[data-a=mic]').onclick = () => input.focus();
     input.focus();
-    if (spoken) hint();
-  }
-
-  function hint() {
-    if (box.querySelector('.hint')) return;
-    const h = document.createElement('div');
-    h.className = 'hint';
-    h.textContent = 'Tap the mic on your keyboard to speak.';
-    box.classList.add('stack');   // hint above the bar
-    box.prepend(h);
   }
 
   function card() {
-    box.classList.remove('stack');
     box.innerHTML = `<div class="card" role="dialog" aria-label="fern">` +
       `<div class="top"><b>fern</b><button class="plain" data-a="close" aria-label="Close">${X}</button></div>` +
       `<textarea placeholder="A thought…" aria-label="A thought"></textarea>` +
-      `<input class="src" placeholder="Where is it from? A link, a book, a person" aria-label="Source" hidden>` +
-      `<div class="note">Saves to Inbox · original kept</div>` +
+      `<input class="src" placeholder="Source" aria-label="Source" hidden>` +
       `<div class="row"><button class="soft" data-a="mic" aria-label="Speak">${MIC}</button>` +
-      `<button class="grow" data-a="src">Add source</button>` +
-      `<button class="save" data-a="save">Save to Inbox</button></div></div>`;
+      `<button class="soft" data-a="src" aria-label="Add source">${LINK}</button><span class="grow"></span>` +
+      `<button class="send" data-a="save" aria-label="Save to Inbox">${UP}</button></div></div>`;
     const area = box.querySelector('textarea');
     const src = box.querySelector('.src');
     area.value = text;
@@ -139,11 +124,10 @@
     area.focus();
   }
 
-  // A short "kept" note with a way to the Inbox, then back to the pill.
+  // ✓ and how many loose twigs wait in the Inbox (tap to go there), then back to the pill.
   function done() {
     const n = load(TWIGS, []).filter(t => !t.nest).length;
-    box.innerHTML = `<a class="done" href="${new URL('birdhouse/', me).href}">` +
-      `Kept · ${n} in Inbox →</a>`;
+    box.innerHTML = `<a class="done" href="${new URL('birdhouse/', me).href}" aria-label="Kept. ${n} in Inbox">✓ ${n}</a>`;
     setTimeout(pill, 2500);
   }
 
