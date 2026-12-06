@@ -5,6 +5,9 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — Mausebunker: the first real game project, in mausebunker/
+Urbex horror based on the real Mäusebunker in Berlin. Same route as design/: draw → Godot walk-through.
+
 ## 2026-12-06 — Woordbord: my own meanings by laying words on a board
 Where a word lies is its meaning; tree/twigs.py learns nests from it. Reads Birdhouse twigs on the same
 site, and its "Bewaar als bestand" is also the first way to get twigs off the phone.

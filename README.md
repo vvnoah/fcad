@@ -7,6 +7,7 @@ The human directs, the computer removes friction, the helper (Fern) only suggest
 |---|---|---|
 | `birdhouse/` | Braindump: thoughts are twigs, twigs make nests (plain HTML/JS) | https://vvnoah.github.io/fcad/birdhouse/ |
 | `woordbord/` | Your own word game: where a word lies is its meaning (plain HTML/JS) | https://vvnoah.github.io/fcad/dev/woordbord/ |
+| `mausebunker/` | Urbex horror game in the Berlin Mäusebunker (Godot, first person) | https://vvnoah.github.io/fcad/dev/mausebunker/ |
 | `design/` | Draw in FreeCAD/OpenSCAD, walk through it in Godot | https://vvnoah.github.io/fcad/design/ |
 | `peukenneuker/` | The house as a game, 2D map and 3D (Godot) | https://vvnoah.github.io/fcad/peukenneuker/ |
 | `index.html` | The start page linking the three | https://vvnoah.github.io/fcad/ |

@@ -2,7 +2,7 @@
 #   main  -> https://vvnoah.github.io/fcad/        (live: usable)
 #   stage -> https://vvnoah.github.io/fcad/stage/  (for clients and investors)
 #   dev   -> https://vvnoah.github.io/fcad/dev/    (for Noah: work in progress)
-# Each one holds every project:  index.html (the start page), birdhouse/, woordbord/, design/, peukenneuker/
+# Each one holds every project:  index.html (the start page), birdhouse/, woordbord/, mausebunker/, design/, peukenneuker/
 # A push to any of the three rebuilds all three, so none overwrites another.
 name: pages
 
@@ -66,6 +66,7 @@ jobs:
             fi
             godot_web $b/peukenneuker $out/peukenneuker
             [ -f $b/design/godot/project.godot ] && godot_web $b/design/godot $out/design
+            [ -f $b/mausebunker/project.godot ] && godot_web $b/mausebunker $out/mausebunker
           done
           touch site/.nojekyll
           find site -maxdepth 3 -name index.html | sort
