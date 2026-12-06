@@ -5,6 +5,10 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — Look from the Figma "fcad" file: calm start page + capture pill (capture.js)
+Light paper, one deep green, "Your ideas. Your direction." The pill catches a thought from anywhere; "Inbox" = loose twigs in Birdhouse, saved as typed.
+The mic only opens the field for the keyboard's own dictation, so no new audio path. Only on the start page for now; other pages can add capture.js later.
+
 ## 2026-12-06 — Focus on building apps; first: Woordzoeker meanings into Birdhouse
 Local models are parked (see tree/decisions.md). Apps come first; small pieces may still go through `ai pair`.
 

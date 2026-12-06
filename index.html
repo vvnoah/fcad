@@ -3,32 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f1">
 <title>fcad</title>
 <style>
-  /* Smallest screen first: one column of big tap targets. */
-  body { margin: 0; padding: max(16px, env(safe-area-inset-top)) 16px 24px;
-         font: 17px/1.4 system-ui, sans-serif; background: #141a17; color: #e6e2d6; }
-  h1 { margin: 8px 0 4px; font-size: 26px; }
-  p { margin: 0 0 20px; color: #a9b0a8; }
-  a { display: block; margin: 0 0 12px; padding: 16px; border-radius: 12px;
-      background: #2e6b3a; color: #fff; text-decoration: none; }
-  a span { display: block; font-size: 15px; color: #d3e6d6; }
-  main { max-width: 480px; margin: 0 auto; }
+  /* Look from the Figma "fcad" file: warm paper, one deep green, thin lines, lots of air.
+     Inter if the device has it, otherwise the system font: no web fonts, nothing loaded from elsewhere. */
+  :root { --paper: #f7f6f1; --ink: #1d211f; --muted: #6b706c; --line: #e3e1da; --green: #2f6b4f; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 15px/1.45 Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 20px 140px; }   /* room at the bottom for the capture pill */
+
+  header { display: flex; justify-content: space-between; align-items: baseline; }
+  .logo { font-weight: 700; font-size: 20px; color: var(--green); letter-spacing: -.02em; }
+  .tag, .label { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+  h1 { margin: 40px 0 12px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+  .lead { margin: 0 0 48px; color: var(--muted); max-width: 22em; }
+
+  .label { margin: 0 0 10px; }
+  /* Each place is one row: name, one line about it, an arrow. */
+  ul { list-style: none; margin: 0 0 40px; padding: 0; border-top: 1px solid var(--line); }
+  li a { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line);
+         color: inherit; text-decoration: none; }
+  li a > span { flex: 1; }
+  li b { display: block; font-weight: 500; }
+  li small { display: block; font-size: 13px; color: var(--muted); }
+  li a::after { content: "→"; color: var(--green); font-size: 18px; }
+  li a:active { background: #efede6; }
+  a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+  footer b { display: block; font-size: 13px; font-weight: 600; color: var(--green); }
+  footer small { font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
-  <h1>fcad</h1>
-  <p>Fern Computer Aided Design: think it, draw it, walk through it. Local first; the helper only suggests.</p>
-  <a href="werkplaats/">Werkplaats <span>What happened lately: commits, decisions and pair lessons, like a chat.</span></a>
-  <a href="birdhouse/">Birdhouse <span>Braindump: thoughts are twigs, twigs make nests.</span></a>
-  <a href="woordbord/">Woordbord <span>Your own word game: lay words that belong together close together.</span></a>
-  <a href="roodkapje/">Roodkapje <span>Toddler game: find or make the path through the forest to grandma's house.</span></a>
-  <a href="woordzoeker/">Woordzoeker <span>Word search like in the paper; write what each found word makes you think of.</span></a>
-  <a href="design/">Design walk-through <span>A FreeCAD floor plan you can walk around in.</span></a>
-  <a href="mausebunker/">Mausebunker <span>Urbex horror in the Berlin Mäusebunker. Bring a flashlight.</span></a>
-  <a href="peukenneuker/">Peukenneuker <span>The house as a game: 2D map, 3D from above.</span></a>
+  <header><span class="logo">fcad</span><span class="tag">Personal workbench</span></header>
+
+  <h1>Your ideas.<br>Your direction.</h1>
+  <p class="lead">A quiet place to think, decide and move your work forward.</p>
+
+  <p class="label">Your workspace</p>
+  <ul>
+    <li><a href="werkplaats/"><span><b>Workshop at home</b><small>What happened lately, like a chat</small></span></a></li>
+    <li><a href="birdhouse/"><span><b>Birdhouse</b><small>Your inbox: thoughts are twigs, twigs make nests</small></span></a></li>
+    <li><a href="woordbord/"><span><b>Woordbord</b><small>Lay words that belong together close together</small></span></a></li>
+    <li><a href="woordzoeker/"><span><b>Woordzoeker</b><small>Find words, write what they make you think of</small></span></a></li>
+    <li><a href="design/"><span><b>Design</b><small>Walk around in a floor plan</small></span></a></li>
+  </ul>
+
+  <p class="label">Play</p>
+  <ul>
+    <li><a href="roodkapje/"><span><b>Roodkapje</b><small>Find the path through the forest to grandma</small></span></a></li>
+    <li><a href="mausebunker/"><span><b>Mausebunker</b><small>Urbex horror. Bring a flashlight.</small></span></a></li>
+    <li><a href="peukenneuker/"><span><b>Peukenneuker</b><small>The house as a game</small></span></a></li>
+  </ul>
+
+  <footer><b>You direct. The computer serves.</b><small>Fern is the first part of FCAD.</small></footer>
 </main>
 <script src="nav.js"></script>
+<script src="capture.js"></script>
 </body>
 </html>
