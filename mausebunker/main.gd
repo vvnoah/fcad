@@ -5,6 +5,9 @@
 #   L  lamp (steady, dim)              F  lamp that flickers
 #   ,  outside: floor without a ceiling (the courtyard)
 #   P  lamp post outside, flickering
+#   M  where the monster starts (monster.gd)
+#
+# The flashlight runs on a hand-crank battery (crank.gd); cranking makes noise the monster hears.
 #
 # The sun, sky and hour are in daynight.gd; the test command line (time set day) in console.gd.
 #
@@ -23,6 +26,10 @@ var rows: PackedStringArray
 var concrete := StandardMaterial3D.new()
 var flicker: Array[OmniLight3D] = []
 var daynight := preload("res://daynight.gd").new()
+var crank := preload("res://crank.gd").new()
+var player: CharacterBody3D
+var _monsters: Array[Vector2i] = []   # where M stands in map.txt; placed after the player exists
+var _caught := false
 var console := preload("res://console.gd").new()
 
 
@@ -112,6 +119,9 @@ func _add_lamps_and_start() -> void:
 				"F": _lamp(x, y, true)
 				"P": _lamp_post(x, y)
 				"S": _add_player(centre(x, y, 1.0))
+				"M": _monsters.append(Vector2i(x, y))
+	for m in _monsters:
+		_add_monster(m.x, m.y)
 
 
 func _lamp(x: int, y: int, flickers: bool) -> void:
@@ -159,7 +169,7 @@ func _process(_delta: float) -> void:
 
 
 func _add_player(at: Vector3) -> void:
-	var player := preload("res://player.gd").new()
+	player = preload("res://player.gd").new()
 	player.position = at
 	player.rotation.y = PI / 2   # look west (player.gd starts its view from this)
 	add_child(player)
@@ -170,6 +180,40 @@ func _add_player(at: Vector3) -> void:
 	torch.light_energy = 2.0
 	torch.shadow_enabled = true
 	player.camera.add_child(torch)
+	crank.torch = torch          # the crank battery decides how bright it is (crank.gd)
+	crank.player = player
+	player.crank = crank         # cranking slows you down (player.gd)
+	add_child(crank)
 	console.daynight = daynight
 	console.player = player
 	add_child(console)
+
+
+func _add_monster(x: int, y: int) -> void:
+	var monster := preload("res://monster.gd").new()
+	monster.main = self
+	monster.position = centre(x, y, 1.1)
+	add_child(monster)
+
+
+## The monster reached you: everything stops, a red line, and after 3 seconds you start again.
+func caught() -> void:
+	if _caught:
+		return
+	_caught = true
+	for n in get_children():
+		if n is CharacterBody3D:
+			n.set_physics_process(false)
+	var layer := CanvasLayer.new()
+	var dark := ColorRect.new()
+	dark.color = Color(0.25, 0, 0, 0.7)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dark)
+	var text := Label.new()
+	text.text = "Je bent gepakt"
+	text.add_theme_font_size_override("font_size", 48)
+	text.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	layer.add_child(text)
+	add_child(layer)
+	await get_tree().create_timer(3.0).timeout
+	get_tree().reload_current_scene()

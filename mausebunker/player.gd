@@ -25,6 +25,7 @@ var controls := preload("res://controls.gd").new()
 var yaw := 0.0              # left/right, radians
 var pitch := 0.0            # up/down, radians
 var age := 0.0
+var crank: Node             # crank.gd, set by main.gd: while cranking you walk slowly (crank.slow)
 
 
 func _ready() -> void:
@@ -84,6 +85,7 @@ func _physics_process(delta: float) -> void:
 	# Which way to walk? x = right, y = back, -1..1 from keys, stick or touch.
 	var dir := controls.move_vector()
 	var move := transform.basis * Vector3(dir.x, 0, dir.y)
-	velocity.x = move.x * SPEED
-	velocity.z = move.z * SPEED
+	var speed: float = SPEED * (crank.slow if crank else 1.0)
+	velocity.x = move.x * speed
+	velocity.z = move.z * speed
 	move_and_slide()

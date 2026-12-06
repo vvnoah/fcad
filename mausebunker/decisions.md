@@ -1,6 +1,12 @@
 # Mausebunker — decisions
 
-**Current direction:** _(jouw eerste regel)_
+**Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
+
+## 2026-12-06 — Hand-crank lamp and a monster that hears and sees
+Light drains in 90 s, 8 s of cranking fills it; cranking is heard 22 m away, walking 5 m, standing still not at all.
+The monster wanders, goes to noise, hunts when it sees you (16 m with your light on, 5 m in the dark), and finds its
+way by a breadth-first search over map.txt. M in the map is where it starts; caught = start again.
+Found on the way: 4 corner rooms in map.txt have no door (sealed); the monster now starts in a reachable room.
 
 ## 2026-12-06 — Open courtyard, day–night cycle, and a test console
 The middle is outside (`,` in map.txt): the sun with shadows only reaches there. A day is 10 minutes;
