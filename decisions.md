@@ -5,6 +5,10 @@ FCAD: collect thoughts without AI (brain dumps, handovers), sort them, move proj
 Designs are drawn in FreeCAD (parametric floor plans) or written in OpenSCAD, then walked through in Godot.
 Fern, the AI helper, is always optional. Data stays on the device.
 
+## 2026-12-06 — Params is a VarSet, not a spreadsheet
+VarSet values have units (type 8 m, 20 cm or 8000 mm), are edited in the normal Property panel,
+and need no Spreadsheet workbench. A spreadsheet only pays off for tables of options; not needed yet.
+
 ## 2026-12-06 — FreeCAD floor plans are the main way to design
 Noah would rather draw than code. designs/room.FCStd: a Params spreadsheet drives a Sketcher
 floor plan (outer + inner rectangle), extruded into walls with a door cut out. freecad_export.py

@@ -5,7 +5,7 @@ FCAD = Fern + Computer-Aided Design. Turn ideas into designs you can walk around
 ## Walk-around test
 
 ```
-designs/room.FCStd      a FreeCAD floor plan: draw it in Sketcher, sizes in the Params sheet
+designs/room.FCStd      a FreeCAD floor plan: draw it in Sketcher, sizes in Params (a VarSet)
 designs/pavilion.scad   a design in OpenSCAD (millimetres, Z up)
 scripts/export.sh       design -> godot/models/NAME.obj
 scripts/stl2obj.py      the STL -> OBJ converter (mm -> m, Z up -> Y up)

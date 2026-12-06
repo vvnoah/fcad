@@ -2,7 +2,7 @@
 #   FCAD_IN=designs/room.FCStd FCAD_OUT=godot/models/room.obj \
 #     freecadcmd -c "exec(open('scripts/freecad_export.py').read())"
 #
-# It opens the file, recomputes it (so spreadsheet changes are applied),
+# It opens the file, recomputes it (so changes to Params are applied),
 # and exports the *end results*: solids that no other object uses.
 # In room.FCStd that's "Room" (Walls and DoorHole are used by it, so they're skipped).
 #
@@ -24,7 +24,7 @@ triangles = []
 for obj in doc.Objects:
     shape = getattr(obj, "Shape", None)
     if shape is None or shape.isNull() or not shape.Solids:
-        continue                      # sketches, spreadsheets, empty things
+        continue                      # sketches, VarSets, empty things
     if any(hasattr(user, "Shape") for user in obj.InList):
         continue                      # used by another object, so not an end result
     points, tris = shape.tessellate(1.0)   # 1.0 = allowed error in mm: plenty for walls

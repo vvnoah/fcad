@@ -4,12 +4,12 @@
 #   freecadcmd -c "exec(open('scripts/new_floorplan.py').read())"
 #
 # After that you *draw*: open designs/room.FCStd in FreeCAD and
-#   - change sizes in the "Params" spreadsheet (length, width, wall, height, door), or
+#   - click "Params" and change sizes in the Property panel (length, width, wall, height, door), or
 #   - double-click "FloorPlan" to edit the sketch in Sketcher.
-# Everything is parametric: walls and door follow the spreadsheet and the sketch.
+# Everything is parametric: walls and door follow Params and the sketch.
 #
 # What's inside:
-#   Params    spreadsheet with named cells (aliases), in millimetres
+#   Params    a VarSet: named lengths with units (8 m, 20 cm, ...)
 #   FloorPlan sketch: an outer and an inner rectangle; the space between is the wall
 #   Walls     the sketch pushed up to "height" (FreeCAD fills the ring between the rectangles)
 #   DoorHole  a box the size of the door
@@ -27,14 +27,21 @@ if os.path.exists(OUT):
 doc = App.newDocument("room")
 
 # --- Params: the numbers you'll want to change ---------------------------------
-params = doc.addObject("Spreadsheet::Sheet", "Params")
-rows = [("length", 8000), ("width", 6000), ("wall", 200),
-        ("height", 2700), ("door_w", 900), ("door_h", 2100),
-        ("x", 7000)]   # x = where the room sits: 7 m to the right of the pavilion
-for i, (name, value) in enumerate(rows, start=1):
-    params.set(f"A{i}", name)          # label, for you to read
-    params.set(f"B{i}", str(value))    # the value
-    params.setAlias(f"B{i}", name)     # so formulas can say Params.length
+# A VarSet: named values with units. Click "Params" in FreeCAD and edit them in the
+# Property panel; you can type 8 m, 800 cm or 8000 mm, FreeCAD converts.
+params = doc.addObject("App::VarSet", "Params")
+values = [  # name,    value,     what it is
+    ("length", "8 m",     "Outside length of the room (left to right)"),
+    ("width",  "6 m",     "Outside width of the room (front to back)"),
+    ("wall",   "20 cm",   "Wall thickness"),
+    ("height", "2.7 m",   "Wall height"),
+    ("door_w", "90 cm",   "Door width"),
+    ("door_h", "2.1 m",   "Door height"),
+    ("x",      "7 m",     "How far right of the pavilion the room sits"),
+]
+for name, value, tip in values:
+    params.addProperty("App::PropertyLength", name, "Room", tip)   # "Room" = group in the panel
+    setattr(params, name, value)
 doc.recompute()
 
 # --- FloorPlan: two rectangles in a sketch -------------------------------------
@@ -57,7 +64,7 @@ def rectangle(w, h):
 
 
 def dimension(kind, *refs, formula):
-    """Add a size constraint and let a spreadsheet formula drive it."""
+    """Add a size constraint and let a formula on Params drive it."""
     n = sk.addConstraint(Sketcher.Constraint(kind, *refs, 1.0))
     sk.setExpression(f"Constraints[{n}]", formula)
 
@@ -88,10 +95,10 @@ walls.setExpression("LengthFwd", "Params.height")
 # --- Door: a box through the front wall (the side facing where you start) --------
 door = doc.addObject("Part::Box", "DoorHole")
 door.setExpression("Length", "Params.door_w")
-door.setExpression("Width", "Params.wall + 20")
+door.setExpression("Width", "Params.wall + 20 mm")   # a bit thicker than the wall, so it cuts clean through
 door.setExpression("Height", "Params.door_h")
 door.setExpression("Placement.Base.x", "Params.x + Params.length / 2 - Params.door_w / 2")
-door.setExpression("Placement.Base.y", "-Params.width / 2 - 10")
+door.setExpression("Placement.Base.y", "-Params.width / 2 - 10 mm")
 
 room = doc.addObject("Part::Cut", "Room")
 room.Base = walls
