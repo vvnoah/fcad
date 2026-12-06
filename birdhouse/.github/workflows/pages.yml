@@ -1,11 +1,12 @@
-# Publishes two versions of Birdhouse on GitHub Pages:
-#   main  → https://vvnoah.github.io/birdhouse/        (live)
-#   stage → https://vvnoah.github.io/birdhouse/stage/  (preview, keeps its own data)
-# Runs on every push to main or stage, and rebuilds both, so neither overwrites the other.
+# Publishes three versions of Birdhouse on GitHub Pages, each keeping its own data:
+#   main  → https://vvnoah.github.io/birdhouse/        (live: usable)
+#   stage → https://vvnoah.github.io/birdhouse/stage/  (for clients and investors)
+#   dev   → https://vvnoah.github.io/birdhouse/dev/    (for Noah: work in progress)
+# Runs on every push to main, stage or dev, and rebuilds all three, so none overwrites another.
 name: pages
 on:
   push:
-    branches: [main, stage]
+    branches: [main, stage, dev]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,14 +23,19 @@ jobs:
         with: { ref: main, path: main }
       - uses: actions/checkout@v4
         with: { ref: stage, path: stage }
+      - uses: actions/checkout@v4
+        with: { ref: dev, path: dev }
       - name: Put both branches in one site
         run: |
           # Only what the app needs: no git data, workflows, tests or the USB tools.
           copy() { rsync -a --exclude .git --exclude .github --exclude tests --exclude mobile-development "$1"/ "$2"/; }
-          mkdir -p site/stage
+          mkdir -p site/stage site/dev
           copy main site
           copy stage site/stage
-          sed -i 's|<title>Birdhouse</title>|<title>Birdhouse (stage)</title>|' site/stage/index.html
+          copy dev site/dev
+          for b in stage dev; do
+            sed -i "s|<title>Birdhouse</title>|<title>Birdhouse ($b)</title>|" site/$b/index.html
+          done
           touch site/.nojekyll
           find site -type f | sort
       - uses: actions/upload-pages-artifact@v3

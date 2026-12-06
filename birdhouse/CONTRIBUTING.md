@@ -6,10 +6,10 @@ Noah decides what goes in. Everyone can try things.
 
 | Branch | What it is |
 |---|---|
-| `main` | What is live (GitHub Pages). Only Noah moves it |
-| `stage` | Ready to show, the last look before `main` |
+| `main` | What is live and usable: vvnoah.github.io/birdhouse/. Only Noah moves it |
+| `stage` | For clients and investors: …/birdhouse/stage/. The last look before `main` |
 | `test` | Being tried on real devices |
-| `dev` | Where work comes together |
+| `dev` | Where work comes together, for Noah: …/birdhouse/dev/ |
 | `feature/<name>` | One idea, e.g. `feature/phone-screen`. Starts from `dev` |
 
 Work flows one way: `feature/…` → `dev` → `test` → `stage` → `main`. Noah decides each step.

@@ -2,9 +2,10 @@
 // make a nest. Nothing happens unless you tap. Everything stays in this browser for now
 // (localStorage); later it goes to fcad's notes/ folder on your own computer.
 
-// The stage preview (…/birdhouse/stage/) runs on the same site as the live app, so it keeps
-// its own data: trying things on stage never touches your real twigs.
-const KEY = location.pathname.includes('/stage/') ? 'birdhouse-stage.' : 'birdhouse.';
+// /stage/ (for clients and investors) and /dev/ (work in progress) run on the same site as the
+// live app, so each keeps its own data: trying things there never touches your real twigs.
+const KEY = location.pathname.includes('/stage/') ? 'birdhouse-stage.'
+  : location.pathname.includes('/dev/') ? 'birdhouse-dev.' : 'birdhouse.';
 const TWIGS = KEY + 'twigs';   // [{ id, text, when, nest }]   nest: a nest id, or null = loose
 const NESTS = KEY + 'nests';   // [{ id, name, when }]
 const DRAFT = KEY + 'draft';   // what you are typing, so a reload never loses it
