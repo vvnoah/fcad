@@ -16,5 +16,5 @@ OpenSCAD 2021 exports STL and Godot loads OBJ, so a small no-dependency Python s
 between them (mm -> m, Z-up -> Y-up). Godot builds the world in code and loads every OBJ in
 godot/models/, so new designs show up without editing scenes.
 
-## 2026-12-06 — Godot 4.7 with the mobile renderer
-Phone first: the mobile renderer runs on iPhone and the web. Touch controls come later.
+## 2026-12-06 — Godot 4.7, phone first
+Phone first: it must run on iPhone and in the browser.
