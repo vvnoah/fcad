@@ -10,6 +10,7 @@ scripts/export.sh       design -> godot/models/NAME.obj
 scripts/stl2obj.py      the STL -> OBJ converter (mm -> m, Z up -> Y up)
 godot/                  the Godot 4.7 project that loads every model
 tests/run.sh            checks the pipeline without OpenSCAD
+scripts/publish-web.sh  builds for the browser and puts it online (dev, stage or main)
 ```
 
 Try it:
@@ -19,5 +20,11 @@ scripts/export.sh            # needs OpenSCAD installed (or OPENSCAD=/path/to/op
 godot --path godot           # walk: WASD, look: mouse, jump: Space, Esc frees the mouse
 tests/run.sh                 # PASS = converter and Godot scene are fine
 ```
+
+## On your phone
+
+`scripts/publish-web.sh dev` puts the game at https://vvnoah.github.io/fcad-play/dev/
+(only the built game is public; this repo stays private).
+Left thumb: joystick. Right thumb: drag to look. JUMP button bottom-right.
 
 See `decisions.md` for why things are the way they are.
