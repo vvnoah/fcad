@@ -63,6 +63,10 @@ var day_card_label: Label
 var message := "Home. The little things still need doing."
 var touch := false
 var map_view: MapView      # draws the map in solid colours; see world/map_view.gd
+var view_3d := true        # 3D house with a minimap; M or the 2D/3D button switches to the flat map
+var house: House3D         # the same map in 3D; see world/house_3d.gd
+var minimap: MapView       # small 2D map in the corner while in 3D
+var spacer: Control        # in 3D, pushes the message to the bottom of the screen
 var status_label: Label
 var message_label: Label
 var rotate_hint: Control
@@ -127,6 +131,9 @@ func _build_ui() -> void:
 	map_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_view.gui_input.connect(_on_map_gui_input)
 	column.add_child(map_view)
+	spacer = Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(spacer)
 
 	message_label = _label("", 15, Color("#e8c98c"))
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -155,7 +162,7 @@ func _build_ui() -> void:
 	day_card.add_child(day_card_label)
 
 	if not touch:
-		var help := _label("Move: ZQSD / arrows   Look: HJKL or click   E: interact   Esc: quit", 13, Color("#91a18e"))
+		var help := _label("Move: ZQSD / arrows   Look: HJKL or click   E: interact   M: 2D/3D   Esc: quit", 13, Color("#91a18e"))
 		help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(help)
 
@@ -171,15 +178,39 @@ func _build_ui() -> void:
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	rotate_hint.add_child(hint)
 
+	# The 3D house, behind everything else. Made last because it borrows map_view's colours.
+	house = House3D.new()
+	house.main = self
+	add_child(house)
+	move_child(house, 0)
+	# The minimap: the same 2D map, small, top-right. Tap it for the full 2D map.
+	minimap = MapView.new()
+	minimap.main = self
+	minimap.mouse_filter = Control.MOUSE_FILTER_STOP
+	minimap.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.pressed: set_view_3d(false))
+	add_child(minimap)
+	move_child(minimap, margin.get_index() + 1)   # above the 3D view and the text, below the day card
+
 func _label(text: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_constant_override("outline_size", 5)                   # dark edge: readable over 3D
+	label.add_theme_color_override("font_outline_color", Color("#141a17"))
 	return label
 
 func _on_viewport_resized() -> void:
 	_fit(get_viewport_rect().size)
+
+## Switch between the 3D house (with minimap) and the full flat 2D map.
+func set_view_3d(on: bool) -> void:
+	view_3d = on
+	if touch_buttons.has("view"):
+		touch_buttons["view"].get_child(0).get_child(0).text = "2D" if on else "3D"   # shows where it takes you
+	_on_viewport_resized()
+	_render()
 
 # Make the squares as big as the screen allows: leave room for the title and message
 # above and below, and on touch screens for the D-pad and E button left and right.
@@ -190,6 +221,15 @@ func _fit(view: Vector2) -> void:
 	map_view.custom_minimum_size = map_view.tile * Vector2(cols, MAP_ROWS.size())
 	message_label.custom_minimum_size.x = maxf(map_view.custom_minimum_size.x, 320.0)
 	map_view.queue_redraw()
+	# 3D: the house fills the screen and the map shrinks to the top-right corner.
+	map_view.visible = not view_3d
+	spacer.visible = view_3d
+	house.visible = view_3d
+	minimap.visible = view_3d
+	minimap.tile = floorf(clampf(minf(view.x * 0.3 / cols, view.y * 0.28 / MAP_ROWS.size()), 4.0, 12.0))
+	minimap.size = minimap.tile * Vector2(cols, MAP_ROWS.size())
+	minimap.position = Vector2(view.x - minimap.size.x - 12, 40)
+	minimap.queue_redraw()
 	rotate_hint.visible = touch and view.x < view.y
 	if touch:
 		_place_touch_controls(view)
@@ -210,6 +250,9 @@ func _build_touch_controls() -> void:
 	var act := _touch_button("E", 96.0)
 	act.pressed.connect(_interact)
 	touch_buttons["act"] = act
+	var view := _touch_button("2D" if view_3d else "3D", 56.0)
+	view.pressed.connect(func(): set_view_3d(not view_3d))
+	touch_buttons["view"] = view
 
 func _place_touch_controls(view: Vector2) -> void:
 	var pad := Vector2(120, view.y - 110)   # centre of the D-pad
@@ -219,6 +262,7 @@ func _place_touch_controls(view: Vector2) -> void:
 	touch_buttons["left"].position = pad + Vector2(-step, 0)
 	touch_buttons["right"].position = pad + Vector2(step, 0)
 	touch_buttons["act"].position = Vector2(view.x - 110, view.y - 110)
+	touch_buttons["view"].position = Vector2(52, 92)   # top-left, under the title
 
 # A round-cornered, see-through square with a glyph. The node's position is its centre.
 func _touch_button(glyph: String, side: float) -> TouchScreenButton:
@@ -258,6 +302,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_K: facing = 0
 		KEY_L: facing = 1
 		KEY_E: _interact()
+		KEY_M: set_view_3d(not view_3d)
 		KEY_ESCAPE: get_tree().quit()
 
 func _process(delta: float) -> void:
@@ -284,7 +329,7 @@ func _process(delta: float) -> void:
 			player.x = next_position.x
 		elif _can_occupy(Vector2(player.x, next_position.y)):
 			player.y = next_position.y
-	map_view.queue_redraw()
+	_redraw_maps()
 
 # The floor under a person or a butt: the tile to its left (court, carpet or floor).
 func ground_at(cell: Vector2i) -> String:
@@ -420,7 +465,11 @@ func clock_text() -> String:
 	var m := int(minutes)
 	return "%02d:%02d" % [m / 60 % 24, m % 60]
 
-func _render() -> void:
+func _redraw_maps() -> void:
 	map_view.queue_redraw()
+	minimap.queue_redraw()
+
+func _render() -> void:
+	_redraw_maps()
 	status_label.text = "Day %d %s   Energy %s   Butts %d   Chats %d" % [day, clock_text(), "●".repeat(energy) + "○".repeat(5 - energy), litter, conversations]
 	message_label.text = message
