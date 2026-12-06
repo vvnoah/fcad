@@ -5,6 +5,9 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — Focus on building apps; first: Woordzoeker meanings into Birdhouse
+Local models are parked (see tree/decisions.md). Apps come first; small pieces may still go through `ai pair`.
+
 ## 2026-12-06 — Werkplaats: see new work on the phone, read-only, like a chat
 Commits, decisions and pair lessons of fcad (dev), tree and the site, read straight from GitHub; no key, nothing to send.
 That is why tree is public now (its twigs and web key stay out of git). Talking to Claude stays in the Claude app.
