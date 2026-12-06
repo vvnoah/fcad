@@ -5,31 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f6f1">
 <title>fcad</title>
+<link rel="stylesheet" href="look.css">
 <style>
-  /* Look from the Figma "fcad" file: warm paper, one deep green, thin lines, lots of air.
-     Inter if the device has it, otherwise the system font: no web fonts, nothing loaded from elsewhere. */
-  :root { --paper: #f7f6f1; --ink: #1d211f; --muted: #6b706c; --line: #e3e1da; --green: #2f6b4f; }
-  body { margin: 0; background: var(--paper); color: var(--ink);
-         font: 15px/1.45 Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
   main { max-width: 480px; margin: 0 auto; padding: 20px 20px 140px; }   /* room at the bottom for the capture pill */
+  h1 { margin: 32px 0 40px; font-size: 34px; line-height: 1.15; font-weight: 700; }
 
-  h1 { margin: 32px 0 40px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
-
-  /* Each place is one row: a name and an arrow. */
+  /* Each place is one row: a name and an arrow. Two lists = two groups, told apart by space alone. */
   ul { list-style: none; margin: 0 0 40px; padding: 0; border-top: 1px solid var(--line); }
-  li a { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; font-weight: 500; border-bottom: 1px solid var(--line);
-         color: inherit; text-decoration: none; }
+  li a { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; font-weight: 500;
+         border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
   li a::after { content: "→"; color: var(--green); font-size: 18px; }
   li a:active { background: #efede6; }
-  a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-
 </style>
 </head>
 <body>
 <main>
   <h1>Your ideas.<br>Your direction.</h1>
 
-  <!-- Two groups, told apart by space alone: work, then play. -->
   <ul>
     <li><a href="werkplaats/">Werkplaats</a></li>
     <li><a href="birdhouse/">Birdhouse</a></li>

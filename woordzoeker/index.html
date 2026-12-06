@@ -4,83 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Woordzoeker met betekenis</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../look.css">
 <style>
-/* VOICE: de puzzelpagina van de krant: rustig, zwart op papier, je pakt er een markeerstift bij.
-   IDEA: een krantenpuzzel waar je met markeerstift woorden omcirkelt en in de kantlijn schrijft.
-   PICTURE: het letterraster zelf, groot, met gekleurde markeerstrepen over gevonden woorden.
-   COLOUR and TYPE: krantenpapier en drukinkt; markeerstift-geel, -roze, -groen, -blauw als accent; Archivo.
-   LAYOUT: raster links, woordenlijst met kantlijn-notities rechts; op de gsm eronder. */
-:root{color-scheme:light dark;--bg:light-dark(#efefe9,#17171b);--paper:light-dark(#fbfbf8,#222227);--ink:light-dark(#111,#ececec);
- --mute:light-dark(#5d5d58,#a3a3a8);--rule:light-dark(#cfcfc6,#3a3a42);--sel:light-dark(#8a8a85,#9a9aa3)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.band{padding:clamp(16px,3vw,40px) max(4vw,12px);max-width:1180px;margin:0 auto}
-header{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;border-bottom:3px double var(--ink);padding-bottom:10px;margin-bottom:18px}
-h1{margin:0 auto 0 0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
-.sub{color:var(--mute);margin:0;width:100%}
-button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
-button.main{background:var(--ink);color:var(--paper)}
-button:focus-visible,textarea:focus-visible{outline:3px solid #f5c400;outline-offset:2px}
+/* IDEA: a newspaper puzzle where you circle words with a highlighter and write in the margin.
+   Colours, font and buttons come from ../look.css (the fcad look); the highlighters are the only other colours.
+   LAYOUT: the grid, then the word list with your notes; side by side on a wide screen. Few words: the grid explains itself. */
+*{min-width:0}
+body{overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.band{padding:16px max(4vw,14px) 40px;max-width:1180px;margin:0 auto}
 .page{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
-.sheet{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:clamp(8px,2vw,18px);box-shadow:0 2px 0 var(--rule)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(8px,2vw,18px)}
 #g{position:relative;width:100%;aspect-ratio:1;container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 #g svg{position:absolute;inset:0;width:100%;height:100%}
 #letters{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr)}
-#letters span{display:grid;place-items:center;font-weight:800;font-size:calc(100cqi / var(--n) * .55);line-height:1;pointer-events:none}
-.status{margin:10px 2px 0;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-h2{font-size:22px;line-height:1.1;margin:0 0 4px}
-.hint{color:var(--mute);margin:0 0 12px;font-size:15px}
-ul{list-style:none;margin:0;padding:0}
-li{border-top:1px solid var(--rule);padding:8px 0}
-.w{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.04em}
+#letters span{display:grid;place-items:center;font-weight:700;font-size:calc(100cqi / var(--n) * .55);line-height:1;pointer-events:none}
+.status{margin:10px 2px 0;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{border-bottom:1px solid var(--line);padding:10px 0}
+.w{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.04em}
 .w i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);flex:none}
 li.f .w span{text-decoration:line-through;text-decoration-thickness:3px}
-textarea{display:block;width:100%;margin-top:6px;font:16px/1.4 Archivo,sans-serif;color:var(--ink);background:transparent;
- border:0;border-left:3px solid var(--rule);padding:4px 10px;resize:vertical;min-height:44px}
+li textarea{display:block;width:100%;margin-top:6px;background:transparent;border:0;border-left:3px solid var(--line);border-radius:0;padding:4px 10px;resize:vertical;min-height:44px}
 li:not(.f) textarea{display:none}
+#mineh{border:0;margin:20px 0 0}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-details{margin-top:18px;border-top:3px double var(--ink);padding-top:10px}
-summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
-details textarea{border:1px solid var(--rule);border-radius:6px;min-height:90px;margin:6px 0 10px}
-#done{margin-top:12px;padding:14px;border:2px solid var(--ink);border-radius:8px;background:light-dark(#fff3a8,#4a4210);font-weight:600}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--muted)}
+details textarea{width:100%;min-height:90px;margin:6px 0 10px}
+#done{margin-top:12px;padding:12px;border-radius:12px;background:var(--green);color:var(--on-green);font-weight:600;text-align:center;font-size:20px}
 #done[hidden]{display:none}
-#ask{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:2px dashed var(--ink);border-radius:8px}
-#ask[hidden]{display:none}#ask p{margin:0;width:100%}
-#mine .w{justify-content:space-between}#mine .w button{min-height:36px;padding:0 10px;font-size:14px;border-width:1px}
-.note{font-size:13px;color:var(--mute);margin-top:12px}
+#ask{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#ask[hidden]{display:none}
+#mine .w{justify-content:space-between}
 @media(max-width:760px){.page{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <div class="band">
- <header>
-  <h1>Woordzoeker</h1>
-  <button class="main" id="new">Nieuwe puzzel</button>
-  <p class="sub">Trek een streep over een woord, in elke richting, ook achterstevoren en schuin. Gevonden? Schrijf erbij waar het je aan doet denken. Zie je zelf een woord of lettercombinatie? Trek er ook een streep over en geef het een betekenis.</p>
- </header>
  <div class="page">
   <section class="sheet">
    <div id="g" aria-label="Letterraster"><svg id="marks" aria-hidden="true"></svg><div id="letters"></div></div>
-   <div class="status"><span id="count"></span><span id="last" aria-live="polite"></span></div>
+   <div class="status"><span id="count"></span><span id="last" aria-live="polite"></span><button class="icon" id="new" aria-label="Nieuwe puzzel">↻</button></div>
    <div id="ask" hidden></div>
   </section>
   <section>
-   <h2>Zoek deze woorden</h2>
-   <p class="hint">Je betekenissen blijven bewaard bij het woord, ook in een volgende puzzel.</p>
    <ul id="list"></ul>
-   <div id="done" hidden>Alles gevonden! Klaar voor een nieuwe?</div>
-   <h2 id="mineh" hidden style="margin-top:22px">Mijn eigen vondsten</h2>
+   <div id="done" hidden aria-label="Alles gevonden">✓</div>
+   <hr id="mineh" hidden aria-label="Mijn eigen vondsten">
    <ul id="mine"></ul>
-   <div class="tools"><button id="copy">Kopieer mijn betekenissen</button></div>
+   <div class="tools"><button class="icon" id="copy" aria-label="Kopieer mijn betekenissen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg></button></div>
    <details>
-    <summary>Eigen woorden gebruiken</summary>
-    <textarea id="own" placeholder="Bijvoorbeeld: fern, varen, ver, zeilen, bos"></textarea>
-    <button id="make">Maak puzzel van deze woorden</button>
+    <summary>Eigen woorden</summary>
+    <textarea id="own" placeholder="fern, varen, ver, zeilen, bos" aria-label="Eigen woorden"></textarea>
+    <button class="main" id="make">Maak</button>
    </details>
-   <p class="note">Je betekenissen staan als twigs in <a href="../birdhouse/">Birdhouse</a>, in het nest Woordzoeker. Daar kun je ze ook lezen, aanpassen en sorteren.</p>
   </section>
  </div>
 </div>
@@ -92,6 +69,7 @@ const DIRS=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];   // alle 8 
 const FILL='EEEEEEENNNNNAAAAATTTTIIIIRRRROOOODDDSSSLLLGGVVHHKKMMUUBBPPWWJZCF';
 const INK=['#f5c400','#ff5fa2','#3fcf6a','#3aa0ff','#ff8a1e','#a66cff'];
 const $=id=>document.getElementById(id), rnd=n=>Math.floor(Math.random()*n);
+const COPY=$('copy').innerHTML;   // the copy icon, to put back after ✓
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let G=[],words=[],found=new Map(),mine=new Map(),sel=null,pending=null;   // mine: eigen vondsten, zelfde vorm als found    // found: woord -> {r0,c0,r1,c1,kleur}
 
@@ -154,12 +132,12 @@ function render(){
  $('letters').innerHTML=G.flat().map(ch=>`<span>${ch}</span>`).join('');
  drawMarks();
  $('list').innerHTML=words.map(w=>`<li data-w="${esc(w)}"><div class="w"><i></i><span>${esc(w)}</span></div>
-  <textarea aria-label="Waar doet ${esc(w)} je aan denken?" placeholder="Waar doet het je aan denken?">${esc(notes[w]||'')}</textarea></li>`).join('');
+  <textarea aria-label="Waar doet ${esc(w)} je aan denken?" placeholder="Doet me denken aan…">${esc(notes[w]||'')}</textarea></li>`).join('');
  renderMine();status()}
 function renderMine(){
  $('mineh').hidden=!mine.size;
- $('mine').innerHTML=[...mine].map(([w,m])=>`<li class="f" data-w="${esc(w)}"><div class="w"><span style="text-decoration:none"><i style="display:inline-block;vertical-align:middle;margin-right:10px;background:${m.color}"></i>${esc(w)}</span><button data-del="${esc(w)}">Weg</button></div>
-  <textarea aria-label="Wat betekent ${esc(w)} voor jou?" placeholder="Wat betekent het voor jou?">${esc(notes[w]||'')}</textarea></li>`).join('');
+ $('mine').innerHTML=[...mine].map(([w,m])=>`<li class="f" data-w="${esc(w)}"><div class="w"><span style="text-decoration:none"><i style="display:inline-block;vertical-align:middle;margin-right:10px;background:${m.color}"></i>${esc(w)}</span><button class="icon" data-del="${esc(w)}" aria-label="Weg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <textarea aria-label="Wat betekent ${esc(w)} voor jou?" placeholder="Betekent voor mij…">${esc(notes[w]||'')}</textarea></li>`).join('');
  askHide();drawMarks()}
 function askHide(){$('ask').hidden=true;pending=null}
 function line(m,color,op){return `<line x1="${m.c0+.5}" y1="${m.r0+.5}" x2="${m.c1+.5}" y2="${m.r1+.5}" stroke="${color}" stroke-opacity="${op}" stroke-width=".78" stroke-linecap="round"/>`}
@@ -167,7 +145,7 @@ function drawMarks(){
  $('marks').setAttribute('viewBox',`0 0 ${N} ${N}`);
  $('marks').innerHTML=[...found.values()].map(m=>line(m,m.color,.5)).join('')+[...mine.values()].map(m=>line(m,m.color,.4).replace('.78','.5')).join('')+(sel?line(sel,'var(--sel)',.35):'')}
 function status(){
- $('count').textContent=`${found.size} van ${words.length} gevonden`;
+ $('count').textContent=`${found.size} / ${words.length}`;
  for(const li of $('list').children){const m=found.get(li.dataset.w);li.classList.toggle('f',!!m);li.querySelector('i').style.background=m?m.color:''}
  $('done').hidden=!(words.length&&found.size===words.length)}
 
@@ -184,12 +162,11 @@ $('g').addEventListener('pointermove',e=>{if(!sel)return;const[r,c]=cellOf(e);se
 $('g').addEventListener('pointerup',()=>{if(!sel)return;
  let s='';for(let k=0;k<=sel.len;k++)s+=G[sel.r0+sel.sr*k][sel.c0+sel.sc*k];
  const back=[...s].reverse().join(''),w=words.find(x=>!found.has(x)&&(x===s||x===back));
- if(w){askHide();found.set(w,{...sel,color:INK[(found.size+mine.size)%INK.length]});$('last').textContent=`${w} gevonden!`;
+ if(w){askHide();found.set(w,{...sel,color:INK[(found.size+mine.size)%INK.length]});$('last').textContent=`✓ ${w}`;
   status();const ta=$('list').querySelector(`li[data-w="${w}"] textarea`);if(ta&&matchMedia('(pointer:fine)').matches)ta.focus()}
  else if(sel.len>0){$('last').textContent='';pending={...sel};
   const opts=[...new Set([s,back])];
-  $('ask').innerHTML=`<p>${esc(s)} staat niet op de lijst. Zie jij er iets in?</p>`+
-   opts.map(o=>`<button class="main" data-keep="${esc(o)}">Bewaar ${esc(o)}</button>`).join('')+`<button data-no>Nee</button>`;
+  $('ask').innerHTML=opts.map(o=>`<button class="main" data-keep="${esc(o)}" aria-label="Bewaar ${esc(o)}">+ ${esc(o)}</button>`).join('')+`<button class="icon" data-no aria-label="Nee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;   // a word of your own? keep it, or not
   $('ask').hidden=false}
  else askHide();
  sel=null;drawMarks()});
@@ -204,18 +181,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;note
 $('list').addEventListener('input',onNote);$('mine').addEventListener('input',onNote);
 $('ask').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.keep&&pending){const w=b.dataset.keep;mine.set(w,{...pending,color:INK[(found.size+mine.size)%INK.length]});renderMine();
-  $('last').textContent=`${w} bewaard`;const ta=$('mine').querySelector(`li[data-w="${w}"] textarea`);if(ta)ta.focus()}
+  $('last').textContent=`✓ ${w}`;const ta=$('mine').querySelector(`li[data-w="${w}"] textarea`);if(ta)ta.focus()}
  else askHide()});
 $('mine').addEventListener('click',e=>{const w=e.target.closest('[data-del]')?.dataset.del;if(w){mine.delete(w);renderMine()}});
 $('copy').onclick=async()=>{const txt=Object.entries(notes).map(([w,t])=>`${w}: ${t.replace(/\n/g,' / ')}`).join('\n')||'(nog geen betekenissen)';
- try{await navigator.clipboard.writeText(txt);$('copy').textContent='Gekopieerd'}catch{$('copy').textContent='Kopiëren lukte niet'}
- setTimeout(()=>$('copy').textContent='Kopieer mijn betekenissen',1800)};
+ try{await navigator.clipboard.writeText(txt);$('copy').textContent='✓'}catch{$('copy').textContent='✕'}
+ setTimeout(()=>$('copy').innerHTML=COPY,1800)};
 
 $('new').onclick=fresh;
 $('make').onclick=()=>{const list=[...new Set($('own').value.toUpperCase().normalize('NFD').replace(/[^A-Z\s,;]/g,'').split(/[\s,;]+/).filter(w=>w.length>=2&&w.length<=MAX))].slice(0,14);
  const long=$('own').value.split(/[\s,;]+/).filter(w=>w.length>MAX);
- if(list.length){make(list);if(long.length)$('last').textContent=`Te lang (max ${MAX} letters): ${long.join(', ')}`}
- else $('last').textContent='Typ eerst een paar woorden'};
+ if(list.length){make(list);if(long.length)$('last').textContent=`Te lang (max ${MAX}): ${long.join(', ')}`}
+ else $('own').focus()};
 fresh();
 }
 </script>

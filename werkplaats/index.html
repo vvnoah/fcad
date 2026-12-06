@@ -4,54 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Werkplaats</title>
+<link rel="stylesheet" href="../look.css">
 <style>
   /* Werkplaats: what happened in my projects, read like a chat on the phone.
      Each commit, decision and pair lesson is a message; days are separators; newest at the top.
-     Read-only: it reads GitHub directly (public repos), nothing to log in to, nothing to send. */
-  :root { color-scheme: dark; --bg: #141a17; --ink: #e6e2d6; --mute: #9aa39b; --line: #26332c; --card: #1c2520;
-          --fcad: #2e6b3a; --tree: #8a5a2b; --site: #2b5fa8; --dec: #b8641c; }
-  * { box-sizing: border-box; min-width: 0; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
-  main { max-width: 680px; margin: 0 auto; padding: 14px 14px 40px; }
-  header { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 12px; }
-  h1 { margin: 0 auto 0 0; font-size: 30px; line-height: 1.05; }
-  .sub { width: 100%; margin: 2px 0 0; color: var(--mute); font-size: 15px; }
-  button { font: inherit; font-size: 15px; min-height: 40px; padding: 0 14px; border-radius: 20px; cursor: pointer;
-           border: 1px solid #3c5a46; background: none; color: var(--ink); }
-  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 14px -14px 4px; padding: 0 14px; }
-  .chips button { flex: none; }
-  .chips button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+     Read-only: it reads GitHub directly (public repos), nothing to log in to, nothing to send.
+     Colours, font and buttons come from ../look.css; the avatar colours tell the repos apart. */
+  :root { --fcad: #2f6b4f; --tree: #8a5a2b; --site: #2b5fa8; }
+  * { min-width: 0; }
+  main { max-width: 680px; margin: 0 auto; padding: 12px 14px 40px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px 4px; padding: 4px 14px; }
+  .chips button { flex: none; min-height: 36px; border-radius: 999px; font-size: 14px; }
+  #refresh { margin-left: auto; }
   .day { position: sticky; top: var(--fnavh, 0px); z-index: 1; text-align: center; margin: 18px 0 8px; }
-  .day span { display: inline-block; padding: 4px 12px; border-radius: 12px; background: #22302a; color: var(--mute); font-size: 13px; font-weight: 600; }
-  .msg { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; margin: 8px 0; }
-  .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 15px; }
+  .day span { display: inline-block; padding: 4px 12px; border-radius: 12px; background: var(--paper); color: var(--muted);
+              font-size: 12px; font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+  .msg { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; margin: 8px 0; }
+  .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; font-size: 14px; }
   .bubble { background: var(--card); border-radius: 4px 16px 16px 16px; padding: 9px 13px; border: 1px solid var(--line); }
-  .bubble.besluit { border-color: var(--dec); }
-  .meta { color: var(--mute); font-size: 13px; display: flex; flex-wrap: wrap; gap: 0 8px; }
+  .bubble.besluit { border-color: var(--green); }
+  .meta { color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 0 8px; }
   .meta b { color: var(--ink); font-weight: 600; }
-  .tag { font-size: 12px; padding: 0 7px; border-radius: 8px; background: #2a3a31; }
-  .besluit .tag { background: var(--dec); color: #fff; }
-  .title { font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+  .tag { padding: 0 7px; border-radius: 8px; background: var(--soft); }
+  .besluit .tag { background: var(--green); color: var(--on-green); }
+  .title { font-weight: 500; margin-top: 2px; overflow-wrap: anywhere; }
   details summary { list-style: none; cursor: pointer; }
   details summary::-webkit-details-marker { display: none; }
   details[open] .more { margin-top: 8px; }
-  .more p { margin: 0 0 8px; white-space: pre-wrap; color: #cfd3cb; font-size: 15px; overflow-wrap: anywhere; }
-  .more a { color: #8fd49b; }
-  .hint { color: var(--mute); font-size: 13px; }
-  .state { color: var(--mute); text-align: center; margin: 30px 0; }
-  :focus-visible { outline: 3px solid #f5c400; outline-offset: 2px; }
+  .more p { margin: 0 0 8px; white-space: pre-wrap; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+  .hint { color: var(--muted); font-size: 12px; text-align: right; margin: 4px 0 0; min-height: 1.2em; }
+  .state { color: var(--muted); text-align: center; margin: 30px 0; }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>Werkplaats</h1>
-    <button id="refresh">Vernieuw</button>
-    <p class="sub">Wat er gebeurde in fcad, tree en de site: commits, besluiten en pair-lessen. Tik een bericht voor meer.</p>
-  </header>
   <div class="chips" id="chips" role="group" aria-label="Filter"></div>
   <p class="hint" id="when"></p>
-  <div id="feed"><p class="state">Laden…</p></div>
+  <div id="feed"><p class="state">…</p></div>
 </main>
 <script>
 {
@@ -114,7 +103,7 @@
     let cached = null;
     try { cached = JSON.parse(localStorage.getItem(CACHE)); } catch {}
     if (cached && !force && Date.now() - cached.at < FRESH) return use(cached);
-    $('when').textContent = 'Bijwerken…';
+    $('when').textContent = '…';
     try {
       const parts = await Promise.all(REPOS.flatMap(r => [commits(r), decisions(r), lessons(r)]));
       const flat = parts.flat().map(i => ({ ...i, repo: i.repo.id, time: i.time && i.time.toISOString() }));
@@ -124,14 +113,14 @@
     } catch (e) {
       if (cached) use(cached);
       $('when').textContent = e.message === 'limit'
-        ? 'GitHub laat even niets meer toe (60 keer per uur). Je ziet de laatst bewaarde versie.'
-        : 'Kon GitHub niet bereiken. Je ziet de laatst bewaarde versie.';
-      if (!cached) $('feed').innerHTML = '<p class="state">Nog niets te tonen.</p>';
+        ? 'GitHub-limiet (60 per uur): laatst bewaarde versie'
+        : 'Offline: laatst bewaarde versie';
+      if (!cached) { render(); $('feed').innerHTML = '<p class="state">Nog niets te tonen.</p>'; }   // render: so ↻ is there to try again
     }
   }
   function use(data) {
     items = data.items;
-    $('when').textContent = 'Bijgewerkt om ' + new Date(data.at).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
+    $('when').textContent = new Date(data.at).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
     render();
   }
 
@@ -143,7 +132,8 @@
     return new Date(d + 'T12:00').toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
   }
   function render() {
-    $('chips').innerHTML = FILTERS.map(([k, t]) => `<button data-f="${k}" aria-pressed="${k === filter}">${t}</button>`).join('');
+    $('chips').innerHTML = FILTERS.map(([k, t]) => `<button data-f="${k}" aria-pressed="${k === filter}">${t}</button>`).join('') +
+      '<button id="refresh" class="icon" aria-label="Vernieuw">↻</button>';
     const shown = items.filter(i => filter === 'alles' || i.repo === filter || i.kind === filter);
     if (!shown.length) { $('feed').innerHTML = '<p class="state">Niets hier.</p>'; return; }
     const days = [...new Set(shown.map(i => i.day))].sort().reverse();
@@ -161,12 +151,14 @@
       <details class="bubble ${i.kind}"><summary>
         <div class="meta"><b>${esc(r.label || r.id)}</b><span class="tag">${kind}</span>${time ? `<span>${time}</span>` : ''}</div>
         <div class="title">${esc(i.title)}</div></summary>
-        <div class="more">${i.body ? `<p>${esc(i.body)}</p>` : ''}<a href="${esc(i.url)}">Bekijk op GitHub</a></div>
+        <div class="more">${i.body ? `<p>${esc(i.body)}</p>` : ''}<a href="${esc(i.url)}">GitHub →</a></div>
       </details></div>`;
   }
 
-  $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
-  $('refresh').onclick = () => load(true);
+  $('chips').addEventListener('click', e => {
+    if (e.target.closest('#refresh')) return load(true);
+    const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); }
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });   // back on the tab: update
   load(false);
 }

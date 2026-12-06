@@ -62,8 +62,10 @@ jobs:
             for p in woordbord woordzoeker roodkapje werkplaats; do
               if [ -d $b/$p ]; then rsync -a --exclude tests $b/$p/ $out/$p/; fi
             done
-            # the menu bar every page loads (../nav.js)
-            [ -f $b/nav.js ] && cp $b/nav.js $out/
+            # shared by every page: the menu bar (nav.js), the capture pill (capture.js), the look (look.css)
+            for f in nav.js capture.js look.css; do
+              if [ -f $b/$f ]; then cp $b/$f $out/; fi
+            done
             # Godot projects: stage and dev get their own app name, so home-screen icons differ
             if [ $b != main ]; then
               sed -i "s|<title>Birdhouse</title>|<title>Birdhouse ($b)</title>|" $out/birdhouse/index.html

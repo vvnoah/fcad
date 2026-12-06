@@ -1,139 +1,68 @@
-/* Palette: the colours of LOGO_VVN.svg. Change a colour here only. */
-:root {
-  --clr-yellow-300: #fdda24;
-  --clr-yellow-700: #978215;
-  --clr-red-400: #ef3340;
-  --clr-red-800: #891d25;
-  --clr-grey-200: #d9d9d9;
-  --clr-grey-300: #c0c0c0;
-  --clr-grey-600: #737373;
-  --clr-grey-700: #5a5a5a;
-  --clr-black: #000;
-  --clr-white: #fff;
-
-  /* Roles: what each colour is for. Pages use only these. */
-  --clr-background: var(--clr-black);
-  --clr-text: var(--clr-white);
-  --clr-text-muted: var(--clr-grey-300);
-  --clr-accent: var(--clr-yellow-300);
-  --clr-on-accent: var(--clr-black);
-  --clr-field: var(--clr-grey-700);
-  --clr-focus: var(--clr-red-400);
-
-  --space: clamp(0.5rem, 4vw, 1rem);
-  --radius: 999px;
-  color-scheme: dark;   /* one dark look on purpose */
-}
-
-*, *::before, *::after { box-sizing: border-box; }
+/* Birdhouse layout. Colours, font and buttons come from ../look.css (the fcad look);
+   only what is special to Birdhouse lives here. */
 
 html, body { height: 100%; }
 
 body {
-  margin: 0;
-  padding-left: max(0px, env(safe-area-inset-left, 0px));
-  padding-right: max(0px, env(safe-area-inset-right, 0px));
-  background: var(--clr-background);
-  color: var(--clr-text);
-  font-family: system-ui, sans-serif;
-  font-size: clamp(0.9rem, 6vw, 1.1rem);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
-/* Smallest first: a watch face. Bigger screens get their own step later. */
+/* One thing per screen, centred; smallest screen first. */
 .screen {
   min-height: 100%;
-  max-width: 22rem;
+  max-width: 26rem;
   margin-inline: auto;
-  padding: var(--space);
+  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: var(--space);
+  gap: 16px;
   text-align: center;
 }
 .screen[hidden] { display: none; }
 
-.logo { width: min(45vw, 6rem); height: auto; }
-.count { margin: 0; color: var(--clr-text-muted); }
-.label { align-self: flex-start; color: var(--clr-text-muted); }
+.logo { width: min(40vw, 5rem); height: auto; }
+.count { margin: 0; color: var(--muted); font-size: 14px; }
+.label { align-self: flex-start; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .12em;
+         text-transform: uppercase; color: var(--muted); }
 
-.thought {
-  width: 100%;
-  padding: 0.5em;
-  border: 0;
-  border-radius: 0.75rem;
-  background: var(--clr-field);
-  color: var(--clr-text);
-  font: inherit;
-  resize: none;
-}
+.thought { width: 100%; resize: none; }
 
 .screen--list { justify-content: flex-start; }
-.twigs {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  text-align: start;
-}
-/* A twig (or a nest) in a list is a button: tap it to place or open it. */
+/* Lists: rows on thin lines, like the start page. */
+.twigs { width: 100%; margin: 0; padding: 0; list-style: none; text-align: start; border-top: 1px solid var(--line); }
 .twig {
   display: block;
   width: 100%;
   margin: 0;
-  padding: 0.5em 0.75em;
+  padding: 14px 0;
+  min-height: 0;
   border: 0;
-  border-radius: 0.75rem;
-  background: var(--clr-field);
-  color: var(--clr-text);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
   font: inherit;
   text-align: start;
   overflow-wrap: anywhere;
 }
-.twig small { display: block; font-size: 0.8em; color: var(--clr-text-muted); }
-.twig--empty { background: none; color: var(--clr-text-muted); }
+p.twig { border: 0; font-size: 18px; }   /* the twig you are placing */
+.twig small { display: block; font-size: 13px; color: var(--muted); }
+.twig--empty { color: var(--muted); }
 
-/* Feedback: small, under every screen, never in the way. */
-.feedback-open {
-  border: 0;
-  background: none;
-  color: var(--clr-text-muted);
-  font: inherit;
-  font-size: 0.8em;
-  text-decoration: underline;
-  min-height: 2rem;
-}
-.choice {
-  min-height: 2.75rem;
-  padding: 0.5em 1em;
-  border: 2px solid var(--clr-field);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--clr-text);
-  font: inherit;
-}
-.choice[aria-pressed="true"] { border-color: var(--clr-accent); background: var(--clr-accent); color: var(--clr-on-accent); }
+/* Feedback: a small bubble under every screen, never in the way. */
+.feedback-open { background: none; color: var(--muted); width: 44px; padding: 0; display: grid; place-items: center; }
+.choice[aria-pressed="true"] { background: var(--green); color: var(--on-green); }
 
 /* Controls on the right. */
-.row { width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.row { width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .row--start { justify-content: flex-start; }
 .row--center { justify-content: center; }
 .row .thought { flex: 1 1 8rem; }   /* a field next to its button, e.g. new nest name */
 
-.button {
-  min-height: 2.75rem;            /* big enough for a finger on a watch */
-  padding: 0.5em 1.25em;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--clr-accent);
-  color: var(--clr-on-accent);
-  font: inherit;
-  font-weight: 600;
-}
-.button--quiet { background: transparent; color: var(--clr-text-muted); }
-
-:focus-visible { outline: 3px solid var(--clr-focus); outline-offset: 2px; }
+.button { background: var(--green); color: var(--on-green); font-weight: 600; }
+.button--quiet { background: var(--soft); color: var(--ink); font-weight: 500; }
+.button--big { width: 64px; height: 64px; border-radius: 20px; padding: 0; display: grid; place-items: center; }
+.button--big svg { width: 28px; height: 28px; }

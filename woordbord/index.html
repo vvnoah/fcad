@@ -4,21 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Woordbord</title>
+<link rel="stylesheet" href="../look.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <header>
-    <h1>Woordbord</h1>
-    <p id="status">Leg woorden die voor jou bij elkaar horen dicht bij elkaar.</p>
-  </header>
+  <p id="status" aria-live="polite"></p>
   <div id="board" aria-label="Bord"></div>
   <div id="tray" aria-label="Woorden die nog geen plek hebben"></div>
   <form id="add">
-    <input id="word" placeholder="Eigen woord" autocomplete="off" enterkeyhint="done">
-    <button type="submit">Voeg toe</button>
+    <input id="word" placeholder="+ woord" aria-label="Eigen woord" autocomplete="off" enterkeyhint="done">
+    <button type="submit" class="icon" aria-label="Voeg toe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </form>
-  <button id="save" type="button" class="accent">Bewaar als bestand</button>
+  <button id="save" type="button" class="accent icon" aria-label="Bewaar als bestand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
 </main>
 <script src="app.js"></script>
 <script src="../nav.js"></script>

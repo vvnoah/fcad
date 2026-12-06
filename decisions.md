@@ -5,6 +5,10 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — Every page shares one look: look.css
+Paper, ink, one green, Inter or the system font; pages keep only their own layout. No more Google Fonts: nothing loaded from elsewhere.
+Game art keeps its own colours (Roodkapje's forest, the Godot games inside); only the frame around it changes.
+
 ## 2026-12-06 — As few words as possible: the layout speaks
 Start page is a headline and names, grouped by space; capture uses icons (labels stay for screen readers).
 The menu bar (nav.js) takes the same light look, with ⌂ and ▾ instead of words.

@@ -40,7 +40,7 @@ frame.onload = () => {
     drag('pray', b.x + b.width * 0.25, b.y + b.height * 0.5);
     check('pray placed at about (0.25, 0.5)', Math.abs(places().pray[0] - 0.25) < 0.01 && Math.abs(places().pray[1] - 0.5) < 0.01);
     check('pray is on the board, not in the tray', tiles('#board').includes('pray') && !tiles('#tray').includes('pray'));
-    check('status counts: ' + $('#status').textContent, $('#status').textContent === '1 op het bord, 5 te gaan.');
+    check('status counts: ' + $('#status').textContent, $('#status').textContent === '1 / 6');
     drag('pray', b.x + b.width * 0.75, b.y + b.height * 0.25);
     check('moved on the board', Math.abs(places().pray[0] - 0.75) < 0.01);
     drag('pray', b.x + b.width / 2, b.bottom + 200);

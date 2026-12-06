@@ -48,8 +48,7 @@ function draw() {
   const waiting = words.filter(w => !(w in places));
   $('#tray').replaceChildren(...waiting.map(tile));
   const n = Object.keys(places).length;
-  $('#status').textContent = n === 0 ? 'Leg woorden die voor jou bij elkaar horen dicht bij elkaar.'
-    : `${n} op het bord, ${waiting.length} te gaan.`;
+  $('#status').textContent = n === 0 ? '' : `${n} / ${n + waiting.length}`;   // on the board / all words: the board explains itself
 }
 
 // Drag: the tile follows the finger; let go on the board = placed there, anywhere else = back in the tray.
