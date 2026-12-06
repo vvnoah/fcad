@@ -1,5 +1,8 @@
-// fcad capture: a small green pill at the bottom right to catch a thought from any page.
+// fcad capture: catch a thought, save it to the Inbox.
 // Add it to a page with:  <script src="../capture.js"></script>  (end of <body>)
+// Two ways to show it:
+//   - the page has <div id="capture"></div>: the card sits right there, always open (the start page)
+//   - otherwise: a small green pill at the bottom right that opens step by step:
 //
 // Three steps, from the Figma "fcad" file:
 //   pill  (mic, keyboard)                → tap one to open
@@ -52,6 +55,11 @@
   #fcap input.src{border:1px solid #e3e1da;border-radius:10px;padding:8px 10px;font:inherit;font-size:16px}
   #fcap .row{display:flex;align-items:center;gap:8px}
   #fcap .row .grow{flex:1}
+  #fcap.inline{position:static;display:block;pointer-events:auto}
+  #fcap.inline>*{max-width:none}
+  #fcap.inline .card{box-shadow:0 1px 0 #e3e1da,0 8px 32px #0000000f}
+  #fcap.inline textarea{min-height:34vh}
+  #fcap.inline .done{display:inline-block;margin-top:12px}
   #fcap .done{text-decoration:none;padding:10px 14px;border-radius:12px;background:var(--g);color:#fff;font-size:13px}`;
 
   const box = document.createElement('div');
@@ -59,7 +67,8 @@
   const style = document.createElement('style');
   style.textContent = css;
   document.head.append(style);
-  document.body.append(box);
+  const spot = document.getElementById('capture');   // a place on the page for the card, or none: then the pill
+  if (spot) { box.className = 'inline'; spot.append(box); } else document.body.append(box);
 
   let text = load(DRAFT, '');
   let source = '';
@@ -105,8 +114,8 @@
   }
 
   function card() {
-    box.innerHTML = `<div class="card" role="dialog" aria-label="fern">` +
-      `<div class="top"><b>fern</b><button class="plain" data-a="close" aria-label="Close">${X}</button></div>` +
+    box.innerHTML = `<div class="card" role="${spot ? 'group' : 'dialog'}" aria-label="fern">` +
+      (spot ? '' : `<div class="top"><b>fern</b><button class="plain" data-a="close" aria-label="Close">${X}</button></div>`) +
       `<textarea placeholder="A thought…" aria-label="A thought"></textarea>` +
       `<input class="src" placeholder="Source" aria-label="Source" hidden>` +
       `<div class="row"><button class="soft" data-a="mic" aria-label="Speak">${MIC}</button>` +
@@ -117,19 +126,23 @@
     area.value = text;
     area.oninput = () => keepDraft(area.value);
     src.oninput = () => { source = src.value; };
-    box.querySelector('[data-a=close]').onclick = pill;   // the draft stays
+    if (!spot) box.querySelector('[data-a=close]').onclick = pill;   // the draft stays
     box.querySelector('[data-a=mic]').onclick = () => area.focus();
     box.querySelector('[data-a=src]').onclick = () => { src.hidden = false; src.focus(); };
     box.querySelector('[data-a=save]').onclick = () => keep() ? done() : area.focus();
-    area.focus();
+    // On the start page only grab the field with a mouse/keyboard: on a phone the keyboard would jump up uninvited.
+    if (!spot || matchMedia('(pointer: fine)').matches) area.focus();
   }
 
-  // ✓ and how many loose twigs wait in the Inbox (tap to go there), then back to the pill.
+  // ✓ and how many loose twigs wait in the Inbox (tap to go there).
+  // Pill: then back to the pill. Start page: a fresh empty card, ready for the next thought.
   function done() {
     const n = load(TWIGS, []).filter(t => !t.nest).length;
-    box.innerHTML = `<a class="done" href="${new URL('birdhouse/', me).href}" aria-label="Kept. ${n} in Inbox">✓ ${n}</a>`;
+    const link = `<a class="done" href="${new URL('birdhouse/', me).href}" aria-label="Kept. ${n} in Inbox">✓ ${n} →</a>`;
+    if (spot) { card(); box.insertAdjacentHTML('beforeend', link); box.querySelector('textarea').focus(); return; }
+    box.innerHTML = link;
     setTimeout(pill, 2500);
   }
 
-  pill();   // a half-typed thought waits in the bar for the next tap
+  spot ? card() : pill();   // a half-typed thought waits for the next tap
 })();

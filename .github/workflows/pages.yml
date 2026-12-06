@@ -59,7 +59,7 @@ jobs:
             # birdhouse: plain web files, copied as they are
             rsync -a --exclude tests --exclude mobile-development $b/birdhouse/ $out/birdhouse/
             # plain web projects: copied as they are (only on branches that have them yet)
-            for p in woordbord woordzoeker roodkapje werkplaats; do
+            for p in woordbord woordzoeker roodkapje werkplaats play; do
               if [ -d $b/$p ]; then rsync -a --exclude tests $b/$p/ $out/$p/; fi
             done
             # shared by every page: the menu bar (nav.js), the capture pill (capture.js), the look (look.css)

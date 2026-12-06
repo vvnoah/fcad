@@ -5,6 +5,10 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — Start page = quick capture; menu has four places: Inbox, Design, Werkplaats, Play
+Too many projects side by side. The start page now does one thing (catch a thought → Inbox); ☰ holds the rest.
+All games (Woordzoeker, Woordbord, Roodkapje, Mausebunker, Peukenneuker) live on one Play page. Nothing was deleted.
+
 ## 2026-12-06 — Every page shares one look: look.css
 Paper, ink, one green, Inter or the system font; pages keep only their own layout. No more Google Fonts: nothing loaded from elsewhere.
 Game art keeps its own colours (Roodkapje's forest, the Godot games inside); only the frame around it changes.

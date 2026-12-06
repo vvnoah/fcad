@@ -1,6 +1,7 @@
-// fcad menu: one sticky bar at the top of every page.
+// fcad menu: a thin bar at the top of every page: "fcad" (home = quick capture) on the left, ☰ on the right.
+// ☰ opens the menu: Inbox, Design, Werkplaats, Play. Everything else lives one step deeper (games are on Play).
 // Add it to a page with:  <script src="../nav.js"></script>  (end of <body>)
-// Add data-collapsed="1" for full-screen games: the bar then starts folded into a small "menu" tab.
+// Add data-collapsed="1" for full-screen games: no bar then, only a small ☰ at the top, so the game keeps the screen.
 // It works out which branch it is on (live / stage / dev) from its own address,
 // so the same file serves https://vvnoah.github.io/fcad/, /fcad/stage/ and /fcad/dev/.
 (() => {
@@ -9,83 +10,99 @@
   const ROOT = 'https://vvnoah.github.io/';
   const SITE = ROOT + 'fcad/';
   const branch = base.endsWith('/dev/') ? 'dev' : base.endsWith('/stage/') ? 'stage' : 'live';
+  const folded = me.dataset.collapsed === '1';
 
-  // The menu: one line per page. Add a page here when it gets a folder.
-  const PAGES = [
-    ['', 'fcad'],
-    ['werkplaats/', 'Werkplaats'],
-    ['birdhouse/', 'Birdhouse'],
-    ['woordbord/', 'Woordbord'],
-    ['woordzoeker/', 'Woordzoeker'],
-    ['roodkapje/', 'Roodkapje'],
-    ['design/', 'Design'],
-    ['mausebunker/', 'Mausebunker'],
-    ['peukenneuker/', 'Peukenneuker'],
+  // The menu: [folder, name, folders that count as "here"]. Keep it short: four places.
+  const PLAY = ['play/', 'woordzoeker/', 'woordbord/', 'roodkapje/', 'mausebunker/', 'peukenneuker/'];
+  const MENU = [
+    ['birdhouse/', 'Inbox', ['birdhouse/']],
+    ['design/', 'Design', ['design/']],
+    ['werkplaats/', 'Werkplaats', ['werkplaats/']],
+    ['play/', 'Play', PLAY],
   ];
 
   const here = location.href.split(/[?#]/)[0];
   const rel = here.startsWith(base) ? here.slice(base.length) : '';    // this page, relative to the branch
-  const isOn = p => p ? here.startsWith(base + p) : here === base || here === base + 'index.html';
+  const isOn = folders => folders.some(f => rel.startsWith(f));
   const other = b => SITE + (b === 'live' ? '' : b + '/') + rel;      // same page on another branch
 
-  // Same look as the start page: paper, ink, one green; a thin line instead of a heavy bar.
   const css = `
-  html{box-sizing:border-box;height:100%;padding-top:var(--fnavh)!important}
-  html.fnav-folded{padding-top:0!important}
-  :root{--fnavh:calc(44px + env(safe-area-inset-top))}
-  #fnav{position:fixed;inset:0 0 auto 0;z-index:2147483000;height:var(--fnavh);padding:env(safe-area-inset-top) 8px 0;
-    display:flex;align-items:center;gap:2px;background:#f7f6f1f2;color:#6b706c;
-    font:500 14px/1 Inter,system-ui,-apple-system,sans-serif;border-bottom:1px solid #e3e1da;
+  html{box-sizing:border-box;padding-top:var(--fnavh)!important}
+  :root{--fnavh:calc(48px + env(safe-area-inset-top))}
+  html.fnav-folded{padding-top:0!important}html.fnav-folded{--fnavh:0px}
+  #fnav,#fnav-menu{font:500 16px/1.2 Inter,system-ui,-apple-system,sans-serif;color:#1d211f}
+  #fnav{position:fixed;inset:0 0 auto 0;z-index:2147483000;height:var(--fnavh);padding:env(safe-area-inset-top) 8px 0 16px;
+    display:flex;align-items:center;gap:8px;background:#f7f6f1f2;border-bottom:1px solid #e3e1da;
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-  #fnav a,#fnav button{flex:none;display:flex;align-items:center;min-height:36px;padding:0 10px;border-radius:10px;
-    color:inherit;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}
-  #fnav a:hover,#fnav button:hover{color:#1d211f}
-  #fnav a[aria-current]{color:#2f6b4f;font-weight:600}
-  #fnav .home{font-size:17px}
-  #fnav .fl{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;flex:1}
-  #fnav .fl::-webkit-scrollbar{display:none}
-  #fnav .br{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
-  #fnav .br[aria-current]{opacity:1;color:#fff;background:#2f6b4f;min-height:22px;align-self:center;padding:0 8px;border-radius:999px}
-  #fnav .dev[aria-current]{background:#b8641c}#fnav .stage[aria-current]{background:#2b5fa8}
+  #fnav .logo{font-weight:700;font-size:20px;color:#2f6b4f;text-decoration:none;letter-spacing:-.02em;margin-right:auto}
+  #fnav button,#fnav-tab,#fnav-menu .top button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;
+    background:none;color:inherit;cursor:pointer;font:inherit}
+  #fnav .br{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:4px 8px;border-radius:999px}
+  .br.dev{background:#b8641c}.br.stage{background:#2b5fa8}.br.live{background:#2f6b4f}
   #fnav-tab{position:fixed;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);z-index:2147483000;
-    min-width:44px;min-height:28px;padding:0 14px;border:0;border-radius:0 0 12px 12px;background:#f7f6f1e6;color:#6b706c;
-    font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+    height:32px;border-radius:0 0 12px 12px;background:#f7f6f1e6;color:#1d211f}
   html:not(.fnav-folded) #fnav-tab,html.fnav-folded #fnav{display:none}
-  #fnav :focus-visible,#fnav-tab:focus-visible{outline:2px solid #2f6b4f;outline-offset:-2px}`;
+  #fnav-menu{position:fixed;inset:0;z-index:2147483001;background:#f7f6f1;display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 8px) 20px 24px}
+  #fnav-menu[hidden]{display:none}
+  #fnav-menu .top{display:flex;justify-content:flex-end}
+  #fnav-menu nav{margin-top:16px;border-top:1px solid #e3e1da}
+  #fnav-menu nav a{display:flex;justify-content:space-between;padding:18px 0;border-bottom:1px solid #e3e1da;
+    color:inherit;text-decoration:none;font-size:22px;font-weight:600;letter-spacing:-.01em}
+  #fnav-menu nav a::after{content:"→";color:#2f6b4f}
+  #fnav-menu nav a[aria-current]{color:#2f6b4f}
+  #fnav-menu .foot{margin-top:auto;display:flex;align-items:center;gap:8px}
+  #fnav-menu .foot a{color:#6b706c;text-decoration:none;font-size:13px;padding:8px 4px}
+  #fnav-menu .foot .home{margin-right:auto;font-size:18px}
+  #fnav-menu .foot a.br{color:#fff;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  #fnav-menu .foot a.br:not([aria-current]){background:none;color:#6b706c}
+  #fnav :focus-visible,#fnav-tab:focus-visible,#fnav-menu :focus-visible{outline:2px solid #2f6b4f;outline-offset:2px}`;
 
-  const link = (href, text, on, cls = '') =>
-    `<a href="${href}"${on ? ' aria-current="page"' : ''}${cls ? ` class="${cls}"` : ''}>${text}</a>`;
+  const ICON = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+  const BARS = ICON('<path d="M4 7h16M4 12h16M4 17h16"/>');
+  const X = ICON('<path d="M6 6l12 12M18 6L6 18"/>');
 
-  const nav = document.createElement('nav');
-  nav.id = 'fnav';
-  nav.setAttribute('aria-label', 'Menu');
-  nav.innerHTML =
-    link(ROOT, '⌂', here === ROOT, 'home').replace('<a ', '<a aria-label="vvnoah" ') +
-    `<div class="fl">` + PAGES.map(([p, t]) => link(base + p, t, isOn(p))).join('') +
-    ['live', 'stage', 'dev'].map(b => link(other(b), b, b === branch, 'br ' + b)).join('') +
-    `</div><button type="button" aria-label="Menu inklappen">▴</button>`;
+  // The bar: fcad, the branch tag (only off live, so you always know you are not on the real thing), ☰.
+  const bar = document.createElement('div');
+  bar.id = 'fnav';
+  bar.innerHTML = `<a class="logo" href="${base}"${rel === '' || rel === 'index.html' ? ' aria-current="page"' : ''}>fcad</a>` +
+    (branch !== 'live' ? `<span class="br ${branch}">${branch}</span>` : '') +
+    `<button type="button" aria-label="Menu" aria-expanded="false">${BARS}</button>`;
 
+  // Games: only a small ☰ tab at the top.
   const tab = document.createElement('button');
   tab.id = 'fnav-tab';
   tab.type = 'button';
-  tab.textContent = '▾';
   tab.setAttribute('aria-label', 'Menu');
+  tab.innerHTML = BARS;
+
+  // The menu itself: four big rows; below, quietly, ⌂ (vvnoah.github.io) and the branch switch.
+  const menu = document.createElement('div');
+  menu.id = 'fnav-menu';
+  menu.hidden = true;
+  menu.setAttribute('role', 'dialog');
+  menu.setAttribute('aria-label', 'Menu');
+  menu.innerHTML =
+    `<div class="top"><button type="button" aria-label="Close">${X}</button></div>` +
+    `<nav>` + MENU.map(([p, t, f]) => `<a href="${base + p}"${isOn(f) ? ' aria-current="page"' : ''}>${t}</a>`).join('') + `</nav>` +
+    `<div class="foot"><a class="home" href="${ROOT}" aria-label="vvnoah">⌂</a>` +
+    ['live', 'stage', 'dev'].map(b => `<a class="br ${b}" href="${other(b)}"${b === branch ? ' aria-current="page"' : ''}>${b}</a>`).join('') +
+    `</div>`;
 
   const style = document.createElement('style');
   style.textContent = css;
   document.head.append(style);
-  document.body.prepend(nav, tab);
+  document.body.prepend(bar, tab);
+  document.body.append(menu);
+  document.documentElement.classList.toggle('fnav-folded', folded);
 
-  // Folded or not, remembered per page (games start folded so they keep the whole screen).
-  const key = 'fnav-folded:' + location.pathname;
-  const fold = on => {
-    document.documentElement.classList.toggle('fnav-folded', on);
-    try { localStorage.setItem(key, on ? '1' : '0'); } catch {}
-    dispatchEvent(new Event('resize'));                       // let canvases and games re-measure
+  const open = on => {
+    menu.hidden = !on;
+    bar.querySelector('button').setAttribute('aria-expanded', on);
+    if (on) menu.querySelector('nav a').focus();
   };
-  let saved = null;
-  try { saved = localStorage.getItem(key); } catch {}
-  fold(saved ? saved === '1' : me.dataset.collapsed === '1');
-  nav.querySelector('button').onclick = () => fold(true);
-  tab.onclick = () => fold(false);
+  bar.querySelector('button').onclick = () => open(true);
+  tab.onclick = () => open(true);
+  menu.querySelector('.top button').onclick = () => open(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
 })();
