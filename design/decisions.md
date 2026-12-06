@@ -1,9 +1,13 @@
-# decisions — fcad-0
+# decisions — design (was fcad-0)
 
 ## Current direction
 FCAD: collect thoughts without AI (brain dumps, handovers), sort them, move projects forward.
 Designs are drawn in FreeCAD (parametric floor plans) or written in OpenSCAD, then walked through in Godot.
 Fern, the AI helper, is always optional. Data stays on the device.
+
+## 2026-12-06 — Part of the fcad repo as design/; the root workflow publishes it
+fcad-0 merged into one public fcad repo, so builds go to GitHub Pages directly and
+publish-web.sh / fcad-play are no longer needed.
 
 ## 2026-12-06 — Each thumb owns half the screen: left walks, right looks
 Moving and looking at once made the view jump. A finger now keeps its job until lifted, and look
