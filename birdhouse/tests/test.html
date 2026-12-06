@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- Clicks through Birdhouse inside a frame and prints ok / WRONG per check.
+     Run with tests/run.sh (it serves the folder and takes a screenshot of this page).
+     Uses its own test data: localStorage is cleared first, so open it from a test server only. -->
+<meta charset="utf-8">
+<title>Birdhouse tests</title>
+<style>body { font: 14px monospace; background: #fff; color: #000; } .bad { color: #c00; font-weight: bold; }
+iframe { width: 360px; height: 640px; border: 1px solid #999; float: right; }</style>
+<body>
+<iframe id="app"></iframe>
+<pre id="out"></pre>
+<script>
+const out = document.querySelector('#out');
+const check = (what, good) => {
+  const line = document.createElement('span');
+  line.textContent = `${good ? 'ok   ' : 'WRONG'} ${what}\n`;
+  if (!good) line.className = 'bad';
+  out.append(line);
+};
+
+localStorage.clear();   // test server only (127.0.0.1), never the real site
+// Old data: one bird kept before the rename, which should become a loose twig.
+localStorage.setItem('birdhouse.birds', JSON.stringify([{ text: 'old bird', when: '2026-12-01T10:00:00Z' }]));
+
+const frame = document.querySelector('#app');
+frame.onload = () => {
+  const w = frame.contentWindow, $ = s => w.document.querySelector(s);
+  const visible = () => [...w.document.querySelectorAll('.screen')].filter(s => !s.hidden).map(s => s.id).join();
+  const twigs = () => JSON.parse(w.localStorage.getItem('birdhouse.twigs'));
+  const nests = () => JSON.parse(w.localStorage.getItem('birdhouse.nests')) ?? [];
+  const type = text => { $('#thought').value = text; $('#thought').dispatchEvent(new w.Event('input')); };
+  try {
+    check('old bird became a loose twig', twigs().length === 1 && twigs()[0].text === 'old bird' && twigs()[0].nest === null);
+    check('house count: ' + $('#count').textContent, $('#count').textContent === '1 twig, 0 nests, 1 loose');
+
+    $('#new-twig').click();
+    type('buy milk'); $('#keep').click();
+    check('Keep stays on write, field empty, ready for the next', visible() === 'write' && $('#thought').value === '');
+    type('call mum'); $('#keep').click();
+    type('   '); $('#keep').click();
+    check('empty twig is not kept', twigs().length === 3);
+    type('half a thought');
+    $('#write-done').click();
+    check('Done goes home', visible() === 'house');
+    $('#new-twig').click();
+    check('draft survives leaving the write screen', $('#thought').value === 'half a thought');
+    $('#write-done').click();
+
+    $('#see-twigs').click();
+    const items = () => [...w.document.querySelectorAll('#twig-list .twig')];
+    check('loose twigs newest first', items()[0].textContent.endsWith('call mum') && items().length === 3);
+
+    items()[0].click();   // call mum → new nest "family"
+    check('tap twig opens place: ' + $('#place-text').textContent, visible() === 'place' && $('#place-text').textContent === 'call mum');
+    $('#nest-name').value = 'family';
+    $('#new-nest').requestSubmit();
+    check('new nest made, twig in it, back on loose twigs', nests().length === 1 && twigs().find(t => t.text === 'call mum').nest === nests()[0].id && visible() === 'twigs' && items().length === 2);
+
+    items()[1].click();   // old bird → existing nest
+    const nestButtons = [...w.document.querySelectorAll('#place-nests .twig')];
+    check('existing nests offered', nestButtons.length === 1 && nestButtons[0].textContent.includes('family'));
+    nestButtons[0].click();
+    check('placed in existing nest', twigs().find(t => t.text === 'old bird').nest === nests()[0].id);
+
+    $('#twigs-back').click(); $('#see-nests').click();
+    check('nests list: ' + $('#nest-list').textContent, $('#nest-list').textContent === '2 twigsfamily');
+    $('#nest-list .twig').click();
+    check('open nest shows its twigs', visible() === 'nest' && $('#nest-title').textContent === 'family' && w.document.querySelectorAll('#nest-twigs .twig').length === 2);
+
+    $('#nest-twigs .twig').click(); $('#place-loose').click();
+    check('leave loose takes it out of the nest, back in nest view', visible() === 'nest' && w.document.querySelectorAll('#nest-twigs .twig').length === 1);
+    check('house count: ' + $('#count').textContent, $('#count').textContent === '3 twigs, 1 nest, 2 loose');
+
+    const evil = '<img src=x onerror=alert(1)>';
+    $('#nest-back').click(); $('#nests-back').click(); $('#new-twig').click(); type(evil); $('#keep').click();
+    $('#write-done').click(); $('#see-twigs').click();
+    check('text shown as text, not HTML', items()[0].textContent.endsWith(evil) && !w.document.querySelector('#twig-list img'));
+  } catch (error) {
+    check('test crashed: ' + error, false);
+  }
+  check('done', true);
+};
+frame.src = '../index.html';
+</script>

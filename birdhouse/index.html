@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Birdhouse</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="feedback.js" defer></script>
+</head>
+<body>
+  <!-- One thing per screen. Only the screen without "hidden" shows.
+       You are the bird. Each thought is a twig you bring. Twigs that belong together make a nest. -->
+
+  <!-- The birdhouse. -->
+  <main class="screen" id="house">
+    <img class="logo" src="logo.png" alt="Birdhouse" width="96" height="96">
+    <p class="count" id="count">No twigs yet</p>
+    <button class="button" id="new-twig" type="button">New twig</button>
+    <div class="row row--center">
+      <button class="button button--quiet" id="see-twigs" type="button">Loose twigs</button>
+      <button class="button button--quiet" id="see-nests" type="button">Nests</button>
+    </div>
+    <button class="feedback-open" type="button" data-about="House">Feedback</button>
+  </main>
+
+  <!-- Write: one thought at a time. Keep, and the next one can come straight away (braindump). -->
+  <main class="screen" id="write" hidden>
+    <label class="label" for="thought">Your twig</label>
+    <textarea class="thought" id="thought" rows="3"></textarea>
+    <p class="count" id="write-status" aria-live="polite"></p>
+    <div class="row">
+      <button class="button button--quiet" id="write-done" type="button">Done</button>
+      <button class="button" id="keep" type="button">Keep</button>
+    </div>
+    <button class="feedback-open" type="button" data-about="New twig">Feedback</button>
+  </main>
+
+  <!-- Loose twigs: not in a nest yet, newest first. Tap one to place it. -->
+  <main class="screen screen--list" id="twigs" hidden>
+    <p class="label">Loose twigs</p>
+    <ol class="twigs" id="twig-list"></ol>
+    <div class="row">
+      <button class="button" id="twigs-back" type="button">Back</button>
+    </div>
+    <button class="feedback-open" type="button" data-about="Loose twigs">Feedback</button>
+  </main>
+
+  <!-- Place one twig: in a nest, in a new nest, or loose. -->
+  <main class="screen screen--list" id="place" hidden>
+    <p class="label">Place this twig</p>
+    <p class="twig" id="place-text"></p>
+    <ol class="twigs" id="place-nests"></ol>
+    <form class="row" id="new-nest">
+      <input class="thought" id="nest-name" placeholder="New nest name" aria-label="New nest name" autocomplete="off">
+      <button class="button" type="submit">Make nest</button>
+    </form>
+    <div class="row">
+      <button class="button button--quiet" id="place-loose" type="button">Leave loose</button>
+      <button class="button button--quiet" id="place-back" type="button">Back</button>
+    </div>
+    <button class="feedback-open" type="button" data-about="Place twig">Feedback</button>
+  </main>
+
+  <!-- Nests: each with how many twigs it holds. -->
+  <main class="screen screen--list" id="nests" hidden>
+    <p class="label">Nests</p>
+    <ol class="twigs" id="nest-list"></ol>
+    <div class="row">
+      <button class="button" id="nests-back" type="button">Back</button>
+    </div>
+    <button class="feedback-open" type="button" data-about="Nests">Feedback</button>
+  </main>
+
+  <!-- One nest: its twigs. Tap a twig to move it. -->
+  <main class="screen screen--list" id="nest" hidden>
+    <p class="label" id="nest-title"></p>
+    <ol class="twigs" id="nest-twigs"></ol>
+    <div class="row">
+      <button class="button" id="nest-back" type="button">Back</button>
+    </div>
+    <button class="feedback-open" type="button" data-about="Nest">Feedback</button>
+  </main>
+
+  <!-- Feedback: your verdict on the screen you came from. You decide; nothing is scored. -->
+  <main class="screen" id="feedback" hidden>
+    <p class="label" id="fb-about">About: House</p>
+    <div class="row row--start">
+      <button class="choice" id="fb-like" type="button" aria-pressed="false">Like</button>
+      <button class="choice" id="fb-dislike" type="button" aria-pressed="false">Dislike</button>
+    </div>
+    <label class="label" for="fb-words">Your words</label>
+    <textarea class="thought" id="fb-words" rows="2"></textarea>
+    <p class="count" id="fb-status" aria-live="polite"></p>
+    <div class="row">
+      <button class="button button--quiet" id="fb-back" type="button">Back</button>
+      <button class="button" id="fb-send" type="button">Send</button>
+    </div>
+  </main>
+</body>
+</html>

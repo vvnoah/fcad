@@ -1,0 +1,45 @@
+# Publishes two versions of Birdhouse on GitHub Pages:
+#   main  → https://vvnoah.github.io/birdhouse/        (live)
+#   stage → https://vvnoah.github.io/birdhouse/stage/  (preview, keeps its own data)
+# Runs on every push to main or stage, and rebuilds both, so neither overwrites the other.
+name: pages
+on:
+  push:
+    branches: [main, stage]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false   # let each deploy finish; a newer one follows after
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - uses: actions/checkout@v4
+        with: { ref: stage, path: stage }
+      - name: Put both branches in one site
+        run: |
+          # Only what the app needs: no git data, workflows, tests or the USB tools.
+          copy() { rsync -a --exclude .git --exclude .github --exclude tests --exclude mobile-development "$1"/ "$2"/; }
+          mkdir -p site/stage
+          copy main site
+          copy stage site/stage
+          sed -i 's|<title>Birdhouse</title>|<title>Birdhouse (stage)</title>|' site/stage/index.html
+          touch site/.nojekyll
+          find site -type f | sort
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
