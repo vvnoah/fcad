@@ -1,4 +1,5 @@
-# Headless check: build the bunker, let the player stand for 2 seconds, then walk west for 2.
+# Headless check: build the bunker, let the player stand for 2 seconds, walk west for 2,
+# then try the time commands from the console.
 #   godot --headless --path mausebunker --script tests/walk_test.gd
 # ok = standing on the floor (didn't fall out of the world) and walking moved you west.
 extends SceneTree
@@ -22,5 +23,18 @@ func _process(_delta: float) -> bool:
 		var moved := start.x - player.position.x
 		print("ok   " if moved > 3.0 else "WRONG", " walked west ", snapped(moved, 0.1), " m")
 		print("lamps: ", main.flicker.size(), " flickering")
+		var dn = main.daynight
+		var said: String = dn.command("time set day")
+		print("ok   " if dn.hour == 8.0 else "WRONG", " /time set day → ", said)
+		said = dn.command("/time set 13.5")
+		print("ok   " if said == "time set to 13:30" else "WRONG", " time set 13.5 → ", said)
+		said = dn.command("time set noon")
+		print("ok   " if dn.sun.visible and dn.sun.light_energy > 1.0 else "WRONG", " noon: sun up, energy ", dn.sun.light_energy)
+		said = dn.command("time set midnight")
+		print("ok   " if not dn.sun.visible else "WRONG", " midnight: no sun")
+		said = dn.next_part()
+		print("ok   " if said == "time set to 08:00" else "WRONG", " TIME button after midnight → ", said)
+		print("ok   " if dn.command("time set 25").begins_with("time set day |") else "WRONG", " time set 25 is refused")
+		print("ok   " if dn.command("time speed 60") == "time speed 60" and dn.speed == 60.0 else "WRONG", " time speed 60")
 		return true
 	return false

@@ -3,29 +3,37 @@
 #
 #   #  wall          .  floor          S  where you start (looking west)
 #   L  lamp (steady, dim)              F  lamp that flickers
+#   ,  outside: floor without a ceiling (the courtyard)
+#   P  lamp post outside, flickering
+#
+# The sun, sky and hour are in daynight.gd; the test command line (time set day) in console.gd.
 #
 # One map cell is CELL metres. Map x goes to 3D x, map y goes to 3D z (north = away, -z).
-# To keep it fast on a phone, a row of walls next to each other becomes one long box,
-# and floor and ceiling are laid in tiles of CHUNK x CHUNK cells.
+# To keep it fast on a phone, a row of walls (or of ceiling) next to each other becomes one long
+# box, and the floor is laid in tiles of CHUNK x CHUNK cells.
 extends Node3D
 
 const MAP := "res://map.txt"
 const CELL := 1.5         # metres per map cell: a 2-cell corridor is 3 m wide
 const HEIGHT := 3.0       # floor to ceiling
-const CHUNK := 6          # floor/ceiling tile size in cells (lamps only light nearby tiles)
+const CHUNK := 6          # floor tile size in cells (lamps only light nearby tiles)
+const OUTSIDE := ",P"     # map characters with open sky above
 
 var rows: PackedStringArray
 var concrete := StandardMaterial3D.new()
 var flicker: Array[OmniLight3D] = []
+var daynight := preload("res://daynight.gd").new()
+var console := preload("res://console.gd").new()
 
 
 func _ready() -> void:
 	rows = FileAccess.get_file_as_string(MAP).strip_edges(false, true).split("\n")
 	concrete.albedo_color = Color(0.42, 0.42, 0.4)   # grey, a bit dirty
 	concrete.roughness = 1.0
-	_add_darkness()
+	add_child(daynight)
 	_add_walls()
-	_add_floor_and_ceiling()
+	_add_floor()
+	_add_ceiling()
 	_add_lamps_and_start()
 
 
@@ -37,19 +45,6 @@ func cell_at(x: int, y: int) -> String:
 
 func centre(x: float, y: float, height: float) -> Vector3:
 	return Vector3((x + 0.5) * CELL, height, (y + 0.5) * CELL)
-
-
-func _add_darkness() -> void:
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color.BLACK
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color(0.05, 0.06, 0.07)   # barely enough to see shapes
-	env.environment.fog_enabled = true
-	env.environment.fog_light_color = Color(0.02, 0.02, 0.03)
-	env.environment.fog_density = 0.06   # far corridors disappear
-	add_child(env)
 
 
 func _add_walls() -> void:
@@ -67,7 +62,7 @@ func _add_walls() -> void:
 			_box(Vector3(run * CELL, HEIGHT, CELL), centre(start + run / 2.0 - 0.5, y, HEIGHT / 2))
 
 
-func _add_floor_and_ceiling() -> void:
+func _add_floor() -> void:
 	var width := 0
 	for r in rows:
 		width = max(width, r.length())
@@ -75,8 +70,22 @@ func _add_floor_and_ceiling() -> void:
 		for cx in range(0, width, CHUNK):
 			var size := Vector3(CHUNK * CELL, 0.2, CHUNK * CELL)
 			var mid := Vector3((cx + CHUNK / 2.0) * CELL, 0, (cy + CHUNK / 2.0) * CELL)
-			_box(size, mid + Vector3(0, -0.1, 0))              # floor
-			_box(size, mid + Vector3(0, HEIGHT + 0.1, 0))      # ceiling
+			_box(size, mid + Vector3(0, -0.1, 0))
+
+
+func _add_ceiling() -> void:
+	# Like the walls: every run of cells that are not outside gets one long ceiling box.
+	for y in rows.size():
+		var x := 0
+		while x < rows[y].length():
+			if rows[y][x] in OUTSIDE:
+				x += 1
+				continue
+			var start := x
+			while x < rows[y].length() and not rows[y][x] in OUTSIDE:
+				x += 1
+			var run := x - start
+			_box(Vector3(run * CELL, 0.2, CELL), centre(start + run / 2.0 - 0.5, y, HEIGHT + 0.1))
 
 
 func _box(size: Vector3, at: Vector3) -> void:
@@ -101,6 +110,7 @@ func _add_lamps_and_start() -> void:
 			match rows[y][x]:
 				"L": _lamp(x, y, false)
 				"F": _lamp(x, y, true)
+				"P": _lamp_post(x, y)
 				"S": _add_player(centre(x, y, 1.0))
 
 
@@ -124,6 +134,24 @@ func _lamp(x: int, y: int, flickers: bool) -> void:
 		flicker.append(light)
 
 
+func _lamp_post(x: int, y: int) -> void:
+	# A thin pole with a flickering lamp on top, out in the courtyard.
+	var pole := MeshInstance3D.new()
+	pole.mesh = CylinderMesh.new()
+	pole.mesh.top_radius = 0.05
+	pole.mesh.bottom_radius = 0.07
+	pole.mesh.height = 3.2
+	pole.material_override = concrete
+	pole.position = centre(x, y, 1.6)
+	add_child(pole)
+	var light := OmniLight3D.new()
+	light.position = centre(x, y, 3.0)
+	light.light_color = Color(1.0, 0.75, 0.45)   # old orange street lamp
+	light.omni_range = 9.0
+	add_child(light)
+	flicker.append(light)
+
+
 func _process(_delta: float) -> void:
 	# Flicker: mostly on, sometimes a short dip. randf() is a new random number each frame.
 	for light in flicker:
@@ -142,3 +170,6 @@ func _add_player(at: Vector3) -> void:
 	torch.light_energy = 2.0
 	torch.shadow_enabled = true
 	player.camera.add_child(torch)
+	console.daynight = daynight
+	console.player = player
+	add_child(console)
