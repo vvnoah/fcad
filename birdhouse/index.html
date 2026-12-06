@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Birdhouse</title>
   <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="../look.css">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
   <script src="feedback.js" defer></script>
@@ -15,26 +16,26 @@
 
   <!-- The birdhouse. -->
   <main class="screen" id="house">
+    <!-- No words where a shape will do: + is a new twig, ← back, ↑ keep or send, the bubble is feedback. -->
     <img class="logo" src="logo.png" alt="Birdhouse" width="96" height="96">
     <p class="count" id="count">No twigs yet</p>
-    <button class="button" id="new-twig" type="button">New twig</button>
+    <button class="button button--big" id="new-twig" type="button" aria-label="New twig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="row row--center">
       <button class="button button--quiet" id="see-twigs" type="button">Loose twigs</button>
       <button class="button button--quiet" id="see-nests" type="button">Nests</button>
     </div>
-    <button class="feedback-open" type="button" data-about="House">Feedback</button>
+    <button class="feedback-open" type="button" data-about="House" aria-label="Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   </main>
 
   <!-- Write: one thought at a time. Keep, and the next one can come straight away (braindump). -->
   <main class="screen" id="write" hidden>
-    <label class="label" for="thought">Your twig</label>
-    <textarea class="thought" id="thought" rows="3"></textarea>
+    <textarea class="thought" id="thought" rows="3" placeholder="A thought…" aria-label="Your twig"></textarea>
     <p class="count" id="write-status" aria-live="polite"></p>
     <div class="row">
-      <button class="button button--quiet" id="write-done" type="button">Done</button>
-      <button class="button" id="keep" type="button">Keep</button>
+      <button class="button button--quiet icon" id="write-done" type="button" aria-label="Done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="button icon" id="keep" type="button" aria-label="Keep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </div>
-    <button class="feedback-open" type="button" data-about="New twig">Feedback</button>
+    <button class="feedback-open" type="button" data-about="New twig" aria-label="Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   </main>
 
   <!-- Loose twigs: not in a nest yet, newest first. Tap one to place it. -->
@@ -42,25 +43,24 @@
     <p class="label">Loose twigs</p>
     <ol class="twigs" id="twig-list"></ol>
     <div class="row">
-      <button class="button" id="twigs-back" type="button">Back</button>
+      <button class="button button--quiet icon" id="twigs-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     </div>
-    <button class="feedback-open" type="button" data-about="Loose twigs">Feedback</button>
+    <button class="feedback-open" type="button" data-about="Loose twigs" aria-label="Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   </main>
 
   <!-- Place one twig: in a nest, in a new nest, or loose. -->
   <main class="screen screen--list" id="place" hidden>
-    <p class="label">Place this twig</p>
-    <p class="twig" id="place-text"></p>
+        <p class="twig" id="place-text"></p>
     <ol class="twigs" id="place-nests"></ol>
     <form class="row" id="new-nest">
-      <input class="thought" id="nest-name" placeholder="New nest name" aria-label="New nest name" autocomplete="off">
-      <button class="button" type="submit">Make nest</button>
+      <input class="thought" id="nest-name" placeholder="New nest" aria-label="New nest name" autocomplete="off">
+      <button class="button icon" type="submit" aria-label="Make nest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     </form>
     <div class="row">
       <button class="button button--quiet" id="place-loose" type="button">Leave loose</button>
-      <button class="button button--quiet" id="place-back" type="button">Back</button>
+      <button class="button button--quiet icon" id="place-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     </div>
-    <button class="feedback-open" type="button" data-about="Place twig">Feedback</button>
+    <button class="feedback-open" type="button" data-about="Place twig" aria-label="Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   </main>
 
   <!-- Nests: each with how many twigs it holds. -->
@@ -68,9 +68,9 @@
     <p class="label">Nests</p>
     <ol class="twigs" id="nest-list"></ol>
     <div class="row">
-      <button class="button" id="nests-back" type="button">Back</button>
+      <button class="button button--quiet icon" id="nests-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     </div>
-    <button class="feedback-open" type="button" data-about="Nests">Feedback</button>
+    <button class="feedback-open" type="button" data-about="Nests" aria-label="Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   </main>
 
   <!-- One nest: its twigs. Tap a twig to move it. -->
@@ -78,25 +78,25 @@
     <p class="label" id="nest-title"></p>
     <ol class="twigs" id="nest-twigs"></ol>
     <div class="row">
-      <button class="button" id="nest-back" type="button">Back</button>
+      <button class="button button--quiet icon" id="nest-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     </div>
-    <button class="feedback-open" type="button" data-about="Nest">Feedback</button>
+    <button class="feedback-open" type="button" data-about="Nest" aria-label="Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
   </main>
 
   <!-- Feedback: your verdict on the screen you came from. You decide; nothing is scored. -->
   <main class="screen" id="feedback" hidden>
     <p class="label" id="fb-about">About: House</p>
     <div class="row row--start">
-      <button class="choice" id="fb-like" type="button" aria-pressed="false">Like</button>
-      <button class="choice" id="fb-dislike" type="button" aria-pressed="false">Dislike</button>
+      <button class="choice icon" id="fb-like" type="button" aria-pressed="false" aria-label="Like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+      <button class="choice icon" id="fb-dislike" type="button" aria-pressed="false" aria-label="Dislike"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <label class="label" for="fb-words">Your words</label>
-    <textarea class="thought" id="fb-words" rows="2"></textarea>
+    <textarea class="thought" id="fb-words" rows="2" aria-label="Your words"></textarea>
     <p class="count" id="fb-status" aria-live="polite"></p>
     <div class="row">
-      <button class="button button--quiet" id="fb-back" type="button">Back</button>
-      <button class="button" id="fb-send" type="button">Send</button>
+      <button class="button button--quiet icon" id="fb-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="button icon" id="fb-send" type="button" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </div>
   </main>
+<script src="../nav.js"></script>
 </body>
 </html>

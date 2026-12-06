@@ -1,0 +1,26 @@
+# Mausebunker — decisions
+
+**Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
+
+## 2026-12-06 — Goal: escape before the bunker makes you too sick
+The monster blocked the entrance; the exit is in the far bottom-left room (59 steps), behind a new doorway.
+Sickness: 5 minutes to collapse; slower, swaying view, green haze, and coughing is noise (12 m) the monster hears.
+Five medicine boxes each take half away. Light, noise and time now pull against each other. The top-left sealed room stays a mystery for later.
+
+## 2026-12-06 — Hand-crank lamp and a monster that hears and sees
+Light drains in 90 s, 8 s of cranking fills it; cranking is heard 22 m away, walking 5 m, standing still not at all.
+The monster wanders, goes to noise, hunts when it sees you (16 m with your light on, 5 m in the dark), and finds its
+way by a breadth-first search over map.txt. M in the map is where it starts; caught = start again.
+Found on the way: 4 corner rooms in map.txt have no door (sealed); the monster now starts in a reachable room.
+
+## 2026-12-06 — Open courtyard, day–night cycle, and a test console
+The middle is outside (`,` in map.txt): the sun with shadows only reaches there. A day is 10 minutes;
+`time set day` (/ or T) and a TIME button let me test day and night without waiting.
+
+## 2026-12-06 — The building is a text map, like peukenneuker
+No modelling yet: map.txt (one character = one 1.5 m block) is drawn by hand and built in 3D.
+Shape inspired by a real ring-corridor building, simplified on purpose: the site is public.
+
+## 2026-12-06 — Start from the design walk-through: first person, built in code
+player.gd and controls.gd are copied from design/godot (two thumbs, keys, controller), so walking
+works on day one. The corridor is a placeholder until the real plan comes from FreeCAD.

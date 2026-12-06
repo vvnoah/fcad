@@ -3,26 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f1">
 <title>fcad</title>
+<link rel="stylesheet" href="look.css">
 <style>
-  /* Smallest screen first: one column of big tap targets. */
-  body { margin: 0; padding: max(16px, env(safe-area-inset-top)) 16px 24px;
-         font: 17px/1.4 system-ui, sans-serif; background: #141a17; color: #e6e2d6; }
-  h1 { margin: 8px 0 4px; font-size: 26px; }
-  p { margin: 0 0 20px; color: #a9b0a8; }
-  a { display: block; margin: 0 0 12px; padding: 16px; border-radius: 12px;
-      background: #2e6b3a; color: #fff; text-decoration: none; }
-  a span { display: block; font-size: 15px; color: #d3e6d6; }
-  main { max-width: 480px; margin: 0 auto; }
+  /* The start page is for one thing: catching a thought. Everything else is in the menu (☰). */
+  main { max-width: 560px; margin: 0 auto; padding: 20px; }
+  h1 { margin: 24px 0 24px; font-size: 34px; line-height: 1.15; font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
-  <h1>fcad</h1>
-  <p>Fern Computer Aided Design: think it, draw it, walk through it. Local first; the helper only suggests.</p>
-  <a href="birdhouse/">Birdhouse <span>Braindump: thoughts are twigs, twigs make nests.</span></a>
-  <a href="design/">Design walk-through <span>A FreeCAD floor plan you can walk around in.</span></a>
-  <a href="peukenneuker/">Peukenneuker <span>The house as a game: 2D map, 3D from above.</span></a>
+  <h1>Your ideas.<br>Your direction.</h1>
+  <div id="capture"></div>   <!-- capture.js puts the card here: type, ↑, it is in the Inbox -->
 </main>
+<script src="nav.js"></script>
+<script src="capture.js"></script>
 </body>
 </html>

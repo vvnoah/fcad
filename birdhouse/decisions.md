@@ -3,6 +3,10 @@
 **Current direction:** a local-first place to braindump and brainstorm. You are the bird, each
 thought is a twig, twigs that belong together make a nest. Smallest screen first.
 
+## 2026-12-05 — dev gets its own address: /dev/
+dev is for me (work in progress), stage for clients and investors, main is live and usable.
+Each address keeps its own saved data. test stays a branch without its own address for now.
+
 ## 2026-12-05 — Stage preview at /birdhouse/stage/, with its own data
 One Pages site built by .github/workflows/pages.yml: main at /, stage at /stage/. Both share
 the vvnoah.github.io address, so stage stores under "birdhouse-stage." and never touches real twigs.

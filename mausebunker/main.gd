@@ -1,0 +1,237 @@
+# main.gd — builds the Mäusebunker from map.txt, the same way peukenneuker builds its house:
+# one character = one block. Edit map.txt in any text editor, push, and the building changes.
+#
+#   #  wall          .  floor          S  where you start (looking west)
+#   L  lamp (steady, dim)              F  lamp that flickers
+#   ,  outside: floor without a ceiling (the courtyard)
+#   P  lamp post outside, flickering
+#   M  where the monster starts (monster.gd)
+#   +  medicine        E  the way out (health.gd: you get sicker the longer you stay)
+#
+# The flashlight runs on a hand-crank battery (crank.gd); cranking makes noise the monster hears.
+#
+# The sun, sky and hour are in daynight.gd; the test command line (time set day) in console.gd.
+#
+# One map cell is CELL metres. Map x goes to 3D x, map y goes to 3D z (north = away, -z).
+# To keep it fast on a phone, a row of walls (or of ceiling) next to each other becomes one long
+# box, and the floor is laid in tiles of CHUNK x CHUNK cells.
+extends Node3D
+
+const MAP := "res://map.txt"
+const CELL := 1.5         # metres per map cell: a 2-cell corridor is 3 m wide
+const HEIGHT := 3.0       # floor to ceiling
+const CHUNK := 6          # floor tile size in cells (lamps only light nearby tiles)
+const OUTSIDE := ",P"     # map characters with open sky above
+
+var rows: PackedStringArray
+var concrete := StandardMaterial3D.new()
+var flicker: Array[OmniLight3D] = []
+var daynight := preload("res://daynight.gd").new()
+var crank := preload("res://crank.gd").new()
+var player: CharacterBody3D
+var _monsters: Array[Vector2i] = []   # where M stands in map.txt; placed after the player exists
+var _medicine: Array[Vector2i] = []   # + in map.txt
+var _exits: Array[Vector2i] = []      # E in map.txt
+var health := preload("res://health.gd").new()
+var _caught := false
+var console := preload("res://console.gd").new()
+
+
+func _ready() -> void:
+	rows = FileAccess.get_file_as_string(MAP).strip_edges(false, true).split("\n")
+	concrete.albedo_color = Color(0.42, 0.42, 0.4)   # grey, a bit dirty
+	concrete.roughness = 1.0
+	add_child(daynight)
+	_add_walls()
+	_add_floor()
+	_add_ceiling()
+	_add_lamps_and_start()
+
+
+func cell_at(x: int, y: int) -> String:
+	if y < 0 or y >= rows.size() or x < 0 or x >= rows[y].length():
+		return "#"   # outside the map counts as wall
+	return rows[y][x]
+
+
+func centre(x: float, y: float, height: float) -> Vector3:
+	return Vector3((x + 0.5) * CELL, height, (y + 0.5) * CELL)
+
+
+func _add_walls() -> void:
+	# Walk each row; every run of "#" next to each other becomes one box.
+	for y in rows.size():
+		var x := 0
+		while x < rows[y].length():
+			if rows[y][x] != "#":
+				x += 1
+				continue
+			var start := x
+			while x < rows[y].length() and rows[y][x] == "#":
+				x += 1
+			var run := x - start
+			_box(Vector3(run * CELL, HEIGHT, CELL), centre(start + run / 2.0 - 0.5, y, HEIGHT / 2))
+
+
+func _add_floor() -> void:
+	var width := 0
+	for r in rows:
+		width = max(width, r.length())
+	for cy in range(0, rows.size(), CHUNK):
+		for cx in range(0, width, CHUNK):
+			var size := Vector3(CHUNK * CELL, 0.2, CHUNK * CELL)
+			var mid := Vector3((cx + CHUNK / 2.0) * CELL, 0, (cy + CHUNK / 2.0) * CELL)
+			_box(size, mid + Vector3(0, -0.1, 0))
+
+
+func _add_ceiling() -> void:
+	# Like the walls: every run of cells that are not outside gets one long ceiling box.
+	for y in rows.size():
+		var x := 0
+		while x < rows[y].length():
+			if rows[y][x] in OUTSIDE:
+				x += 1
+				continue
+			var start := x
+			while x < rows[y].length() and not rows[y][x] in OUTSIDE:
+				x += 1
+			var run := x - start
+			_box(Vector3(run * CELL, 0.2, CELL), centre(start + run / 2.0 - 0.5, y, HEIGHT + 0.1))
+
+
+func _box(size: Vector3, at: Vector3) -> void:
+	# Something to see (mesh) and something solid (collision).
+	var body := StaticBody3D.new()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = BoxMesh.new()
+	mesh.mesh.size = size
+	mesh.material_override = concrete
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = size
+	body.add_child(mesh)
+	body.add_child(shape)
+	body.position = at
+	add_child(body)
+
+
+func _add_lamps_and_start() -> void:
+	for y in rows.size():
+		for x in rows[y].length():
+			match rows[y][x]:
+				"L": _lamp(x, y, false)
+				"F": _lamp(x, y, true)
+				"P": _lamp_post(x, y)
+				"S": _add_player(centre(x, y, 1.0))
+				"M": _monsters.append(Vector2i(x, y))
+				"+": _medicine.append(Vector2i(x, y))
+				"E": _exits.append(Vector2i(x, y))
+	for m in _monsters:
+		_add_monster(m.x, m.y)
+	health.main = self
+	add_child(health)
+	for m in _medicine:
+		health.add_medicine(centre(m.x, m.y, 0.0))
+	for e in _exits:
+		health.add_exit(centre(e.x, e.y, 0.0))
+
+
+func _lamp(x: int, y: int, flickers: bool) -> void:
+	var light := OmniLight3D.new()
+	light.position = centre(x, y, HEIGHT - 0.3)
+	light.light_color = Color(0.75, 0.85, 1.0)   # cold tube light
+	light.omni_range = 8.0
+	light.light_energy = 0.7
+	add_child(light)
+	var tube := MeshInstance3D.new()               # the tube itself, glowing
+	tube.mesh = BoxMesh.new()
+	tube.mesh.size = Vector3(1.0, 0.05, 0.12)
+	var glow := StandardMaterial3D.new()
+	glow.emission_enabled = true
+	glow.emission = light.light_color
+	tube.material_override = glow
+	tube.position = centre(x, y, HEIGHT - 0.03)
+	add_child(tube)
+	if flickers:
+		flicker.append(light)
+
+
+func _lamp_post(x: int, y: int) -> void:
+	# A thin pole with a flickering lamp on top, out in the courtyard.
+	var pole := MeshInstance3D.new()
+	pole.mesh = CylinderMesh.new()
+	pole.mesh.top_radius = 0.05
+	pole.mesh.bottom_radius = 0.07
+	pole.mesh.height = 3.2
+	pole.material_override = concrete
+	pole.position = centre(x, y, 1.6)
+	add_child(pole)
+	var light := OmniLight3D.new()
+	light.position = centre(x, y, 3.0)
+	light.light_color = Color(1.0, 0.75, 0.45)   # old orange street lamp
+	light.omni_range = 9.0
+	add_child(light)
+	flicker.append(light)
+
+
+func _process(_delta: float) -> void:
+	# Flicker: mostly on, sometimes a short dip. randf() is a new random number each frame.
+	for light in flicker:
+		light.light_energy = 0.05 if randf() < 0.06 else 1.2
+
+
+func _add_player(at: Vector3) -> void:
+	player = preload("res://player.gd").new()
+	player.position = at
+	player.rotation.y = PI / 2   # look west (player.gd starts its view from this)
+	add_child(player)
+	# The flashlight hangs on the camera, so it points wherever you look.
+	var torch := SpotLight3D.new()
+	torch.spot_range = 14.0
+	torch.spot_angle = 22.0
+	torch.light_energy = 2.0
+	torch.shadow_enabled = true
+	player.camera.add_child(torch)
+	crank.torch = torch          # the crank battery decides how bright it is (crank.gd)
+	crank.player = player
+	player.crank = crank         # cranking slows you down (player.gd)
+	add_child(crank)
+	console.daynight = daynight
+	console.player = player
+	add_child(console)
+
+
+func _add_monster(x: int, y: int) -> void:
+	var monster := preload("res://monster.gd").new()
+	monster.main = self
+	monster.position = centre(x, y, 1.1)
+	add_child(monster)
+
+
+## The monster reached you.
+func caught() -> void:
+	end("Je bent gepakt", Color(0.25, 0, 0, 0.7))
+
+
+## The end of a try (caught, collapsed or escaped): everything stops, one line, and after
+## 3 seconds you start again.
+func end(text_shown: String, colour: Color) -> void:
+	if _caught:
+		return
+	_caught = true
+	for n in get_children():
+		if n is CharacterBody3D:
+			n.set_physics_process(false)
+	var layer := CanvasLayer.new()
+	var dark := ColorRect.new()
+	dark.color = colour
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dark)
+	var text := Label.new()
+	text.text = text_shown
+	text.add_theme_font_size_override("font_size", 48)
+	text.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	layer.add_child(text)
+	add_child(layer)
+	await get_tree().create_timer(3.0).timeout
+	get_tree().reload_current_scene()

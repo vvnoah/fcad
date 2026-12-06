@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Drags words around Woordbord inside a frame and prints ok / WRONG per check.
+     Run with tests/run.sh. Clears localStorage first, so open it from the test server only. -->
+<meta charset="utf-8">
+<title>Woordbord tests</title>
+<style>body { font: 14px monospace; background: #fff; color: #000; } .bad { color: #c00; font-weight: bold; }
+iframe { width: 375px; height: 700px; border: 1px solid #999; float: right; }</style>
+<body>
+<iframe id="app"></iframe>
+<pre id="out"></pre>
+<script>
+const out = document.querySelector('#out');
+const check = (what, good) => {
+  const line = document.createElement('span');
+  line.textContent = `${good ? 'ok   ' : 'WRONG'} ${what}\n`;
+  if (!good) line.className = 'bad';
+  out.append(line);
+};
+localStorage.clear();   // test server only
+localStorage.setItem('birdhouse.twigs', JSON.stringify([
+  { id: 'a', text: 'Pray before work', when: '2026-12-06T08:00:00Z', nest: null },
+  { id: 'b', text: 'fix the kitchen tap', when: '2026-12-06T08:00:00Z', nest: null }]));
+
+const frame = document.querySelector('#app');
+frame.onload = () => {
+  const w = frame.contentWindow, $ = s => w.document.querySelector(s);
+  const tiles = where => [...w.document.querySelectorAll(where + ' .tile')].map(t => t.textContent);
+  const places = () => JSON.parse(w.localStorage.getItem('woordbord.places')) ?? {};
+  // a finger: press on a tile, move, lift at (x, y) on the screen
+  const drag = (word, x, y) => {
+    const el = [...w.document.querySelectorAll('.tile')].find(t => t.textContent === word);
+    const r = el.getBoundingClientRect();
+    const ev = (type, cx, cy) => el.dispatchEvent(new w.PointerEvent(type, { bubbles: true, pointerId: 1, clientX: cx, clientY: cy }));
+    ev('pointerdown', r.x + 5, r.y + 5); ev('pointermove', x, y); ev('pointerup', x, y);
+  };
+  try {
+    check('words from twigs, little words skipped: ' + tiles('#tray'),
+      tiles('#tray').join() === 'pray,before,work,fix,kitchen,tap');
+    const b = $('#board').getBoundingClientRect();
+    drag('pray', b.x + b.width * 0.25, b.y + b.height * 0.5);
+    check('pray placed at about (0.25, 0.5)', Math.abs(places().pray[0] - 0.25) < 0.01 && Math.abs(places().pray[1] - 0.5) < 0.01);
+    check('pray is on the board, not in the tray', tiles('#board').includes('pray') && !tiles('#tray').includes('pray'));
+    check('status counts: ' + $('#status').textContent, $('#status').textContent === '1 / 6');
+    drag('pray', b.x + b.width * 0.75, b.y + b.height * 0.25);
+    check('moved on the board', Math.abs(places().pray[0] - 0.75) < 0.01);
+    drag('pray', b.x + b.width / 2, b.bottom + 200);
+    check('dropped off the board → back in the tray', !('pray' in places()) && tiles('#tray').includes('pray'));
+    $('#word').value = 'Vrede vorst'; $('#add').requestSubmit();
+    check('own words added', tiles('#tray').includes('vrede') && tiles('#tray').includes('vorst'));
+    drag('vrede', b.x + 50, b.y + 50); drag('kitchen', b.right - 60, b.bottom - 40);
+  } catch (e) { check('error: ' + e.message, false); }
+};
+frame.src = '../index.html';
+</script>

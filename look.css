@@ -1,0 +1,61 @@
+/* fcad look: one file for every page, so the whole site changes together.
+   From the Figma "fcad" file: warm paper, dark ink, one deep green, thin lines, lots of air.
+   Few words: the layout should speak for itself. Icons get an aria-label so screen readers still hear words.
+   Use it with:  <link rel="stylesheet" href="../look.css">  (before the page's own styles)
+   Inter if the device has it, otherwise the system font: nothing is loaded from elsewhere. */
+
+:root {
+  --paper: #f7f6f1;     /* page */
+  --card: #ffffff;      /* things that sit on the page */
+  --soft: #eef1ec;      /* quiet buttons, fields */
+  --ink: #1d211f;       /* text */
+  --muted: #6b706c;     /* less important text */
+  --line: #e3e1da;      /* dividers */
+  --green: #2f6b4f;     /* the one accent: what you tap, what is on */
+  --on-green: #ffffff;
+  --radius: 12px;
+  --shadow: 0 6px 24px #0000001a;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.45 Inter, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 { letter-spacing: -.02em; }
+a { color: var(--green); }
+
+/* Buttons: quiet by default, green when it is the main thing to do. */
+button {
+  min-height: 44px;               /* big enough for a finger */
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+button.main, button.accent { background: var(--green); color: var(--on-green); font-weight: 600; }
+button[aria-pressed="true"] { background: var(--green); color: var(--on-green); }
+button.icon { width: 44px; padding: 0; display: inline-grid; place-items: center; }
+button svg, .icon svg { width: 20px; height: 20px; }
+
+input, textarea {
+  font: inherit;
+  font-size: 16px;                /* 16px: iOS does not zoom in */
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

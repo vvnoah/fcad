@@ -5,6 +5,57 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — Start page = quick capture; menu has four places: Inbox, Design, Werkplaats, Play
+Too many projects side by side. The start page now does one thing (catch a thought → Inbox); ☰ holds the rest.
+All games (Woordzoeker, Woordbord, Roodkapje, Mausebunker, Peukenneuker) live on one Play page. Nothing was deleted.
+
+## 2026-12-06 — Every page shares one look: look.css
+Paper, ink, one green, Inter or the system font; pages keep only their own layout. No more Google Fonts: nothing loaded from elsewhere.
+Game art keeps its own colours (Roodkapje's forest, the Godot games inside); only the frame around it changes.
+
+## 2026-12-06 — As few words as possible: the layout speaks
+Start page is a headline and names, grouped by space; capture uses icons (labels stay for screen readers).
+The menu bar (nav.js) takes the same light look, with ⌂ and ▾ instead of words.
+
+## 2026-12-06 — Look from the Figma "fcad" file: calm start page + capture pill (capture.js)
+Light paper, one deep green, "Your ideas. Your direction." The pill catches a thought from anywhere; "Inbox" = loose twigs in Birdhouse, saved as typed.
+The mic only opens the field for the keyboard's own dictation, so no new audio path. Only on the start page for now; other pages can add capture.js later.
+
+## 2026-12-06 — Focus on building apps; first: Woordzoeker meanings into Birdhouse
+Local models are parked (see tree/decisions.md). Apps come first; small pieces may still go through `ai pair`.
+
+## 2026-12-06 — Werkplaats: see new work on the phone, read-only, like a chat
+Commits, decisions and pair lessons of fcad (dev), tree and the site, read straight from GitHub; no key, nothing to send.
+That is why tree is public now (its twigs and web key stay out of git). Talking to Claude stays in the Claude app.
+
+## 2026-12-06 — Theme: words of the heart (the four immeasurables)
+Welwillendheid as love, mededogen as being human together, medevreugde, gelijkmoedigheid as serenity like the sea (via Gerbert Backx).
+Words where your own meaning matters more than the dictionary's: a first theme for the woordzoeker and for teaching Fern.
+
+## 2026-12-06 — One menu bar on every page (nav.js), and a start page at vvnoah.github.io
+nav.js lives in this repo, one per branch, so the menu only lists what that branch has; it also jumps between live/stage/dev.
+Godot games get it folded into a small "menu" tab so they keep the whole screen. The deploy now copies woordzoeker/ and roodkapje/ too.
+
+## 2026-12-06 — Woordzoeker with your own meanings, in woordzoeker/
+Find a word, then write what it makes you think of (Fern → ver in German → varen, sailing → varen, the plant).
+Those meanings are yours: later twigs for Birdhouse/Woordbord, and clues Fern can quiz you with. Fern learns them, never fills them in.
+
+## 2026-12-06 — Teach Fern by playing puzzles together, step by step
+Puzzles (like Roodkapje's forest path) can be generated endlessly and checked automatically, so no personal data is needed.
+You play or judge on phone/PC; examples help right away in the prompt, and a nightly LoRA run on the laptop (RTX 3060, 6 GB) makes them stick.
+Start small: 0.5–3B model via Ollama, measure 3×3 first, then grow the board only once it succeeds. Everything stays local.
+
+## 2026-12-06 — Roodkapje: first toddler game, in roodkapje/
+Drag a path through the forest to grandma; "Vind" (hidden path) and "Maak" (free flower path).
+Smart without ML: board grows per level, idle hint after a few seconds. No child data leaves the device.
+
+## 2026-12-06 — Mausebunker: the first real game project, in mausebunker/
+Urbex horror based on the real Mäusebunker in Berlin. Same route as design/: draw → Godot walk-through.
+
+## 2026-12-06 — Woordbord: my own meanings by laying words on a board
+Where a word lies is its meaning; tree/twigs.py learns nests from it. Reads Birdhouse twigs on the same
+site, and its "Bewaar als bestand" is also the first way to get twigs off the phone.
+
 ## 2026-12-06 — Merge birdhouse, fcad-0 and peukenneuker into one public repo
 They are one product (look, design, walk through), and three repos meant three sites and three setups.
 Public so one free GitHub Pages site serves all of it; fcad-play is no longer needed.
