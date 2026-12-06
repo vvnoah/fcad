@@ -5,6 +5,12 @@ FCAD: collect thoughts without AI (brain dumps, handovers), sort them, move proj
 Designs are made in open CAD tools (OpenSCAD first, FreeCAD later) and walked through in Godot.
 Fern, the AI helper, is always optional. Data stays on the device.
 
+## 2026-12-06 — smooth camera, touch controls, Compatibility renderer
+Turning ran per screen frame but moving ran per physics step, so circling an object jittered.
+Physics interpolation is on, and the camera follows the smoothed body and turns straight away.
+Touch: left thumb joystick, right thumb look, JUMP button. Compatibility renderer, because
+browsers (WebGL 2) and older phones only run that one.
+
 ## 2026-12-06 — "SAS AI safety compliant" means three things
 1. Meet a named AI safety standard (which one is still open).
 2. Follow SAS-style trustworthy-AI principles (human oversight, transparency, privacy).
