@@ -2,7 +2,8 @@
 #   main  -> https://vvnoah.github.io/fcad/        (live: usable)
 #   stage -> https://vvnoah.github.io/fcad/stage/  (for clients and investors)
 #   dev   -> https://vvnoah.github.io/fcad/dev/    (for Noah: work in progress)
-# Each one holds every project:  index.html (the start page), birdhouse/, woordbord/, mausebunker/, design/, peukenneuker/
+# Each one holds every project:  index.html (the start page), nav.js (menu bar), birdhouse/, woordbord/,
+#   woordzoeker/, roodkapje/, mausebunker/, design/, peukenneuker/
 # A push to any of the three rebuilds all three, so none overwrites another.
 name: pages
 
@@ -57,8 +58,12 @@ jobs:
             cp $b/index.html $out/                       # the start page
             # birdhouse: plain web files, copied as they are
             rsync -a --exclude tests --exclude mobile-development $b/birdhouse/ $out/birdhouse/
-            # woordbord: plain web files too (only on branches that have it yet)
-            [ -d $b/woordbord ] && rsync -a --exclude tests $b/woordbord/ $out/woordbord/
+            # plain web projects: copied as they are (only on branches that have them yet)
+            for p in woordbord woordzoeker roodkapje; do
+              if [ -d $b/$p ]; then rsync -a --exclude tests $b/$p/ $out/$p/; fi
+            done
+            # the menu bar every page loads (../nav.js)
+            [ -f $b/nav.js ] && cp $b/nav.js $out/
             # Godot projects: stage and dev get their own app name, so home-screen icons differ
             if [ $b != main ]; then
               sed -i "s|<title>Birdhouse</title>|<title>Birdhouse ($b)</title>|" $out/birdhouse/index.html
@@ -67,6 +72,12 @@ jobs:
             godot_web $b/peukenneuker $out/peukenneuker
             [ -f $b/design/godot/project.godot ] && godot_web $b/design/godot $out/design
             [ -f $b/mausebunker/project.godot ] && godot_web $b/mausebunker $out/mausebunker
+            # Godot pages are generated, so add the menu here, folded so games keep the whole screen
+            if [ -f $b/nav.js ]; then
+              for g in peukenneuker design mausebunker; do
+                if [ -f $out/$g/index.html ]; then sed -i 's|</body>|<script src="../nav.js" data-collapsed="1"></script></body>|' $out/$g/index.html; fi
+              done
+            fi
           done
           touch site/.nojekyll
           find site -maxdepth 3 -name index.html | sort

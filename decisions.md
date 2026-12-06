@@ -5,6 +5,10 @@ One repo, one website for everything fcad: capture thoughts (birdhouse), draw de
 walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
 Each project folder keeps its own decisions.md for its own choices.
 
+## 2026-12-06 — One menu bar on every page (nav.js), and a start page at vvnoah.github.io
+nav.js lives in this repo, one per branch, so the menu only lists what that branch has; it also jumps between live/stage/dev.
+Godot games get it folded into a small "menu" tab so they keep the whole screen. The deploy now copies woordzoeker/ and roodkapje/ too.
+
 ## 2026-12-06 — Woordzoeker with your own meanings, in woordzoeker/
 Find a word, then write what it makes you think of (Fern → ver in German → varen, sailing → varen, the plant).
 Those meanings are yours: later twigs for Birdhouse/Woordbord, and clues Fern can quiz you with. Fern learns them, never fills them in.
