@@ -1,0 +1,82 @@
+# One website for all of fcad, built from three branches:
+#   main  -> https://vvnoah.github.io/fcad/        (live: usable)
+#   stage -> https://vvnoah.github.io/fcad/stage/  (for clients and investors)
+#   dev   -> https://vvnoah.github.io/fcad/dev/    (for Noah: work in progress)
+# Each one holds every project:  index.html (the start page), birdhouse/, design/, peukenneuker/
+# A push to any of the three rebuilds all three, so none overwrites another.
+name: pages
+
+on:
+  push:
+    branches: [main, stage, dev]
+  workflow_dispatch:            # "Run workflow" button, handy from the phone
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:                    # one deploy at a time
+  group: pages
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Godot + web export templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          curl -sSL "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o godot.zip
+          curl -sSL "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o templates.tpz
+          unzip -q godot.zip && mv Godot_v*_linux.x86_64 /usr/local/bin/godot
+          dir=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dir"
+          unzip -q -j templates.tpz 'templates/web_*' 'templates/version.txt' -d "$dir"   # only web templates
+
+      - uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - uses: actions/checkout@v4
+        with: { ref: stage, path: stage }
+      - uses: actions/checkout@v4
+        with: { ref: dev, path: dev }
+
+      - name: Build every project of every branch
+        run: |
+          godot_web() {   # $1 = Godot project folder, $2 = output folder
+            mkdir -p "$2"
+            godot --headless --path "$1" --import
+            godot --headless --path "$1" --export-release "Web" "$PWD/$2/index.html"
+          }
+          for b in main stage dev; do
+            out=site/$b; [ $b = main ] && out=site
+            mkdir -p $out
+            cp $b/index.html $out/                       # the start page
+            # birdhouse: plain web files, copied as they are
+            rsync -a --exclude tests --exclude mobile-development $b/birdhouse/ $out/birdhouse/
+            # Godot projects: stage and dev get their own app name, so home-screen icons differ
+            if [ $b != main ]; then
+              sed -i "s|<title>Birdhouse</title>|<title>Birdhouse ($b)</title>|" $out/birdhouse/index.html
+              sed -i "s/^config\/name=\"\(.*\)\"/config\/name=\"\1 ($b)\"/" $b/*/project.godot $b/*/godot/project.godot 2>/dev/null || true
+            fi
+            godot_web $b/peukenneuker $out/peukenneuker
+            [ -f $b/design/godot/project.godot ] && godot_web $b/design/godot $out/design
+          done
+          touch site/.nojekyll
+          find site -maxdepth 3 -name index.html | sort
+
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
