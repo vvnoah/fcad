@@ -2,8 +2,17 @@
 
 ## Current direction
 FCAD: collect thoughts without AI (brain dumps, handovers), sort them, move projects forward.
-Designs are made in open CAD tools (OpenSCAD first, FreeCAD later) and walked through in Godot.
+Designs are drawn in FreeCAD (parametric floor plans) or written in OpenSCAD, then walked through in Godot.
 Fern, the AI helper, is always optional. Data stays on the device.
+
+## 2026-12-06 — FreeCAD floor plans are the main way to design
+Noah would rather draw than code. designs/room.FCStd: a Params spreadsheet drives a Sketcher
+floor plan (outer + inner rectangle), extruded into walls with a door cut out. freecad_export.py
+recomputes it headless and reuses stl2obj's writer. OpenSCAD stays for designs that suit code.
+
+## 2026-12-06 — web builds go to a separate public repo
+fcad-0 is private and the free GitHub plan has no Pages for private repos, so only the built
+game goes to vvnoah/fcad-play (main = /, stage = /stage/, dev = /dev/). Source stays private.
 
 ## 2026-12-06 — smooth camera, touch controls, Compatibility renderer
 Turning ran per screen frame but moving ran per physics step, so circling an object jittered.

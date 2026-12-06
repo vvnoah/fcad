@@ -1,2 +1,4 @@
 build/
 godot/.godot/
+__pycache__/
+*.FCBak
