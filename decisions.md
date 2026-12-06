@@ -5,6 +5,12 @@ FCAD: collect thoughts without AI (brain dumps, handovers), sort them, move proj
 Designs are drawn in FreeCAD (parametric floor plans) or written in OpenSCAD, then walked through in Godot.
 Fern, the AI helper, is always optional. Data stays on the device.
 
+## 2026-12-06 — one controls.gd for keys, touch and controller
+Noah couldn't tell how to move on the phone: the joystick only appeared under a thumb. Now it's
+always drawn bottom-left with first-run hints. Keys and controller go through input actions,
+touch adds its own stick, so the player asks one place for move / look / jump. Portrait keeps
+the field of view across the narrow side so it doesn't look zoomed in.
+
 ## 2026-12-06 — Params is a VarSet, not a spreadsheet
 VarSet values have units (type 8 m, 20 cm or 8000 mm), are edited in the normal Property panel,
 and need no Spreadsheet workbench. A spreadsheet only pays off for tables of options; not needed yet.

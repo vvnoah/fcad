@@ -29,6 +29,7 @@ tests/run.sh                 # PASS = converter and Godot scene are fine
 
 `scripts/publish-web.sh dev` puts the game at https://vvnoah.github.io/fcad-play/dev/
 (only the built game is public; this repo stays private).
-Left thumb: joystick. Right thumb: drag to look. JUMP button bottom-right.
+Joystick bottom-left, drag the right half to look, JUMP bottom-right.
+A game controller works too: left stick walk, right stick look, A / Cross jump.
 
 See `decisions.md` for why things are the way they are.
