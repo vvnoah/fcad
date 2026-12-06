@@ -1,8 +1,9 @@
-# Build the game for the web and publish it on GitHub Pages.
-#   main  -> https://<user>.github.io/peukenneuker/        (live: usable)
-#   stage -> https://<user>.github.io/peukenneuker/stage/  (for clients and investors)
-#   dev   -> https://<user>.github.io/peukenneuker/dev/    (for me: work in progress)
-# A push to any of them rebuilds all three, so none overwrites another.
+# One website for all of fcad, built from three branches:
+#   main  -> https://vvnoah.github.io/fcad/        (live: usable)
+#   stage -> https://vvnoah.github.io/fcad/stage/  (for clients and investors)
+#   dev   -> https://vvnoah.github.io/fcad/dev/    (for Noah: work in progress)
+# Each one holds every project:  index.html (the start page), birdhouse/, design/, peukenneuker/
+# A push to any of the three rebuilds all three, so none overwrites another.
 name: pages
 
 on:
@@ -15,9 +16,9 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:                    # one deploy at a time (each run builds main + stage + dev)
+concurrency:                    # one deploy at a time
   group: pages
-  cancel-in-progress: false     # finish the running deploy; the next one waits
+  cancel-in-progress: false
 
 env:
   GODOT_VERSION: 4.7.2
@@ -35,7 +36,6 @@ jobs:
           dir=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
           mkdir -p "$dir"
           unzip -q -j templates.tpz 'templates/web_*' 'templates/version.txt' -d "$dir"   # only web templates
-          ls "$dir"
 
       - uses: actions/checkout@v4
         with: { ref: main, path: main }
@@ -44,23 +44,29 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: dev, path: dev }
 
-      - name: Export main -> site/, stage -> site/stage/, dev -> site/dev/
+      - name: Build every project of every branch
         run: |
-          export_web() {   # $1 = project dir, $2 = output dir
+          godot_web() {   # $1 = Godot project folder, $2 = output folder
             mkdir -p "$2"
             godot --headless --path "$1" --import
             godot --headless --path "$1" --export-release "Web" "$PWD/$2/index.html"
           }
-          # Give stage and dev their own app name, so the home-screen icons differ.
-          for b in stage dev; do
-            sed -i "s/^config\/name=\"\(.*\)\"/config\/name=\"\1 ($b)\"/" $b/project.godot
+          for b in main stage dev; do
+            out=site/$b; [ $b = main ] && out=site
+            mkdir -p $out
+            cp $b/index.html $out/                       # the start page
+            # birdhouse: plain web files, copied as they are
+            rsync -a --exclude tests --exclude mobile-development $b/birdhouse/ $out/birdhouse/
+            # Godot projects: stage and dev get their own app name, so home-screen icons differ
+            if [ $b != main ]; then
+              sed -i "s|<title>Birdhouse</title>|<title>Birdhouse ($b)</title>|" $out/birdhouse/index.html
+              sed -i "s/^config\/name=\"\(.*\)\"/config\/name=\"\1 ($b)\"/" $b/*/project.godot $b/*/godot/project.godot 2>/dev/null || true
+            fi
+            godot_web $b/peukenneuker $out/peukenneuker
+            [ -f $b/design/godot/project.godot ] && godot_web $b/design/godot $out/design
           done
-          export_web main  site
-          export_web stage site/stage
-          export_web dev   site/dev
           touch site/.nojekyll
-          find site -maxdepth 2 -type f | sort
-          echo '--- manifests'; cat site/index.manifest.json site/stage/index.manifest.json site/dev/index.manifest.json
+          find site -maxdepth 3 -name index.html | sort
 
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
