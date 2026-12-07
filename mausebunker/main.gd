@@ -36,6 +36,7 @@ var health := preload("res://health.gd").new()
 var sound := preload("res://sound.gd").new()   # how sound travels: corridors, walls, echo
 var fear := preload("res://fear.gd").new()     # your own heartbeat and breathing
 var monsters: Array[Node] = []
+var keys := preload("res://keys.gd").new()     # Esc / ⚙: choose your own keys
 var _caught := false
 var console := preload("res://console.gd").new()
 
@@ -51,6 +52,8 @@ func _ready() -> void:
 	_add_floor()
 	_add_ceiling()
 	_add_lamps_and_start()
+	keys.main = self
+	add_child(keys)                              # last: every action exists by now
 
 
 func cell_at(x: int, y: int) -> String:

@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — Sprint (Shift), sneak (Ctrl), and a keys menu (Esc / ⚙)
+The hunting monster (3.6 m/s) was too fast to escape. Sprint 6.5 m/s outruns it but is loud (12 m) and costs breath
+(5 s, back in 8 s); sneaking is 1.8 m/s, silent and harder to spot. Keys can be changed and are kept (by key position,
+so the menu shows ZQSD on AZERTY). Phone: RUN (hold) and SNEAK (on/off) buttons.
+
 ## 2026-12-07 — Sound travels through the corridors, not through walls (sound.gd); your heart and breath (fear.gd)
 Not real raytraced audio (too heavy, no web build): the grid answers "open line?" and "how long is the way around?".
 Blocked = muffled, heard from the last corner you see, as loud as the way around is long; echo indoors, dry in the courtyard.

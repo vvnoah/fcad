@@ -17,6 +17,7 @@ var beats := 0
 var _until_beat := 1.0
 var _heart := AudioStreamPlayer.new()
 var _breath := AudioStreamPlayer.new()
+var _wind := ProgressBar.new()   # breath for sprinting (player.stamina)
 
 
 func _ready() -> void:
@@ -25,6 +26,9 @@ func _ready() -> void:
 	add_child(_heart)
 	add_child(_breath)
 	_breath.play()
+	var hud := CanvasLayer.new()
+	add_child(hud)
+	main.crank.meter(hud, _wind, 96, Color(0.45, 0.7, 1.0), "breath")
 
 
 func _process(delta: float) -> void:
@@ -44,8 +48,10 @@ func _process(delta: float) -> void:
 		_heart.play()
 
 	var sick: float = main.health.sick
-	_breath.pitch_scale = 0.8 + 0.9 * fear + 0.2 * sick
-	_breath.volume_db = lerp(-26.0, -8.0, max(fear, sick * 0.6))
+	var puff: float = 1.0 - main.player.stamina      # out of breath after sprinting
+	_wind.value = main.player.stamina * 100.0
+	_breath.pitch_scale = 0.8 + 0.9 * max(fear, puff) + 0.2 * sick
+	_breath.volume_db = lerp(-26.0, -8.0, max(fear, puff, sick * 0.6))
 
 	# Your own sounds echo indoors, not in the courtyard.
 	var bus: String = main.sound.bus_at(main.player.global_position)

@@ -6,8 +6,9 @@
 #   take_jump()     was jump pressed?
 #
 # Sources:
-#   Keyboard     W A S D move, Space jump            (mouse look is in player.gd)
-#   Controller   left stick move, right stick look, A / Cross jump
+#   Keyboard     W A S D move (Z Q S D on AZERTY), Space jump, Shift sprint, Ctrl sneak
+#                (mouse look is in player.gd; keys can be changed in keys.gd's menu)
+#   Controller   left stick move (click it to sprint), right stick look, A / Cross jump, B / Circle sneak
 #   Touch        left thumb walks (joystick), right thumb looks, JUMP bottom-right;
 #                each thumb keeps its job until lifted, so both can move at once
 #
@@ -45,6 +46,8 @@ func _ready() -> void:
 	_bind("look_up",      [_axis(JOY_AXIS_RIGHT_Y, -1)])
 	_bind("look_down",    [_axis(JOY_AXIS_RIGHT_Y, 1)])
 	_bind("jump",         [_key(KEY_SPACE), _button(JOY_BUTTON_A)])
+	_bind("sprint",       [_key(KEY_SHIFT), _button(JOY_BUTTON_LEFT_STICK)])
+	_bind("sneak",        [_key(KEY_CTRL), _button(JOY_BUTTON_B)])
 
 
 # --- what the player asks -------------------------------------------------------

@@ -12,6 +12,7 @@ const DRAIN := 1.0 / 90.0      # a full battery lasts 90 seconds of light
 const CHARGE := 1.0 / 8.0      # 8 seconds of cranking fills it
 const LOUD_CRANK := 22.0       # metres: how far the monster hears you crank
 const LOUD_WALK := 5.0         # metres: how far it hears your footsteps
+const LOUD_RUN := 12.0         # metres: ... when you sprint (sneaking is silent)
 const ENERGY := 2.0            # flashlight brightness when the battery is fine
 
 var battery := 0.6             # 0..1, start a bit more than half
@@ -41,6 +42,9 @@ func _ready() -> void:
 	var touch := DisplayServer.is_touchscreen_available()
 	_touch_button(hud, "CRANK", -300, func(down): _touch_crank = down, true, touch)
 	_touch_button(hud, "LIGHT", -420, func(_down): on = not on, false, touch)
+	# A row higher: sprint while held, sneak on/off (player.gd)
+	_touch_button(hud, "RUN", -300, func(down): player.touch_run = down, true, touch, -60)
+	_touch_button(hud, "SNEAK", -420, func(_down): player.touch_sneak = not player.touch_sneak, false, touch, -60)
 
 
 func _process(delta: float) -> void:
@@ -72,8 +76,8 @@ func noise_radius() -> float:
 	var loud := cough                      # a cough is heard too (health.gd)
 	if cranking:
 		loud = max(loud, LOUD_CRANK)
-	elif player and Vector2(player.velocity.x, player.velocity.z).length() > 0.5:
-		loud = max(loud, LOUD_WALK)
+	elif player and Vector2(player.velocity.x, player.velocity.z).length() > 0.5 and not player.sneaking:
+		loud = max(loud, LOUD_RUN if player.running else LOUD_WALK)
 	return loud
 
 
@@ -120,14 +124,14 @@ func meter(hud: CanvasLayer, bar: ProgressBar, top: int, colour: Color, label: S
 	hud.add_child(text)
 
 
-func _touch_button(hud: CanvasLayer, text: String, from_right: int, act: Callable, hold: bool, show: bool) -> void:
+func _touch_button(hud: CanvasLayer, text: String, from_right: int, act: Callable, hold: bool, show: bool, up := 0) -> void:
 	var b := Button.new()
 	b.text = text
 	b.visible = show
 	b.focus_mode = Control.FOCUS_NONE
 	b.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	b.offset_left = from_right; b.offset_right = from_right + 100
-	b.offset_top = -90; b.offset_bottom = -40
+	b.offset_top = -90 + up; b.offset_bottom = -40 + up
 	if hold:                                   # CRANK: works while held down
 		b.button_down.connect(func(): act.call(true))
 		b.button_up.connect(func(): act.call(false))

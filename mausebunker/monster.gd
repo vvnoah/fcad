@@ -105,7 +105,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _sees(player: Node3D, dist: float, lit: bool) -> bool:
-	if dist > (SEE_LIT if lit else SEE_DARK):
+	var reach := SEE_LIT if lit else SEE_DARK
+	if player.sneaking:
+		reach *= 0.6               # low and still-ish: harder to spot
+	if dist > reach:
 		return false
 	# A ray from its eyes to your eyes: does a wall come in between?
 	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.8, 0), player.global_position + Vector3(0, 0.7, 0))
