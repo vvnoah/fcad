@@ -61,6 +61,8 @@ func _ready() -> void:
 	_add_walls()
 	_add_floor()
 	_add_ceiling()
+	if peaceful:
+		_add_garden()
 	_add_lamps_and_start()
 	keys.main = self
 	add_child(keys)                              # last: every action exists by now
@@ -117,13 +119,13 @@ func _add_ceiling() -> void:
 			_box(Vector3(run * CELL, 0.2, CELL), centre(start + run / 2.0 - 0.5, y, HEIGHT + 0.1))
 
 
-func _box(size: Vector3, at: Vector3) -> void:
+func _box(size: Vector3, at: Vector3, material: Material = concrete) -> void:
 	# Something to see (mesh) and something solid (collision).
 	var body := StaticBody3D.new()
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = BoxMesh.new()
 	mesh.mesh.size = size
-	mesh.material_override = concrete
+	mesh.material_override = material
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	shape.shape.size = size
@@ -144,8 +146,9 @@ func _add_lamps_and_start() -> void:
 				"M": _monsters.append(Vector2i(x, y))
 				"+": _medicine.append(Vector2i(x, y))
 				"E": _exits.append(Vector2i(x, y))
-	for m in _monsters:
-		_add_monster(m.x, m.y)
+	if not peaceful:             # in peace nothing hunts you
+		for m in _monsters:
+			_add_monster(m.x, m.y)
 	health.main = self
 	add_child(health)
 	fear.main = self
@@ -227,6 +230,142 @@ func _tree(x: int, y: int) -> void:
 		crown.material_override = leaves
 		crown.position = centre(x, y, 3.0) + ball[0]
 		add_child(crown)
+
+
+# --- the garden (peaceful mode only) -------------------------------------------------------------
+# Grass over the courtyard floor, hedges along its walls, and flowers scattered in the grass.
+
+func _add_garden() -> void:
+	var grass := StandardMaterial3D.new()
+	grass.albedo_color = Color(0.22, 0.42, 0.15)   # meadow green, not neon in the sun
+	grass.roughness = 1.0
+	var hedge := StandardMaterial3D.new()
+	hedge.albedo_color = Color(0.17, 0.36, 0.15)
+	hedge.roughness = 1.0
+	# Grass: like the ceiling, one long strip per run of outside cells in a row, just above the floor.
+	for y in rows.size():
+		var x := 0
+		while x < rows[y].length():
+			if not rows[y][x] in OUTSIDE:
+				x += 1
+				continue
+			var start := x
+			while x < rows[y].length() and rows[y][x] in OUTSIDE:
+				x += 1
+			var strip := MeshInstance3D.new()   # only to see, not solid: you walk through it like a carpet
+			strip.mesh = BoxMesh.new()
+			strip.mesh.size = Vector3((x - start) * CELL, 0.02, CELL)
+			strip.material_override = grass
+			strip.position = centre(start + (x - start) / 2.0 - 0.5, y, 0.01)
+			add_child(strip)
+	# Hedges: where grass meets a wall, a low green hedge stands against it.
+	# Walls to the north/south of grass: runs along a row; to the west/east: runs along a column.
+	const DEEP := 0.6     # how far the hedge sticks out from the wall
+	const TALL := 1.4
+	for side in [Vector2i(0, -1), Vector2i(0, 1)]:
+		for y in rows.size():
+			var x := 0
+			while x < rows[y].length():
+				if not _hedge_here(x, y, side):
+					x += 1
+					continue
+				var start := x
+				while _hedge_here(x, y, side):
+					x += 1
+				var at := centre(start + (x - start) / 2.0 - 0.5, y, TALL / 2)
+				at.z += side.y * (CELL - DEEP) / 2       # pushed against the wall
+				_box(Vector3((x - start) * CELL, TALL, DEEP), at, hedge)
+	for side in [Vector2i(-1, 0), Vector2i(1, 0)]:
+		for x in rows[0].length():
+			var y := 0
+			while y < rows.size():
+				if not _hedge_here(x, y, side):
+					y += 1
+					continue
+				var start := y
+				while _hedge_here(x, y, side):
+					y += 1
+				var at := centre(x, start + (y - start) / 2.0 - 0.5, TALL / 2)
+				at.x += side.x * (CELL - DEEP) / 2
+				_box(Vector3(DEEP, TALL, (y - start) * CELL), at, hedge)
+	_add_flowers()
+
+
+func _hedge_here(x: int, y: int, side: Vector2i) -> bool:
+	"""Is (x, y) grass with a wall on that side?"""
+	return cell_at(x, y) in OUTSIDE and cell_at(x + side.x, y + side.y) == "#"
+
+
+func _add_flowers() -> void:
+	# Hundreds of little flowers in one MultiMesh: one mesh drawn many times, cheap on a phone.
+	# The same seed every time, so the flowers stand in the same places each visit.
+	const COLOURS := [Color(1, 1, 1), Color(1.0, 0.85, 0.2), Color(0.95, 0.5, 0.7),
+		Color(0.65, 0.5, 0.95), Color(0.95, 0.3, 0.25)]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var spots: Array[Vector3] = []
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] != ",":
+				continue
+			for i in rng.randi_range(0, 3):     # 0 to 3 flowers per cell
+				var at := centre(x + rng.randf_range(-0.4, 0.4), y + rng.randf_range(-0.4, 0.4), 0.12)
+				if _clear_of_hedges(at) and not _near_tree(at):
+					spots.append(at)
+	var head := SphereMesh.new()
+	head.radius = 0.07
+	head.height = 0.07       # flattened: a little flower head
+	var paint := StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo = true   # each flower takes its colour from the MultiMesh
+	head.material = paint
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = head
+	many.instance_count = spots.size()
+	for i in spots.size():
+		many.set_instance_transform(i, Transform3D(Basis(), spots[i]))
+		many.set_instance_color(i, COLOURS[rng.randi() % COLOURS.size()])
+	var flowers := MultiMeshInstance3D.new()
+	flowers.multimesh = many
+	flowers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # shadows made them look like floating coins
+	add_child(flowers)
+	# A thin green stem under each head, the same way (a second MultiMesh).
+	var stem := CylinderMesh.new()
+	stem.top_radius = 0.008
+	stem.bottom_radius = 0.012
+	stem.height = 0.12
+	var green := StandardMaterial3D.new()
+	green.albedo_color = Color(0.2, 0.45, 0.15)
+	stem.material = green
+	var stems := MultiMesh.new()
+	stems.transform_format = MultiMesh.TRANSFORM_3D
+	stems.mesh = stem
+	stems.instance_count = spots.size()
+	for i in spots.size():
+		stems.set_instance_transform(i, Transform3D(Basis(), spots[i] - Vector3(0, 0.06, 0)))
+	var stalks := MultiMeshInstance3D.new()
+	stalks.multimesh = stems
+	stalks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(stalks)
+
+
+func _near_tree(at: Vector3) -> bool:
+	"""Within a metre of a tree (P in the map)? No flowers growing into the trunk."""
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "P" and at.distance_to(centre(x, y, at.y)) < 1.0:
+				return true
+	return false
+
+
+func _clear_of_hedges(at: Vector3) -> bool:
+	"""Not inside a hedge: the 4 points 0.7 m around it are all on grass (not wall)."""
+	for d in [Vector3(0.7, 0, 0), Vector3(-0.7, 0, 0), Vector3(0, 0, 0.7), Vector3(0, 0, -0.7)]:
+		var p: Vector3 = at + d
+		if cell_at(int(p.x / CELL), int(p.z / CELL)) == "#":
+			return false
+	return true
 
 
 ## Switch peaceful mode and build the bunker again (the ☀ button, or typing "peace").

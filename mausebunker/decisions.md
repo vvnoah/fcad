@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — Peace grows a garden, and the monster stays away
+In peaceful mode the courtyard is grass (you walk through it), hedges stand against its walls (they stop you),
+and ~600 flowers on stems are scattered by a fixed seed, so they grow in the same places every visit (one MultiMesh: cheap on a phone).
+No monster in peace: nothing hunts you. Sickness and the crank still work for now.
+
 ## 2026-12-07 — Peaceful mode (☀): a sunny morning, and the lamp post becomes a tree
 The bunker felt sad; I want it lovely too. ☀ button, typing `peace`, or `?peace` in the address switches it.
 A first step: still 9:30 morning, warm steady lamps, a tree in the courtyard. Next: grass, flowers, hedges, birds; the monster is still there for now.
