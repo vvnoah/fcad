@@ -5,6 +5,11 @@ Redesign from the "Fern Tree" brief: Home is a short, stable page: Continue, pin
 Notes are saved offline and never changed; Ask Fern drafts a title + handover you edit and keep next to the original.
 The top bar shows where Fern runs (this iPhone · My PC via Tailscale · external later); nothing is sent before you see where and what.
 
+## 2026-12-07 — Idea: trails with "why this turn", and side paths vs. roots on Home
+From Wikipedia's Year in Review (start → end cards) and Gent → gentilis → a mushroom. Each turn can carry a one-tap why
+(👂 sound · 🔤 spelling · 💡 meaning · 🖼 image); Fern may suggest, never fills it in. Side paths fade; roots (often revisited) stay.
+Not built yet: an idea to keep, not a plan.
+
 ## 2026-12-07 — The calm look takes my logo's colours too: gold with a gradient instead of green
 Like the logo: the gold leaves get a gradient (light top-left → dark bottom-right) to give the colour life.
 Gold = what matters most (Continue, Save, Ask Fern), with ink on it; FRN blue = links, headings, focus; red = small dots.
