@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#f7f6f1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>fcad</title>
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">   <!-- the icon when you add it to your iPhone's home screen -->
 <link rel="stylesheet" href="look.css">
 <style>
   /* Home, from the brief: a fixed top bar (where Fern runs · ☰), a Continue card, pinned + recent,
@@ -19,6 +21,8 @@
   #top { position: fixed; inset: 0 0 auto 0; z-index: 10; height: var(--top); padding: env(safe-area-inset-top) 8px 0;
          display: flex; align-items: center; gap: 8px; background: #f7f6f1f2; border-bottom: 1px solid var(--line);
          -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  #logo { display: grid; place-items: center; width: 44px; height: 44px; }
+  #logo img { width: 32px; height: 32px; }
   #where { display: flex; align-items: center; gap: 8px; margin-right: auto; background: none; padding: 0 10px; }
   #where .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
   #where.off .dot { background: var(--muted); }
@@ -76,7 +80,8 @@
      headline, yellow only for "now, look here". No boxes or shadows: thin rules and space do the work.
      Every story has the same layers: dateline in CAPS · bold headline · serif body · ▸ line.
      System fonts only (nothing loaded from elsewhere): Georgia on the iPhone, a serif on Linux. */
-  body.krant { --paper: #f1efe8; --ink: #161616; --muted: #5d5d5d; --line: #cfcac0; --navy: #1f3c88; --yellow: #f2e21c;
+  /* Colours from my own logo: the blue of FRN, the gold leaves, the red sun (only as a small dot). */
+  body.krant { --paper: #f1efe8; --ink: #161616; --muted: #5d5d5d; --line: #cfcac0; --navy: #2b62b8; --yellow: #efce22; --red: #bf2933;
                --green: var(--navy); background: var(--paper); }
   .krant #top, .krant #capture { background: #f1efe8f2; }
   .krant .serif, .krant .original { font-family: Georgia, "DejaVu Serif", "Liberation Serif", serif; }
@@ -93,6 +98,7 @@
   .krant ul { margin: 0; }
   .krant li button { display: grid; grid-template-columns: 44px 1fr; gap: 0 10px; align-items: start; padding: 12px 0; }
   .krant li .n { grid-row: span 3; font-size: 38px; line-height: .9; font-weight: 900; color: var(--navy); }
+  .krant .pinned { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--red); }
   .krant li .d { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--muted); }
   .krant li .t { font-size: 17px; font-weight: 800; white-space: normal; line-height: 1.2; }
   .krant li .x { font-size: 14px; line-height: 1.4; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -103,6 +109,7 @@
 </head>
 <body>
 <header id="top">
+  <a id="logo" href="#" aria-label="Home"><img src="logo.png" alt="" width="32" height="32"></a>
   <button id="where" aria-haspopup="dialog"><span class="dot"></span><span id="where-name">My PC · Fern</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <button class="icon" id="open-menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>

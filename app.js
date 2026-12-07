@@ -96,7 +96,7 @@ function paper(last, more, hasMore) {
     (more.length ? `<div class="section" aria-hidden="true"><span>Next</span></div>` : '') +
     `<ul>${more.map((t, i) => `<li><button data-id="${t.id}" aria-label="${esc(label(t))}${t.pinned ? ', pinned' : ''}">` +
       `<span class="n" aria-hidden="true">${i + 1}</span>` +
-      `<span class="d">${t.pinned ? '📌 ' : ''}${esc(dateline(t))}</span>` +
+      `<span class="d">${t.pinned ? '<i class="pinned"></i>' : ''}${esc(dateline(t))}</span>` +
       `<span class="t">${esc(label(t))}</span>` +
       `<span class="x serif">${t.title ? esc(t.text) : ''}</span></button></li>`).join('')}</ul>` +
     (hasMore ? `<p style="text-align:center"><a href="#all" aria-label="All notes">▸ …</a></p>` : '');

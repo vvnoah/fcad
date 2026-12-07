@@ -61,7 +61,7 @@ jobs:
               if [ -d $b/$p ]; then rsync -a --exclude tests --exclude mobile-development $b/$p/ $out/$p/; fi
             done
             # shared by every page: the menu bar (nav.js), the capture pill (capture.js), the look (look.css)
-            for f in nav.js capture.js look.css app.js sw.js; do
+            for f in nav.js capture.js look.css app.js sw.js logo.png; do
               if [ -f $b/$f ]; then cp $b/$f $out/; fi
             done
             # Godot projects: stage and dev get their own app name, so home-screen icons differ

@@ -5,6 +5,10 @@ Redesign from the "Fern Tree" brief: Home is a short, stable page: Continue, pin
 Notes are saved offline and never changed; Ask Fern drafts a title + handover you edit and keep next to the original.
 The top bar shows where Fern runs (this iPhone · My PC via Tailscale · external later); nothing is sent before you see where and what.
 
+## 2026-12-07 — My own logo in the app, and its colours in the newspaper look
+The round mark (from Birdhouse) sits top-left and is the home-screen icon. Newspaper: FRN's blue for headlines,
+the gold of the leaves instead of newspaper yellow, the red sun only as the dot of a pinned note.
+
 ## 2026-12-07 — Trying a newspaper look for Home (☰ → Newspaper), next to the calm one
 From a regional paper: newsprint, ONE blue for headlines, yellow only for "now"; rules and space instead of boxes.
 Continue = the lead story, the rest a numbered list like "Niet te missen vandaag"; the dateline is the nest or source in CAPS.

@@ -2,7 +2,7 @@
 // the saved copy only when there is no network (airplane mode, a tunnel).
 // Each branch (live / stage / dev) registers its own sw.js, so each gets its own cache.
 const CACHE = 'fcad-' + new URL(self.registration.scope).pathname;   // e.g. fcad-/fcad/dev/
-const FILES = ['./', 'index.html', 'app.js', 'look.css'];
+const FILES = ['./', 'index.html', 'app.js', 'look.css', 'logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
