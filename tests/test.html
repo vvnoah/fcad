@@ -70,6 +70,21 @@ app.onload = async () => {
     // Back home: last opened is Continue, with its title
     await go('');
     check('Continue = last opened, by title', $('.continue b').textContent === 'Melk!');
+    // Visits: once per day, so opening again today doesn't count
+    check('first open = 1 visit', twigs().find(t => t.id === 'old1').visits === 1);
+    await go('n/old1'); await go('');
+    check('same day again: still 1', twigs().find(t => t.id === 'old1').visits === 1);
+
+    // Roots: a note opened on 3+ days gets the root mark and sits above the side paths
+    const list = twigs();
+    for (let i = 0; i < 10; i++) list.push({ id: 'side' + i, text: 'zijpad ' + i, when: '2026-12-0' + (i % 9 + 1) + 'T09:00:00Z' });
+    list.push({ id: 'varens', text: 'Varens', when: '2026-01-01T09:00:00Z', visits: 4 });
+    localStorage.setItem('birdhouse.twigs', JSON.stringify(list));
+    await go('');
+    const rootLi = [...w.document.querySelectorAll('li')].find(li => li.textContent.includes('Varens'));
+    check('old root still on Home', !!rootLi);
+    check('root has its mark', !!rootLi?.querySelector('.root'));
+    check('side paths have no mark', ![...w.document.querySelectorAll('li')].some(li => li.textContent.includes('zijpad') && li.querySelector('.root')));
     check('all done', true);
   } catch (e) { check('test crashed: ' + e.message, false); }
 };

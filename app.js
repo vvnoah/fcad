@@ -4,7 +4,8 @@
 // so every twig you already caught is here. A twig looks like:
 //   { id, text, when, nest, source?,        ← as captured; `text` is never changed (the original stays)
 //     title?, handover?, by?,               ← Fern's draft, after YOU edited and kept it
-//     pinned?, opened? }                    ← for Home: pinned first, Continue = last thing touched
+//     pinned?, opened?, visits? }           ← for Home: pinned first, Continue = last thing touched,
+//                                              visits = days you opened it (3+ = a root you keep coming back to)
 //
 // Fern is optional. Nothing leaves this phone until you have seen where it goes and exactly what is
 // sent, and tapped Send.
@@ -42,6 +43,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const PIN = icon('<path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/>');
+const ROOT = icon('<path d="M12 3v9M12 12l-5 7M12 12l5 7M12 12v9"/>');   // a stem splitting into roots
 const BACK = icon('<path d="M15 6l-6 6 6 6"/>');
 const label = t => t.title || t.text.split('\n')[0];
 const ago = iso => {
@@ -56,6 +58,9 @@ const dateline = t => {
   return [where, ago(touched(t))].filter(Boolean).join(' · ');
 };
 const krant = () => load(LOOK, '') === 'krant';
+// A root: something you keep coming back to (opened on 3 or more days), like Varens · 4 visits.
+// Everything else is a side path: found on the way, it slides down the list as time passes.
+const isRoot = t => (t.visits || 0) >= 3;
 const touched = t => t.opened && t.opened > t.when ? t.opened : t.when;   // last time you did something with it
 
 // ---- Views: #  = Home,  #n/<id> = one note,  #all = every note
@@ -71,7 +76,9 @@ function home(all) {
   const list = twigs().slice().sort((a, b) => touched(b).localeCompare(touched(a)));
   if (!list.length) { $('#view').innerHTML = `<p class="empty">↓</p>`; return; }
   const [last, ...rest] = list;
-  const more = all ? rest : [...rest.filter(t => t.pinned), ...rest.filter(t => !t.pinned).slice(0, 8)];
+  // Order: pinned (your choice) → roots (you keep returning) → the 8 most recent side paths
+  const more = all ? rest : [...rest.filter(t => t.pinned), ...rest.filter(t => !t.pinned && isRoot(t)),
+                            ...rest.filter(t => !t.pinned && !isRoot(t)).slice(0, 8)];
   if (krant()) return paper(last, more, !all && rest.length > more.length);
   $('#view').innerHTML =
     `<button class="continue" data-id="${last.id}" aria-label="Continue: ${esc(label(last))}">` +
@@ -79,6 +86,7 @@ function home(all) {
       `<b>${esc(label(last))}</b>${last.title ? `<span>${esc(last.text)}</span>` : ''}</button>` +
     `<ul>${more.map(t => `<li><button data-id="${t.id}">` +
       `${t.pinned ? `<span class="pin" aria-label="Pinned">${PIN}</span>` : ''}` +
+      `${!t.pinned && isRoot(t) ? `<span class="root" aria-label="Root: ${t.visits} visits">${ROOT}</span>` : ''}` +
       `<span class="t">${esc(label(t))}</span><small>${ago(touched(t))}</small></button></li>`).join('')}</ul>` +
     (!all && rest.length > more.length ? `<p style="text-align:center"><a href="#all" aria-label="All notes">…</a></p>` : '');
   $('#view').querySelectorAll('[data-id]').forEach(b => b.onclick = () => location.hash = 'n/' + b.dataset.id);
@@ -94,9 +102,9 @@ function paper(last, more, hasMore) {
       // the body: the handover, or the rest of the note (never the headline twice)
       `<p class="serif">${esc(last.handover || (last.title ? last.text : last.text.split('\n').slice(1).join(' ')))}</p></button>` +
     (more.length ? `<div class="section" aria-hidden="true"><span>Next</span></div>` : '') +
-    `<ul>${more.map((t, i) => `<li><button data-id="${t.id}" aria-label="${esc(label(t))}${t.pinned ? ', pinned' : ''}">` +
+    `<ul>${more.map((t, i) => `<li><button data-id="${t.id}" aria-label="${esc(label(t))}${t.pinned ? ', pinned' : isRoot(t) ? ', root' : ''}">` +
       `<span class="n" aria-hidden="true">${i + 1}</span>` +
-      `<span class="d">${t.pinned ? '<i class="pinned"></i>' : ''}${esc(dateline(t))}</span>` +
+      `<span class="d">${t.pinned ? '<i class="pinned"></i>' : isRoot(t) ? '<i class="root"></i>' : ''}${esc(dateline(t))}</span>` +
       `<span class="t">${esc(label(t))}</span>` +
       `<span class="x serif">${t.title ? esc(t.text) : ''}</span></button></li>`).join('')}</ul>` +
     (hasMore ? `<p style="text-align:center"><a href="#all" aria-label="All notes">▸ …</a></p>` : '');
@@ -107,7 +115,10 @@ function paper(last, more, hasMore) {
 function note(id) {
   const t = twigs().find(x => x.id === id);
   if (!t) { location.hash = ''; return; }
-  change(id, { opened: new Date().toISOString() });   // so Continue brings you back here
+  // opened: so Continue brings you back here. visits: +1 only on a new day, so reloading doesn't count.
+  const now = new Date().toISOString(), newDay = (t.opened || '').slice(0, 10) !== now.slice(0, 10);
+  t.visits = (t.visits || 0) + (newDay ? 1 : 0);
+  change(id, { opened: now, visits: t.visits });
   $('#view').innerHTML =
     `<div class="bar"><button class="icon" id="back" aria-label="Home">${BACK}</button><span class="grow"></span>` +
     `<button class="icon" id="pin" aria-pressed="${!!t.pinned}" aria-label="Pin">${PIN}</button></div>` +

@@ -41,6 +41,7 @@
   li button .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   li button small, .when { color: var(--muted); font-size: 13px; }
   .pin { color: var(--red); }
+  .root { color: var(--muted); }   /* roots: quiet, the pin stays the loud one */
   .empty { color: var(--muted); text-align: center; margin-top: 30vh; }
 
   /* One note */
@@ -101,6 +102,7 @@
   .krant li button { display: grid; grid-template-columns: 44px 1fr; gap: 0 10px; align-items: start; padding: 12px 0; }
   .krant li .n { grid-row: span 3; font-size: 38px; line-height: .9; font-weight: 900; color: var(--navy); }
   .krant .pinned { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--red); }
+  .krant .root { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; border: 2px solid var(--muted); box-sizing: border-box; }
   .krant li .d { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--muted); }
   .krant li .t { font-size: 17px; font-weight: 800; white-space: normal; line-height: 1.2; }
   .krant li .x { font-size: 14px; line-height: 1.4; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

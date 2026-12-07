@@ -8,7 +8,7 @@ The top bar shows where Fern runs (this iPhone · My PC via Tailscale · externa
 ## 2026-12-07 — Idea: trails with "why this turn", and side paths vs. roots on Home
 From Wikipedia's Year in Review (start → end cards) and Gent → gentilis → a mushroom. Each turn can carry a one-tap why
 (👂 sound · 🔤 spelling · 💡 meaning · 🖼 image); Fern may suggest, never fills it in. Side paths fade; roots (often revisited) stay.
-Not built yet: an idea to keep, not a plan.
+Roots built on dev (visits = days opened, 3+ = root, shown under pinned); the trail + why is still an idea.
 
 ## 2026-12-07 — The calm look takes my logo's colours too: gold with a gradient instead of green
 Like the logo: the gold leaves get a gradient (light top-left → dark bottom-right) to give the colour life.
