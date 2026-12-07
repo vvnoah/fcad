@@ -101,7 +101,11 @@ function handoverForm(d) {
 }
 
 function wireFern(t) {
-  const box = $('.fern');
+  const area = $('#h-text');
+  if (area) {   // grow with the text, so the whole handover is readable without scrolling inside the box
+    const fit = () => { area.style.height = 'auto'; area.style.height = area.scrollHeight + 2 + 'px'; };
+    fit(); area.addEventListener('input', fit);
+  }
   if ($('#ask')) $('#ask').onclick = () => askFern(t);
   if ($('#h-keep')) $('#h-keep').onclick = () => {
     change(t.id, { title: $('#h-title').value.trim(), handover: $('#h-text').value.trim(), by: t.draftBy || t.by });
