@@ -29,6 +29,13 @@ const PLACES = [
 ];
 const settings = () => load(SETTINGS, { place: 'pc', pc: '' });   // pc = the address fern_web.py prints
 
+// Set-up link: …/#fern=<address of My PC> stores the address once, then wipes it from the address bar
+// (so the key doesn't stay in your history or get shared by accident).
+if (location.hash.startsWith('#fern=')) {
+  save(SETTINGS, { ...settings(), place: 'pc', pc: decodeURIComponent(location.hash.slice(6)) });
+  history.replaceState(null, '', location.pathname);
+}
+
 // ---- Small helpers
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
