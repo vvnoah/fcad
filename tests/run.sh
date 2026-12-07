@@ -12,3 +12,9 @@ profile=$(mktemp -d)                             # throwaway Firefox profile: yo
 firefox --headless --profile "$profile" --window-size=1000,700 --screenshot "$PWD/tests/out/test.png" \
   "http://127.0.0.1:$port/tests/test.html" >/dev/null 2>&1
 echo "screenshot: tests/out/test.png"
+# Home with example notes in both looks: calm (paper + green) and newspaper
+for look in calm krant; do
+  firefox --headless --profile "$profile" --window-size=375,760 --screenshot "$PWD/tests/out/$look.png" \
+    "http://127.0.0.1:$port/tests/krant.html?look=${look/calm/}" >/dev/null 2>&1
+done
+echo "screenshots: tests/out/calm.png and krant.png"

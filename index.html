@@ -71,6 +71,34 @@
                background: var(--card); border-radius: var(--radius); font: 15px/1.45 ui-monospace, monospace; }
   dialog a { display: block; padding: 12px 4px; text-decoration: none; font-weight: 500; }
   .warn { color: #9a4a12; font-size: 14px; }
+
+  /* ---- Newspaper look (☰ → Newspaper), from a regional paper: newsprint, black ink, ONE blue for every
+     headline, yellow only for "now, look here". No boxes or shadows: thin rules and space do the work.
+     Every story has the same layers: dateline in CAPS · bold headline · serif body · ▸ line.
+     System fonts only (nothing loaded from elsewhere): Georgia on the iPhone, a serif on Linux. */
+  body.krant { --paper: #f1efe8; --ink: #161616; --muted: #5d5d5d; --line: #cfcac0; --navy: #1f3c88; --yellow: #f2e21c;
+               --green: var(--navy); background: var(--paper); }
+  .krant #top, .krant #capture { background: #f1efe8f2; }
+  .krant .serif, .krant .original { font-family: Georgia, "DejaVu Serif", "Liberation Serif", serif; }
+  .krant .kicker { margin: 4px 0 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .krant .kicker mark { background: none; color: var(--navy); font-weight: 800; }
+  .krant .kicker mark b { background: var(--yellow); color: var(--ink); padding: 0 4px; }
+  .krant .lead { display: block; width: 100%; padding: 0 0 16px; text-align: left; background: none; border-radius: 0;
+                 border-bottom: 3px solid var(--ink); min-height: 0; font-weight: 400; }
+  .krant .lead h1 { margin: 2px 0 8px; color: var(--navy); font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+  .krant .lead p { margin: 0; font-size: 16px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .krant .place { font-weight: 800; font-family: system-ui, sans-serif; font-size: 12px; letter-spacing: .04em; margin-right: 6px; }
+  .krant .section { display: flex; align-items: baseline; gap: 8px; margin: 18px 0 4px; font-size: 20px; font-weight: 800; color: var(--navy); }
+  .krant .section span { color: var(--ink); background: var(--yellow); padding: 0 5px; }
+  .krant ul { margin: 0; }
+  .krant li button { display: grid; grid-template-columns: 44px 1fr; gap: 0 10px; align-items: start; padding: 12px 0; }
+  .krant li .n { grid-row: span 3; font-size: 38px; line-height: .9; font-weight: 900; color: var(--navy); }
+  .krant li .d { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--muted); }
+  .krant li .t { font-size: 17px; font-weight: 800; white-space: normal; line-height: 1.2; }
+  .krant li .x { font-size: 14px; line-height: 1.4; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .krant h1.note { margin: 0 0 8px; color: var(--navy); font-size: 28px; line-height: 1.12; font-weight: 800; }
+  .krant .fern { box-shadow: none; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 16px 0; }
+  .krant .fern h2 { color: var(--navy); text-transform: uppercase; letter-spacing: .04em; font-size: 13px; }
 </style>
 </head>
 <body>

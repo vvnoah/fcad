@@ -13,6 +13,7 @@
 const p = location.pathname;
 const KEY = p.includes('/stage/') ? 'birdhouse-stage.' : p.includes('/dev/') ? 'birdhouse-dev.' : 'birdhouse.';
 const TWIGS = KEY + 'twigs', DRAFT = KEY + 'capture-draft', SETTINGS = KEY + 'fern';
+const LOOK = KEY + 'look';   // '' = calm (paper + green), 'krant' = newspaper (☰ → Newspaper)
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const twigs = () => load(TWIGS, []);
@@ -47,6 +48,14 @@ const ago = iso => {
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
   return m < 1 ? 'now' : m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : new Date(iso).toLocaleDateString();
 };
+// Newspaper "dateline": where a note is from, in CAPS like DESSEL or VOSSELAAR in the paper,
+// followed by when. The place is its nest, else its source; a loose note just gets the time.
+const dateline = t => {
+  const nest = load(KEY + 'nests', []).find(n => n.id === t.nest);
+  const where = (nest?.name || t.source || '').toUpperCase();
+  return [where, ago(touched(t))].filter(Boolean).join(' · ');
+};
+const krant = () => load(LOOK, '') === 'krant';
 const touched = t => t.opened && t.opened > t.when ? t.opened : t.when;   // last time you did something with it
 
 // ---- Views: #  = Home,  #n/<id> = one note,  #all = every note
@@ -63,6 +72,7 @@ function home(all) {
   if (!list.length) { $('#view').innerHTML = `<p class="empty">↓</p>`; return; }
   const [last, ...rest] = list;
   const more = all ? rest : [...rest.filter(t => t.pinned), ...rest.filter(t => !t.pinned).slice(0, 8)];
+  if (krant()) return paper(last, more, !all && rest.length > more.length);
   $('#view').innerHTML =
     `<button class="continue" data-id="${last.id}" aria-label="Continue: ${esc(label(last))}">` +
       `<small><span>Continue</span><span>${ago(touched(last))}</span></small>` +
@@ -71,6 +81,25 @@ function home(all) {
       `${t.pinned ? `<span class="pin" aria-label="Pinned">${PIN}</span>` : ''}` +
       `<span class="t">${esc(label(t))}</span><small>${ago(touched(t))}</small></button></li>`).join('')}</ul>` +
     (!all && rest.length > more.length ? `<p style="text-align:center"><a href="#all" aria-label="All notes">…</a></p>` : '');
+  $('#view').querySelectorAll('[data-id]').forEach(b => b.onclick = () => location.hash = 'n/' + b.dataset.id);
+}
+
+// Home as a newspaper page: the lead story is Continue, then a numbered list like "Niet te missen vandaag".
+// Same notes, same taps; only the layout differs.
+function paper(last, more, hasMore) {
+  $('#view').innerHTML =
+    `<button class="lead" data-id="${last.id}" aria-label="Continue: ${esc(label(last))}">` +
+      `<p class="kicker"><mark><b>Continue</b></mark> · ${esc(dateline(last))}</p>` +
+      `<h1>${esc(label(last))}</h1>` +
+      // the body: the handover, or the rest of the note (never the headline twice)
+      `<p class="serif">${esc(last.handover || (last.title ? last.text : last.text.split('\n').slice(1).join(' ')))}</p></button>` +
+    (more.length ? `<div class="section" aria-hidden="true"><span>Next</span></div>` : '') +
+    `<ul>${more.map((t, i) => `<li><button data-id="${t.id}" aria-label="${esc(label(t))}${t.pinned ? ', pinned' : ''}">` +
+      `<span class="n" aria-hidden="true">${i + 1}</span>` +
+      `<span class="d">${t.pinned ? '📌 ' : ''}${esc(dateline(t))}</span>` +
+      `<span class="t">${esc(label(t))}</span>` +
+      `<span class="x serif">${t.title ? esc(t.text) : ''}</span></button></li>`).join('')}</ul>` +
+    (hasMore ? `<p style="text-align:center"><a href="#all" aria-label="All notes">▸ …</a></p>` : '');
   $('#view').querySelectorAll('[data-id]').forEach(b => b.onclick = () => location.hash = 'n/' + b.dataset.id);
 }
 
@@ -83,6 +112,7 @@ function note(id) {
     `<div class="bar"><button class="icon" id="back" aria-label="Home">${BACK}</button><span class="grow"></span>` +
     `<button class="icon" id="pin" aria-pressed="${!!t.pinned}" aria-label="Pin">${PIN}</button></div>` +
     `<p class="when">${new Date(t.when).toLocaleString()}${t.source ? ' · ' + esc(t.source) : ''}</p>` +
+    (krant() && t.title ? `<h1 class="note">${esc(t.title)}</h1>` : '') +
     `<p class="original">${esc(t.text)}</p>` +
     `<section class="fern" aria-label="Handover">${t.handover ? handoverForm(t) : askButton()}</section>`;
   $('#back').onclick = () => location.hash = '';
@@ -177,9 +207,11 @@ $('#where').onclick = openModels;
 $('#open-menu').onclick = () => {
   const d = $('#menu');
   d.innerHTML = `<a href="#all">All notes</a><a href="mausebunker/">Mausebunker</a>` +
+    `<a href="#" id="look" role="switch" aria-checked="${krant()}">Newspaper ${krant() ? '✓' : ''}</a>` +
     `<div class="row"><button id="menu-x">Close</button></div>`;
   d.showModal();
   d.querySelectorAll('a').forEach(a => a.addEventListener('click', () => d.close()));
+  $('#look').onclick = e => { e.preventDefault(); save(LOOK, krant() ? '' : 'krant'); applyLook(); route(); };
   $('#menu-x').onclick = () => d.close();
 };
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));   // tap outside = close
@@ -201,6 +233,9 @@ $('#capture form').onsubmit = e => {
 // ---- Offline: a tiny service worker keeps a copy of this page, so it opens without network.
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+function applyLook() { document.body.classList.toggle('krant', krant()); }
+
+applyLook();
 showWhere();
 grow();
 route();

@@ -5,6 +5,11 @@ Redesign from the "Fern Tree" brief: Home is a short, stable page: Continue, pin
 Notes are saved offline and never changed; Ask Fern drafts a title + handover you edit and keep next to the original.
 The top bar shows where Fern runs (this iPhone · My PC via Tailscale · external later); nothing is sent before you see where and what.
 
+## 2026-12-07 — Trying a newspaper look for Home (☰ → Newspaper), next to the calm one
+From a regional paper: newsprint, ONE blue for headlines, yellow only for "now"; rules and space instead of boxes.
+Continue = the lead story, the rest a numbered list like "Niet te missen vandaag"; the dateline is the nest or source in CAPS.
+A trial: same notes and taps, only the layout differs, so both can be compared on the phone before choosing.
+
 ## 2026-12-07 — Complete redesign of Home on dev; only Mausebunker stays
 A brief (ChatGPT) gave the shape: Continue first, capture always at hand, Ask Fern as a separate, reviewable step.
 The old pages are retired on dev (still on live/stage and in git); old twigs keep working (same storage keys).

@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Home with example notes, in the look given in the address: krant.html?look=krant or ?look= (calm).
+     Run with tests/run.sh → tests/out/calm.png and krant.png. Clears localStorage: test server only. -->
+<meta charset="utf-8">
+<style>body { margin: 0; }
+iframe { width: 375px; height: 760px; border: 0; }</style>
+<script>
+localStorage.clear();
+const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
+localStorage.setItem('birdhouse.nests', JSON.stringify([{ id: 'n1', name: 'Mausebunker' }, { id: 'n2', name: 'Fern' }]));
+localStorage.setItem('birdhouse.twigs', JSON.stringify([
+  { id: 'a', text: 'Monster te snel als het jaagt: sprinten met shift, sluipen met ctrl', when: ago(30), nest: 'n1', pinned: true },
+  { id: 'b', text: 'Kijk er naar uit om buiten te wandelen langs de rivier met de camera', when: ago(20), nest: null },
+  { id: 'c', text: 'Fern en Tree als één: een varen is ouder en veerkrachtiger dan een boom', when: ago(6), nest: 'n2',
+    title: 'Fern en Tree samen', handover: 'Je wilt Fern en Tree samenvoegen tot één naam. Een varen is oud en veerkrachtig. Volgende stap: kiezen of tree fern wordt of in fcad komt.' },
+  { id: 'd', text: 'Krant layout: één blauw voor koppen, geel alleen voor vandaag', when: ago(1), nest: null, source: 'Gazet' },
+  { id: 'e', text: 'Rijbewijs moto halen, binnenkort', when: ago(50), nest: null },
+]));
+</script>
+<script>localStorage.setItem('birdhouse.look', JSON.stringify(new URLSearchParams(location.search).get('look') || ''));</script>
+<iframe src="../index.html"></iframe>
