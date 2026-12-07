@@ -8,6 +8,7 @@ The human directs, the computer removes friction, the helper (Fern) only suggest
 | `index.html` + `app.js` | Home: Continue, pinned + recent notes, capture bar; a note opens with Ask Fern |
 | `sw.js` | Keeps Home available offline |
 | `look.css`, `nav.js` | Shared look; the folded menu inside games |
+| `manual/` | The manual on the phone: one section per screen (☰ → Manual). Change it with the screen |
 | `mausebunker/` | Urbex horror game in the Berlin Mäusebunker (Godot, first person) |
 | `tests/run.sh` | Home tests in headless Firefox → `tests/out/test.png` |
 

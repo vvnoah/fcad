@@ -5,6 +5,10 @@ Redesign from the "Fern Tree" brief: Home is a short, stable page: Continue, pin
 Notes are saved offline and never changed; Ask Fern drafts a title + handover you edit and keep next to the original.
 The top bar shows where Fern runs (this iPhone · My PC via Tailscale · external later); nothing is sent before you see where and what.
 
+## 2026-12-07 — A manual page (☰ → Manual), and `ai-help` for the laptop tools
+The manual felt unclear. The screens stay quiet (few words), so the explanation lives on one page: per screen, the thing
+you see → what a tap does → why, in grey. Offline like Home. A screen change updates its section in the same commit.
+
 ## 2026-12-07 — Schrijf: books written on phone + laptop, kept on the laptop (not Obsidian)
 Chapters are Markdown in ~/boeken/<book>/ (git, local only: every save a commit); server/schrijf.py serves them over
 Tailscale like Fern. The page keeps everything offline and syncs; if both sides changed, the laptop keeps both (a "kopie").

@@ -3,7 +3,7 @@
 # Usage: tests/run.sh   → screenshot in tests/out/test.png (green "ok" lines = good, red WRONG = broken)
 cd "$(dirname "$0")/.." || exit 1               # the fcad folder
 mkdir -p tests/out
-port=8766
+port=8799                                        # not 8766: that is schrijf.py's port
 python3 -m http.server "$port" --bind 127.0.0.1 >/dev/null 2>&1 &   # only reachable from this laptop
 server=$!
 trap 'kill $server' EXIT

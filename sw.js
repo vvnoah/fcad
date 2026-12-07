@@ -1,8 +1,8 @@
-// Offline copy of Home. Network first (so new versions show up right away),
+// Offline copy of Home (and the manual). Network first (so new versions show up right away),
 // the saved copy only when there is no network (airplane mode, a tunnel).
 // Each branch (live / stage / dev) registers its own sw.js, so each gets its own cache.
 const CACHE = 'fcad-' + new URL(self.registration.scope).pathname;   // e.g. fcad-/fcad/dev/
-const FILES = ['./', 'index.html', 'app.js', 'look.css', 'logo.png'];
+const FILES = ['./', 'index.html', 'app.js', 'look.css', 'logo.png', 'manual/', 'manual/index.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

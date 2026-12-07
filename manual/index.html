@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f1">
+<title>fcad · manual</title>
+<link rel="icon" href="../logo.png">
+<link rel="stylesheet" href="../look.css">
+<style>
+  /* The manual: one page, one section per screen. Each line = the thing you see (drawn like the app draws it)
+     → what a tap does; the grey line under it says why. Kept short: a lookup, not a book.
+     When a screen changes, change its section here in the same commit. */
+  main { max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: center; gap: 10px; }
+  header img { width: 32px; height: 32px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header a { margin-left: auto; text-decoration: none; font-weight: 500; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
+  nav a { padding: 6px 12px; border-radius: 99px; background: var(--soft); color: var(--ink); text-decoration: none; font-size: 14px; }
+  section { padding-top: 18px; scroll-margin-top: 8px; }
+  h2 { margin: 0 0 8px; font-size: 18px; color: var(--blue); }
+  dl { margin: 0; display: grid; grid-template-columns: 84px 1fr; gap: 12px 12px; align-items: start; }
+  dt { display: grid; place-items: center; min-height: 32px; padding: 4px; border-radius: 10px; background: var(--card);
+       box-shadow: 0 1px 0 var(--line); font-size: 13px; font-weight: 600; text-align: center; }
+  dt.gold { background: var(--leaf); color: var(--on-gold); }
+  dd { margin: 0; }
+  dd small { display: block; color: var(--muted); font-size: 14px; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pin { color: var(--red); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  code { font: 14px ui-monospace, monospace; background: var(--soft); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+  .tip { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--gold); background: var(--card); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="../logo.png" alt="" width="32" height="32"><h1>Manual</h1>
+  <a href="../" aria-label="Back to Home">Home</a>
+</header>
+
+<nav aria-label="Sections">
+  <a href="#home">Home</a><a href="#note">Note</a><a href="#fern">Fern</a><a href="#menu">☰</a>
+  <a href="#schrijf">Schrijf</a><a href="#laptop">Laptop</a>
+</nav>
+
+<section id="home">
+  <h2>Home</h2>
+  <dl>
+    <dt class="gold">Continue</dt>
+    <dd>The note you touched last. Tap to pick it up.<small>So you never have to search for where you were.</small></dd>
+    <dt><span class="pin"><svg viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/></svg></span></dt>
+    <dd>Pinned: always at the top of the list.<small>Your choice: what matters, whatever its age.</small></dd>
+    <dt><svg viewBox="0 0 24 24"><path d="M12 3v9M12 12l-5 7M12 12l5 7M12 12v9"/></svg></dt>
+    <dd>Root: a note you opened on 3 or more days. Comes after the pinned ones.<small>It only counts, it never nudges: no streaks, no badges.</small></dd>
+    <dt>…</dt>
+    <dd>All notes. Home shows the 8 newest side paths.<small>Side paths slide down as time passes; nothing is deleted.</small></dd>
+    <dt>A thought…</dt>
+    <dd>The bar at the bottom. Type, or use the keyboard's 🎤, then <b>↑</b> saves.<small>Works offline. A half-typed thought survives a reload.</small></dd>
+  </dl>
+</section>
+
+<section id="note">
+  <h2>A note</h2>
+  <dl>
+    <dt>Text</dt>
+    <dd>What you captured, exactly as you saved it.<small>The original is never changed, not by you and not by Fern.</small></dd>
+    <dt><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></dt>
+    <dd>Back to Home.</dd>
+    <dt><span class="pin"><svg viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/></svg></span></dt>
+    <dd>Pin or unpin it.</dd>
+  </dl>
+</section>
+
+<section id="fern">
+  <h2>Ask Fern</h2>
+  <dl>
+    <dt class="gold">Ask Fern</dt>
+    <dd>Fern suggests a title and a handover (what it is, what's next).<small>It's a suggestion. You decide what stays.</small></dd>
+    <dt>Send?</dt>
+    <dd>First you see <b>where</b> it goes and <b>exactly what</b> is sent. Nothing leaves before you tap Send.</dd>
+    <dt>Keep</dt>
+    <dd>Edit the title and text first if you want, then Keep. It's saved next to the original.<small>Drop = throw the draft away. Remove = delete a kept handover.</small></dd>
+    <dt><span class="dot"></span> ⌄</dt>
+    <dd>Top bar: where Fern runs. Tap to choose, and paste your PC's address.<small>Grey dot = not set up yet. "Later" options can't be used yet.</small></dd>
+  </dl>
+  <p class="tip">"Fern could not be reached": the laptop is off, or Fern isn't running. See <a href="#laptop">Laptop</a>.</p>
+</section>
+
+<section id="menu">
+  <h2>☰ Menu</h2>
+  <dl>
+    <dt>All notes</dt><dd>Every note, newest first.</dd>
+    <dt>Newspaper</dt><dd>The same notes laid out like a newspaper page. Tap again to go back to the calm look.<small>A trial: compare both, then choose.</small></dd>
+    <dt>Manual</dt><dd>This page.</dd>
+    <dt>Mause­bunker</dt><dd>The game (Godot, first person).</dd>
+  </dl>
+</section>
+
+<section id="schrijf">
+  <h2>Schrijf</h2>
+  <dl>
+    <dt>Books</dt>
+    <dd>Write chapters on your phone. They're kept on the laptop in <code>~/boeken/&lt;book&gt;/</code>.<small>Each save is a git commit, so nothing is ever lost.</small></dd>
+    <dt>+</dt><dd>A new book, or a new chapter in that book.</dd>
+    <dt>●</dt><dd>The dot shows whether everything has reached the laptop. You can keep writing offline; it syncs later.</dd>
+    <dt>kopie</dt>
+    <dd>If phone and laptop both changed a chapter, the laptop keeps both. Merge them by hand.</dd>
+  </dl>
+  <p class="tip">First time: open the link that <code>server/schrijf-autostart.sh</code> prints on the laptop, once, on the phone.</p>
+</section>
+
+<section id="laptop">
+  <h2>Laptop · terminal</h2>
+  <dl>
+    <dt>ai-help</dt><dd>Every tool, one line each. <code>ai-help up</code> shows the full help for one.<small>Read from each script's own comments, so it never goes out of date.</small></dd>
+    <dt>duim</dt><dd>From the phone: SSH in (Tailscale), type <code>duim</code>. You come back exactly where you were.</dd>
+    <dt>up</dt><dd>Shows what runs (Ollama, Fern, iPhone) and starts anything that's down. Then one key opens fern · claude · codex.</dd>
+    <dt>ai …</dt><dd><code>ai claude</code>, <code>ai codex</code>: each run is logged. <code>ai-log</code> shows the log.</dd>
+    <dt>Fern</dt><dd><code>~/dev/tree/fern-web.sh</code> prints the address to paste under <span class="dot"></span> ⌄.</dd>
+  </dl>
+</section>
+</main>
+</body>
+</html>

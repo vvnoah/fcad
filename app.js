@@ -217,7 +217,7 @@ $('#where').onclick = openModels;
 // ---- Menu (☰): every note, and the game that stayed
 $('#open-menu').onclick = () => {
   const d = $('#menu');
-  d.innerHTML = `<a href="#all">All notes</a><a href="mausebunker/">Mausebunker</a>` +
+  d.innerHTML = `<a href="#all">All notes</a><a href="manual/">Manual</a><a href="mausebunker/">Mausebunker</a>` +
     `<a href="#" id="look" role="switch" aria-checked="${krant()}">Newspaper ${krant() ? '✓' : ''}</a>` +
     `<div class="row"><button id="menu-x">Close</button></div>`;
   d.showModal();
