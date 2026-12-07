@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 
 	# Your own sounds echo indoors, not in the courtyard.
 	var bus: String = main.sound.bus_at(main.player.global_position)
-	for s in [main.crank._sound, main.health._sound]:
+	for s in [main.crank._sound, main.health._sound, main.crank._pop]:
 		s.bus = bus
 
 

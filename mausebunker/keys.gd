@@ -11,7 +11,7 @@ extends CanvasLayer
 var FILE := "user://keys.cfg"   # a var so the tests can use their own file
 const ACTIONS := [
 	["move_forward", "Forward"], ["move_back", "Back"], ["move_left", "Left"], ["move_right", "Right"],
-	["sprint", "Sprint"], ["sneak", "Sneak"], ["jump", "Jump"], ["crank", "Crank"], ["light", "Light"],
+	["sprint", "Sprint"], ["sneak", "Sneak"], ["jump", "Jump"], ["crank", "Crank"], ["light", "Light"], ["flash", "Flash"],
 ]
 var main: Node                # set by main.gd (to know if the console is open)
 var defaults := {}            # action → physical keycode, as the game set them up

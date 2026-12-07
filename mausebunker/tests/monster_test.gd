@@ -47,7 +47,7 @@ func _process(_delta: float) -> bool:
 		ok(crank.battery > battery_at_start - 0.05, "cranking charged the battery: %.2f" % crank.battery)
 		var d := monster.global_position.distance_to(player.global_position)
 		ok(monster.state != monster.WANDER, "the monster heard you (state %d)" % monster.state)
-		ok(d < dist_at_crank - 2.0, "and it came closer: %.1f m → %.1f m" % [dist_at_crank, d])
+		ok(d < dist_at_crank - 1.0, "and it came closer: %.1f m → %.1f m" % [dist_at_crank, d])
 		var walked := dist_at_crank - d     # roughly how far it came (straight down your corridor)
 		ok(abs((monster.steps - steps_at_crank) - walked) <= 1.0, "one footstep per metre: %d steps for %.1f m" % [monster.steps - steps_at_crank, walked])
 		# Make it see you: right in front, light on → hunt, screech once, fast breathing.

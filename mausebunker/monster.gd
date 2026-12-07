@@ -3,6 +3,8 @@
 #   WANDER       walks slowly to random spots in the building
 #   LISTEN       heard you (crank or footsteps within crank.gd's noise_radius): goes to where the sound was
 #   HUNT         sees you: comes straight for you, faster than you can crank, a bit slower than you walk
+#   BLIND        your flash hit it (crank.gd): it stands still and screeches for a few seconds
+#   FLEE         then runs to a spot far from you, ignoring you on the way; after that it wanders again
 #   caught       close enough: main.gd shows "Je bent gepakt" and starts again
 #
 # It sees you further when your light is on (a light in the dark is easy to spot).
@@ -14,8 +16,9 @@
 # shortest route through the corridors; the monster then walks from cell centre to cell centre.
 extends CharacterBody3D
 
-enum { WANDER, LISTEN, HUNT }
-const SPEED := { WANDER: 1.4, LISTEN: 2.6, HUNT: 3.6 }   # metres per second (you walk 4.0)
+enum { WANDER, LISTEN, HUNT, BLIND, FLEE }
+const SPEED := { WANDER: 1.4, LISTEN: 2.6, HUNT: 3.6, BLIND: 0.0, FLEE: 3.0 }   # metres per second (you walk 4.0)
+const BLINDED := 3.5           # seconds a flash keeps it blind
 const SEE_LIT := 16.0          # metres: sees you this far with your light on
 const SEE_DARK := 5.0          # ... and this far in the dark
 const FORGET := 4.0            # seconds out of sight before it stops hunting
@@ -29,13 +32,14 @@ var _again := 0.0              # countdown to the next route update while huntin
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 const STEP := 1.0              # metres per footstep
-const BREATH := { WANDER: 0.75, LISTEN: 1.0, HUNT: 1.6 }   # breathing speed (and pitch) per state
+const BREATH := { WANDER: 0.75, LISTEN: 1.0, HUNT: 1.6, BLIND: 1.9, FLEE: 1.4 }   # breathing speed (and pitch) per state
 var steps := 0                 # footsteps so far (the tests count them)
 var screeches := 0             # times it screeched
 var _walked := 0.0             # metres since the last footstep
 var _was := WANDER             # state last frame: to notice "just started hunting"
 var heard := { metres = INF, direct = false, from = Vector3.ZERO }   # sound.gd: between it and you
 var _listen_again := 0.0
+var _blind := 0.0              # seconds of blindness left
 var _step := AudioStreamPlayer3D.new()
 var _breath := AudioStreamPlayer3D.new()
 var _screech := AudioStreamPlayer3D.new()
@@ -63,12 +67,23 @@ func _physics_process(delta: float) -> void:
 		heard = main.sound.travel(global_position, player.global_position)
 		_listen_again = 0.2
 
+	if state == BLIND:                         # flashed: stands still, can't catch you
+		_blind -= delta
+		velocity = Vector3.ZERO
+		_hear(0.0)
+		if _blind <= 0.0:
+			state = FLEE
+			_go_to(_far_spot(player.global_position))
+		return
+
 	if dist < REACH:
 		main.caught()
 		return
 
-	# Senses: sight first, then hearing.
-	if _sees(player, dist, crank.light_on()):
+	# Senses: sight first, then hearing. Fleeing, it ignores you until it got away.
+	if state == FLEE:
+		pass
+	elif _sees(player, dist, crank.light_on()):
 		unseen = 0.0
 		_again -= delta
 		if state != HUNT or _again <= 0.0:   # while hunting, re-plan twice a second
@@ -102,6 +117,30 @@ func _physics_process(delta: float) -> void:
 	var before := global_position
 	move_and_slide()
 	_hear(Vector2(global_position.x - before.x, global_position.z - before.z).length())
+
+
+## Your flash hit it (crank.gd decides if it did).
+func blind() -> void:
+	state = BLIND
+	_blind = BLINDED
+	path.clear()
+	screeches += 1
+	_screech.play()
+
+
+## Somewhere far from you that it can reach WITHOUT passing you (a fleeing monster must not brush
+## past you): the farthest of a handful of random spots whose route stays 3 m or more from you.
+func _far_spot(from: Vector3) -> Vector3:
+	var best := global_position
+	for _try in 20:
+		var p := _random_spot()
+		if p.distance_to(from) <= best.distance_to(from):
+			continue
+		var way := route(cell_of(global_position), cell_of(p))
+		if way.is_empty() or way.any(func(c): return main.centre(c.x, c.y, from.y).distance_to(from) < 3.0):
+			continue
+		best = p
+	return best
 
 
 func _sees(player: Node3D, dist: float, lit: bool) -> bool:

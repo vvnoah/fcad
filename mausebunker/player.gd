@@ -1,6 +1,7 @@
 # player.gd — walk around in first person: keys + mouse, touch, or a controller.
 #
 #   Laptop:      W A S D walk · mouse look · Space jump · Shift sprint · Ctrl sneak · Esc = keys menu
+#                (crank.gd: C crank · F light · G flash)
 #
 # Sprint: faster than the monster, but loud and it costs breath (stamina: 5 s, back in 8 s).
 # Sneak:  low, slow, silent, and harder to spot. Hold Ctrl (on a phone: SNEAK switches it on/off).

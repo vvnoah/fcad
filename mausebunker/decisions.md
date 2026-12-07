@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — Flash (G): a full battery dumped at once blinds the monster (my own idea, caught on the phone)
+Only with ≥ 90 % battery, within 8 m, in front of you (35°), no wall between: it freezes 3.5 s, screeches, then flees
+to a far spot by a route that never passes you. The price: dark afterwards, the cranking was loud, and a miss wastes it all.
+Later maybe: the bulb can burn out, and you search the rooms for a new one.
+
 ## 2026-12-07 — Sprint (Shift), sneak (Ctrl), and a keys menu (Esc / ⚙)
 The hunting monster (3.6 m/s) was too fast to escape. Sprint 6.5 m/s outruns it but is loud (12 m) and costs breath
 (5 s, back in 8 s); sneaking is 1.8 m/s, silent and harder to spot. Keys can be changed and are kept (by key position,
