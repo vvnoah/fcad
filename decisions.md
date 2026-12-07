@@ -9,6 +9,8 @@ The top bar shows where Fern runs (this iPhone · My PC via Tailscale · externa
 From Wikipedia's Year in Review (start → end cards) and Gent → gentilis → a mushroom. Each turn can carry a one-tap why
 (👂 sound · 🔤 spelling · 💡 meaning · 🖼 image); Fern may suggest, never fills it in. Side paths fade; roots (often revisited) stay.
 Roots built on dev (visits = days opened, 3+ = root, shown under pinned); the trail + why is still an idea.
+Example trail: bodding (broodpudding) →👂 body (lichaam) →💡 botellus = worstje/darm (pudding's root) →👂 Boddingtons beer
+→👂 "beauty is in the eye of the beerholder". Mostly sound turns, one meaning turn: the why is what makes the trail worth keeping.
 
 ## 2026-12-07 — The calm look takes my logo's colours too: gold with a gradient instead of green
 Like the logo: the gold leaves get a gradient (light top-left → dark bottom-right) to give the colour life.
