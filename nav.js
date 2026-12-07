@@ -1,5 +1,5 @@
 // fcad menu: a thin bar at the top of every page: "fcad" (home = quick capture) on the left, ☰ on the right.
-// ☰ opens the menu: on dev only Mausebunker for now (the rest moved into Home).
+// ☰ opens the menu: on dev Mausebunker and Schrijf (the rest moved into Home).
 // Add it to a page with:  <script src="../nav.js"></script>  (end of <body>)
 // Add data-collapsed="1" for full-screen games: no bar then, only a small ☰ at the top, so the game keeps the screen.
 // It works out which branch it is on (live / stage / dev) from its own address,
@@ -16,6 +16,7 @@
   // Home is the start page (the logo); the menu only lists what else is here.
   const MENU = [
     ['mausebunker/', 'Mausebunker', ['mausebunker/']],
+    ['schrijf/', 'Schrijf', ['schrijf/']],
   ];
 
   const here = location.href.split(/[?#]/)[0];

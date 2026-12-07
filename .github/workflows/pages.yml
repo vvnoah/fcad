@@ -57,7 +57,7 @@ jobs:
             mkdir -p $out
             cp $b/index.html $out/                       # the start page
             # plain web projects: copied as they are (only on branches that still have them)
-            for p in birdhouse woordbord woordzoeker roodkapje werkplaats play; do
+            for p in birdhouse woordbord woordzoeker roodkapje werkplaats play schrijf; do
               if [ -d $b/$p ]; then rsync -a --exclude tests --exclude mobile-development $b/$p/ $out/$p/; fi
             done
             # shared by every page: the menu bar (nav.js), the capture pill (capture.js), the look (look.css)

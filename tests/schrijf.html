@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- Schrijf tests. The laptop (server/schrijf.py) is faked in memory with the same rules, so this checks the page:
+     writing offline, sending, taking the laptop's text, and the conflict copy. The real server is tested with curl.
+     Run with tests/run.sh. Clears localStorage: test server only (127.0.0.1), never the real site. -->
+<meta charset="utf-8">
+<title>Schrijf tests</title>
+<style>body { font: 14px monospace; } .bad { color: #c00; font-weight: bold; } .good { color: #070; }
+iframe { width: 375px; height: 640px; border: 1px solid #999; float: right; margin-left: 8px; }</style>
+<body>
+<iframe id="app"></iframe>
+<pre id="out"></pre>
+<script>
+const out = document.querySelector('#out');
+const check = (what, good) => out.insertAdjacentHTML('beforeend',
+  `<span class="${good ? 'good' : 'bad'}">${good ? 'ok   ' : 'WRONG'} ${what}</span>\n`);
+localStorage.clear();
+
+// The fake laptop: files[book/name] = text; rev = the text itself (good enough to compare versions)
+const files = {}, sent = [];
+let online = false;
+async function fakeFetch(url, opts = {}) {
+  if (!online) throw new TypeError('Load failed');
+  const u = new URL(url), answer = (status, body) => ({ status, ok: status < 300, json: async () => body });
+  if (u.searchParams.get('k') !== 'x') return answer(403, { error: 'key' });
+  if (u.pathname.endsWith('/api/chapters'))
+    return answer(200, Object.entries(files).map(([k, text]) => ({ book: k.split('/')[0], name: k.split('/')[1], text, rev: text })));
+  const d = JSON.parse(opts.body); sent.push(d);
+  const k = d.book + '/' + d.name;
+  if (k in files && files[k] !== d.text && files[k] !== d.base) {             // changed on the laptop meanwhile
+    files[k + ' (kopie 07-12 14.00)'] = d.text;
+    return answer(409, { copy: d.name + ' (kopie 07-12 14.00)', rev: files[k], text: files[k] });
+  }
+  files[k] = d.text;
+  return answer(200, { rev: d.text });
+}
+
+const app = document.querySelector('#app');
+app.onload = async () => {
+  const w = app.contentWindow, $ = s => w.document.querySelector(s);
+  const S = w.eval('S');                                    // the page's store (a const, so not on window)
+  const tick = async () => { for (let i = 0; i < 50; i++) await null; };
+  const go = hash => { w.history.pushState(null, '', hash ? '#' + encodeURIComponent(hash) : location.pathname); w.route(); };
+  const type = text => { $('#text').value = text; $('#text').dispatchEvent(new w.Event('input')); };
+  try {
+    w.fetch = fakeFetch;
+    S.server = 'https://laptop.test/schrijf?k=x';
+
+    // Offline: write a new chapter, it stays here
+    w.prompt = () => '01 Begin';
+    w.newChapter('Mijn boek'); w.route();
+    check('chapter opens', $('.top .grow').textContent === 'Mijn boek · 01 Begin');
+    type('Het was een koude dag.');
+    check('kept here, waiting (gold dot)', S.chapters['Mijn boek/01 Begin'].dirty && $('.dot').classList.contains('wait'));
+    check('word count', $('.count').textContent === '5');
+    await w.sync(); await tick();
+    check('offline: nothing lost, still waiting', S.chapters['Mijn boek/01 Begin'].text === 'Het was een koude dag.' && S.chapters['Mijn boek/01 Begin'].dirty);
+
+    // Online: sent to the laptop, dot turns blue
+    online = true; await w.sync(); await tick();
+    check('sent to the laptop', files['Mijn boek/01 Begin'] === 'Het was een koude dag.');
+    check('safe (blue dot)', !S.chapters['Mijn boek/01 Begin'].dirty && $('.dot').classList.contains('ok'));
+
+    // Written on the laptop → the phone takes it, and the open chapter shows it
+    files['Mijn boek/01 Begin'] = 'Het was een koude dag in Gent.';
+    files['Mijn boek/02 Verder'] = 'Op de laptop begonnen.';
+    await w.sync(); await tick();
+    check('open chapter shows the laptop text', $('#text').value === 'Het was een koude dag in Gent.');
+    check('new laptop chapter arrives', S.chapters['Mijn boek/02 Verder']?.text === 'Op de laptop begonnen.');
+
+    // Both changed: the laptop keeps both, nothing written over
+    type('Op de gsm veranderd.');
+    files['Mijn boek/01 Begin'] = 'Ondertussen op de laptop.';
+    await w.sync(); await tick();
+    check('laptop text not written over', files['Mijn boek/01 Begin'] === 'Ondertussen op de laptop.');
+    check('my text kept as a copy', files['Mijn boek/01 Begin (kopie 07-12 14.00)'] === 'Op de gsm veranderd.');
+    check('open chapter now shows the laptop text', $('#text').value === 'Ondertussen op de laptop.');
+
+    // The list: one book, three chapters, the copy marked
+    go('');
+    check('list: book heading', $('h2 span').textContent === 'Mijn boek');
+    check('list: chapters in order', [...w.document.querySelectorAll('li .t')].map(x => x.textContent).join('|') ===
+      '01 Begin|01 Begin (kopie 07-12 14.00)|02 Verder');
+    check('list: copy marked', w.document.querySelectorAll('li.copy').length === 1);
+
+    // Removed on the laptop → gone here too (only if not changed here)
+    delete files['Mijn boek/02 Verder'];
+    await w.sync(); await tick();
+    check('removed on laptop → removed here', !S.chapters['Mijn boek/02 Verder']);
+    check('all done', true);
+  } catch (e) { check('test crashed: ' + e.message, false); }
+};
+localStorage.setItem('birdhouse.schrijf', JSON.stringify({ server: '', chapters: {} }));   // no server yet: no real request at load
+app.src = '../schrijf/index.html';
+</script>
