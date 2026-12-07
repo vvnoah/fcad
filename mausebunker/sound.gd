@@ -38,7 +38,14 @@ func cell_of(p: Vector3) -> Vector2i:
 	return Vector2i(int(floor(p.x / main.CELL)), int(floor(p.z / main.CELL)))
 
 
+## Can you walk here? Not into walls, and not into furniture (T R C, furniture.gd): routes go around both.
 func walkable(c: Vector2i) -> bool:
+	var here: String = main.cell_at(c.x, c.y)
+	return here != "#" and not here in "TRC"
+
+
+## Does sound pass straight through here? Only walls stop it; it goes over a table.
+func open_air(c: Vector2i) -> bool:
 	return main.cell_at(c.x, c.y) != "#"
 
 
@@ -53,7 +60,7 @@ func line_clear(a: Vector3, b: Vector3) -> bool:
 	var flat := Vector3(b.x - a.x, 0, b.z - a.z)
 	var n := int(ceil(flat.length() / (main.CELL * 0.25)))
 	for i in n + 1:
-		if not walkable(cell_of(a + flat * (float(i) / max(n, 1)))):
+		if not open_air(cell_of(a + flat * (float(i) / max(n, 1)))):
 			return false
 	return true
 

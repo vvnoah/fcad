@@ -17,15 +17,16 @@ Play on a phone or laptop: https://vvnoah.github.io/fcad/dev/mausebunker/
 
 | File | What it is |
 |---|---|
-| `map.txt` | the floor plan as text: `#` wall, `.` floor, `,` outside (no ceiling), `L` lamp, `F` flickering lamp, `P` lamp post, `S` start, `M` monster, `+` medicine, `E` exit. Edit it, push, the building changes |
+| `map.txt` | the floor plan as text: `#` wall, `.` floor, `,` outside (no ceiling), `L` lamp, `F` flickering lamp, `P` lamp post, `S` start, `M` monster, `+` medicine, `E` exit, `T` lab table, `R` rack of animal cages, `C` locker. Edit it, push, the building changes |
 | `daynight.gd` | sun, sky and darkness by the hour: a day takes 10 minutes; the sun only reaches the open courtyard |
 | `console.gd` | test command line like Minecraft: press `/` or `T`, type `time set day` / `night` / `13` or `time speed 60`. Phone: the TIME button |
 | `crank.gd` | the hand-crank lamp: battery drains while lit, cranking charges it, makes noise and slows you; the two meters top-left |
 | `health.gd` | getting sick over time (5 min to collapse), coughing, medicine, the exit, the messages on screen |
 | `grime.gd` | the abandoned look, made in code: concrete texture, water streaks, floor stains (not in peace), enamel room signs by every doorway (`1.07`, some with a word: LABOR, TIERHALTUNG…) |
+| `furniture.gd` | T R C from map.txt: lab tables with old bottles, racks of yellowed animal cages (you can hide behind them), lockers; drawn as 4 MultiMeshes |
 | `birds.gd` | peaceful mode: four birds in the garden singing songs made in code |
 | `monster.gd` | wanders, hears noise, sees you (further when your light is on), hunts; finds its way over the map grid |
 | `main.gd` | builds the 3D bunker from map.txt (like peukenneuker's house): walls, floor, ceiling, lamps, fog, your flashlight |
 | `player.gd`, `controls.gd` | first-person walking: keys + mouse, two thumbs, or a controller (copied from `design/godot`) |
 
-Run locally: `godot --path mausebunker` · check: `godot --headless --path mausebunker --script tests/walk_test.gd` `tests/monster_test.gd` and `tests/health_test.gd` `tests/grime_test.gd` · screenshots (needs a screen): `godot --path mausebunker --script tests/shot.gd` → `tests/out/shot-*.png` · the site build exports it on every push.
+Run locally: `godot --path mausebunker` · check: `godot --headless --path mausebunker --script tests/walk_test.gd` `tests/monster_test.gd` and `tests/health_test.gd` `tests/grime_test.gd` `tests/furniture_test.gd` · screenshots (needs a screen): `godot --path mausebunker --script tests/shot.gd` → `tests/out/shot-*.png` · the site build exports it on every push.

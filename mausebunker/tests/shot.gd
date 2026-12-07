@@ -7,6 +7,9 @@ const SPOTS := [                       # [map x, map y, look: 0 = north, 90 = we
 	[26, 7, 90],                         # the start, looking west down the corridor
 	[16, 7, 0],                          # at a doorway, looking north into a room
 	[7, 15, 180],                        # the west corridor, looking south
+	[16, 4, 0],                          # the lab bench (T), looking north
+	[21, 4, 20],                         # the cage racks (R), looking north
+	[30, 12, 270],                       # lockers (C) and tables in the east room
 ]
 var main: Node
 var frames := 0

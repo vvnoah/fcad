@@ -7,6 +7,7 @@
 #   P  lamp post outside, flickering
 #   M  where the monster starts (monster.gd)
 #   +  medicine        E  the way out (health.gd: you get sicker the longer you stay)
+#   T  lab table       R  rack of animal cages       C  locker   (furniture.gd)
 #
 # The flashlight runs on a hand-crank battery (crank.gd); cranking makes noise the monster hears.
 #
@@ -41,6 +42,7 @@ var keys := preload("res://keys.gd").new()     # Esc / ⚙: choose your own keys
 var _caught := false
 var console := preload("res://console.gd").new()
 var grime := preload("res://grime.gd").new()   # concrete texture, water streaks, stains, room signs
+var furniture := preload("res://furniture.gd").new()   # T R C in map.txt: tables, cage racks, lockers
 var tree_nodes: Array[Node3D] = []     # peace: the tree, shown by day
 var camera_nodes: Array[Node3D] = []   # peace: the camera pole, shown by night
 var _camera_heads: Array[Node3D] = []  # the part that turns and looks around
@@ -70,6 +72,8 @@ func _ready() -> void:
 	_add_ceiling()
 	grime.main = self
 	add_child(grime)
+	furniture.main = self
+	add_child(furniture)
 	if peaceful:
 		_add_garden()
 	_add_lamps_and_start()

@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — Furniture as letters in map.txt: T lab table, R cage rack, C locker (furniture.gd)
+Letters, so I can move furniture by editing the map like everything else; each piece backs onto the nearest wall.
+Routes (yours, the monster's) go around it, sound goes over it; a rack blocks the monster's sight: somewhere to hide.
+All steel in the building is one stretched box in one MultiMesh (same for cages, bottles): 4 draws, fine on a phone.
+
 ## 2026-12-07 — The bunker looks used: concrete, water streaks, stains, room signs (grime.gd)
 Made in code like the sounds; a fixed seed (1975) keeps every stain in its place. Flat planes, not Decals, because the
 phone/web renderer (compatibility) only gets decals in Godot 4.8: when 4.8 is stable, switch them over (they wrap corners).
