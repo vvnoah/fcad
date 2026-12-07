@@ -15,15 +15,15 @@ const NAMED := {"day": 8.0, "noon": 12.0, "night": 21.0, "midnight": 0.0}
 
 var hour := 22.0            # start at night: it's a horror game
 var speed := 1.0
-var peaceful := false       # set by main.gd: then it's a still, sunny morning
+var peaceful := false       # set by main.gd: warm days, calm moonlit nights
+var daylight := 0.0         # 0 = night, 1 = full day (main.gd and birds.gd follow it)
 var env := Environment.new()
 var sun := DirectionalLight3D.new()
 
 
 func _ready() -> void:
 	if peaceful:
-		hour = 9.5              # morning sun, low enough for long soft shadows
-		speed = 0.0             # and it stays morning
+		hour = 9.5              # start on a sunny morning; the clock runs, night comes too
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled = true
@@ -44,6 +44,7 @@ func _apply() -> void:
 	# height: 1 at noon, 0 at 6:00 and 18:00, below 0 at night (a sine wave over 24 hours)
 	var height := sin((hour - 6.0) / 12.0 * PI)
 	var day: float = clamp(height * 2.0 + 0.3, 0.0, 1.0)   # 0 = night, 1 = full day, short dusk/dawn
+	daylight = day
 	sun.rotation_degrees = Vector3(-10.0 - 70.0 * clamp(height, 0.0, 1.0), (hour - 12.0) * 15.0, 0)
 	sun.light_energy = day * 1.2
 	sun.visible = day > 0.0
@@ -51,11 +52,11 @@ func _apply() -> void:
 	env.ambient_light_color = Color(0.05, 0.06, 0.07).lerp(Color(0.16, 0.17, 0.19), day)
 	env.fog_light_color = Color(0.02, 0.02, 0.03).lerp(Color(0.3, 0.33, 0.36), day)
 	env.fog_density = lerp(0.06, 0.02, day)
-	if peaceful:   # warmer light, brighter inside, only a thin haze
+	if peaceful:   # day: warm and bright, a thin haze. Night: soft blue moonlight, calm, not black.
 		sun.light_color = Color(1.0, 0.93, 0.8)
-		env.ambient_light_color = Color(0.42, 0.4, 0.36)
-		env.fog_light_color = Color(0.75, 0.8, 0.85)
-		env.fog_density = 0.008
+		env.ambient_light_color = Color(0.1, 0.11, 0.17).lerp(Color(0.42, 0.4, 0.36), day)
+		env.fog_light_color = Color(0.05, 0.06, 0.1).lerp(Color(0.75, 0.8, 0.85), day)
+		env.fog_density = lerp(0.02, 0.008, day)
 
 
 func clock() -> String:

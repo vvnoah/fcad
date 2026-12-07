@@ -5,7 +5,7 @@
 # the loudness flutters fast, like a real bird's "trrrr".
 # A fixed seed makes four different songs, the same every visit.
 # Four birds sit in the garden (the tree and the hedges): every few seconds one of them sings
-# a song, a little higher or lower each time, heard in 3D from where it sits.
+# a song, a little higher or lower each time, heard in 3D from where it sits. At night they sleep.
 extends Node
 
 var main: Node                          # set by main.gd
@@ -33,6 +33,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait > 0.0 or birds.is_empty():
+		return
+	if main.daynight.daylight < 0.25:   # birds sleep at night
 		return
 	_wait = randf_range(1.5, 5.0)
 	var bird: AudioStreamPlayer3D = birds.pick_random()

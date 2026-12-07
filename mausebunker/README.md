@@ -11,7 +11,7 @@ Medicine boxes (white, green cross) make you better. Fully sick, you collapse.
 
 Controls: walk W A S D + mouse · **hold C to crank** · **F light on/off** · phone: CRANK and LIGHT buttons ·
 controller: X / Square crank, Y / Triangle light.
-**☀ peaceful mode** (or type `peace`, or add `?peace` to the address): a sunny morning, warm lamps, a garden in the courtyard (grass, flowers, hedges, a tree), birdsong, no monster and no sickness.
+**☀ peaceful mode** (or type `peace`, or add `?peace` to the address): a sunny morning, warm lamps, a garden in the courtyard (grass, flowers, hedges, a tree), birdsong, no monster and no sickness. At night the tree becomes a camera pole and the birds sleep.
 
 Play on a phone or laptop: https://vvnoah.github.io/fcad/dev/mausebunker/
 

@@ -39,6 +39,11 @@ var monsters: Array[Node] = []
 var keys := preload("res://keys.gd").new()     # Esc / ⚙: choose your own keys
 var _caught := false
 var console := preload("res://console.gd").new()
+var tree_nodes: Array[Node3D] = []     # peace: the tree, shown by day
+var camera_nodes: Array[Node3D] = []   # peace: the camera pole, shown by night
+var _camera_heads: Array[Node3D] = []  # the part that turns and looks around
+var _camera_dots: Array[OmniLight3D] = []
+var _time := 0.0
 
 # Peaceful mode: daylight, warm steady lamps, and a tree instead of the lamp post.
 # Switch it with the ☀ button or by typing "peace"; on the web also with ?peace in the address.
@@ -141,7 +146,12 @@ func _add_lamps_and_start() -> void:
 			match rows[y][x]:
 				"L": _lamp(x, y, false)
 				"F": _lamp(x, y, true)
-				"P": _tree(x, y) if peaceful else _lamp_post(x, y)
+				"P":
+					if peaceful:
+						_tree(x, y)          # by day
+						_camera_pole(x, y)   # by night, in the same spot
+					else:
+						_lamp_post(x, y)
 				"S": _add_player(centre(x, y, 1.0))
 				"M": _monsters.append(Vector2i(x, y))
 				"+": _medicine.append(Vector2i(x, y))
@@ -199,6 +209,10 @@ func _lamp_post(x: int, y: int) -> void:
 
 func _tree(x: int, y: int) -> void:
 	# Where the lamp post stands, a tree grows: a trunk you bump into, and a crown of green balls.
+	# Everything hangs under one node, so day and night can show or hide the tree in one go.
+	var tree := Node3D.new()
+	add_child(tree)
+	tree_nodes.append(tree)
 	var bark := StandardMaterial3D.new()
 	bark.albedo_color = Color(0.36, 0.25, 0.16)
 	var trunk := CylinderMesh.new()
@@ -216,7 +230,7 @@ func _tree(x: int, y: int) -> void:
 	body.add_child(mesh)
 	body.add_child(shape)
 	body.position = centre(x, y, 1.5)
-	add_child(body)
+	tree.add_child(body)
 	var leaves := StandardMaterial3D.new()
 	leaves.albedo_color = Color(0.3, 0.55, 0.22)
 	leaves.roughness = 0.9
@@ -229,7 +243,7 @@ func _tree(x: int, y: int) -> void:
 		crown.mesh.height = ball[1] * 2
 		crown.material_override = leaves
 		crown.position = centre(x, y, 3.0) + ball[0]
-		add_child(crown)
+		tree.add_child(crown)
 
 
 # --- the garden (peaceful mode only) -------------------------------------------------------------
@@ -371,6 +385,94 @@ func _clear_of_hedges(at: Vector3) -> bool:
 	return true
 
 
+func _camera_pole(x: int, y: int) -> void:
+	# At night the tree is gone and a security camera on a tall pole stands there instead.
+	# The camera head slowly turns left and right, and a little red light blinks on it.
+	var pole := Node3D.new()
+	pole.position = centre(x, y, 0.0)
+	add_child(pole)
+	camera_nodes.append(pole)
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.3, 0.32, 0.34)
+	metal.metallic = 0.6
+	var post := MeshInstance3D.new()
+	post.mesh = CylinderMesh.new()
+	post.mesh.top_radius = 0.06
+	post.mesh.bottom_radius = 0.09
+	post.mesh.height = 4.5
+	post.material_override = metal
+	post.position.y = 2.25
+	pole.add_child(post)
+	var head := Node3D.new()            # turns around the top of the pole
+	head.position.y = 4.4
+	pole.add_child(head)
+	_camera_heads.append(head)
+	var arm := MeshInstance3D.new()      # a short arm out from the pole
+	arm.mesh = BoxMesh.new()
+	arm.mesh.size = Vector3(0.06, 0.06, 0.45)
+	arm.material_override = metal
+	arm.position.z = -0.22
+	head.add_child(arm)
+	var housing := MeshInstance3D.new()  # the camera itself: a white box, tilted down a bit
+	housing.mesh = BoxMesh.new()
+	housing.mesh.size = Vector3(0.22, 0.2, 0.5)
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(0.85, 0.85, 0.82)
+	housing.material_override = white
+	housing.position = Vector3(0, -0.08, -0.55)
+	housing.rotation_degrees.x = -15
+	head.add_child(housing)
+	var lens := MeshInstance3D.new()
+	lens.mesh = CylinderMesh.new()
+	lens.mesh.top_radius = 0.07
+	lens.mesh.bottom_radius = 0.07
+	lens.mesh.height = 0.04
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.05, 0.05, 0.08)
+	glass.metallic = 1.0
+	glass.roughness = 0.1
+	lens.material_override = glass
+	lens.rotation_degrees.x = 90
+	lens.position = Vector3(0, 0, -0.26)
+	housing.add_child(lens)
+	var dot := OmniLight3D.new()          # the red "recording" light
+	dot.light_color = Color(1, 0.1, 0.1)
+	dot.omni_range = 0.8
+	dot.position = Vector3(0.08, 0.12, -0.2)
+	housing.add_child(dot)
+	_camera_dots.append(dot)
+	var bulb := MeshInstance3D.new()
+	bulb.mesh = SphereMesh.new()
+	bulb.mesh.radius = 0.025
+	bulb.mesh.height = 0.05
+	var red := StandardMaterial3D.new()
+	red.emission_enabled = true
+	red.emission = Color(1, 0.1, 0.1)
+	bulb.material_override = red
+	bulb.position = dot.position
+	housing.add_child(bulb)
+
+
+## Day or night: show the tree or the camera pole. Below this much daylight it counts as night.
+const NIGHT_BELOW := 0.25
+
+func _day_or_night(delta: float) -> void:
+	var night: bool = daynight.daylight < NIGHT_BELOW
+	for t in tree_nodes:
+		t.visible = not night
+		for body in t.get_children():
+			if body is StaticBody3D:          # the trunk only stops you when the tree is there
+				body.get_child(1).disabled = night
+	for c in camera_nodes:
+		c.visible = night
+	_time += delta
+	for h in _camera_heads:                   # look slowly left and right, 70° each way
+		h.rotation.y = sin(_time * 0.35) * deg_to_rad(70)
+	for d in _camera_dots:                    # blink once a second
+		d.visible = fmod(_time, 1.0) < 0.5
+		d.get_parent().get_child(2).visible = d.visible
+
+
 ## Switch peaceful mode and build the bunker again (the ☀ button, or typing "peace").
 func toggle_peace() -> void:
 	peaceful = not peaceful
@@ -378,6 +480,8 @@ func toggle_peace() -> void:
 
 
 func _process(_delta: float) -> void:
+	if peaceful:
+		_day_or_night(_delta)
 	# Flicker: mostly on, sometimes a short dip. randf() is a new random number each frame.
 	for light in flicker:
 		light.light_energy = 0.05 if randf() < 0.06 else 1.2

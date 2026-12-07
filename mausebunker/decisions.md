@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — Peace has days and nights: by night the tree becomes a camera pole
+The clock runs again in peace (start 9:30). Day: the garden and the tree. Night: soft blue moonlight, the birds sleep,
+and where the tree stood a security camera on a pole slowly looks around with a blinking red light.
+Night stays peaceful on purpose (my choice): no monster, no sickness, the camera only watches.
+
 ## 2026-12-07 — Birdsong in peace (birds.gd), and no sickness
 Four birds (the tree + hedges) sing in 3D, made in code: short whistles that glide in pitch, some with a trill; a fixed seed = the same four songs.
 In peace you don't get sick (no meter, no cough), and the first line says "Een rustige ochtend."
