@@ -289,6 +289,9 @@ func _add_garden() -> void:
 				at.x += side.x * (CELL - DEEP) / 2
 				_box(Vector3(DEEP, TALL, (y - start) * CELL), at, hedge)
 	_add_flowers()
+	var birds := preload("res://birds.gd").new()   # birdsong, made in code
+	birds.main = self
+	add_child(birds)
 
 
 func _hedge_here(x: int, y: int, side: Vector2i) -> bool:

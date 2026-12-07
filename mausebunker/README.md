@@ -11,7 +11,7 @@ Medicine boxes (white, green cross) make you better. Fully sick, you collapse.
 
 Controls: walk W A S D + mouse · **hold C to crank** · **F light on/off** · phone: CRANK and LIGHT buttons ·
 controller: X / Square crank, Y / Triangle light.
-**☀ peaceful mode** (or type `peace`, or add `?peace` to the address): a sunny morning, warm lamps, a garden in the courtyard (grass, flowers, hedges, a tree) and no monster.
+**☀ peaceful mode** (or type `peace`, or add `?peace` to the address): a sunny morning, warm lamps, a garden in the courtyard (grass, flowers, hedges, a tree), birdsong, no monster and no sickness.
 
 Play on a phone or laptop: https://vvnoah.github.io/fcad/dev/mausebunker/
 
@@ -22,6 +22,7 @@ Play on a phone or laptop: https://vvnoah.github.io/fcad/dev/mausebunker/
 | `console.gd` | test command line like Minecraft: press `/` or `T`, type `time set day` / `night` / `13` or `time speed 60`. Phone: the TIME button |
 | `crank.gd` | the hand-crank lamp: battery drains while lit, cranking charges it, makes noise and slows you; the two meters top-left |
 | `health.gd` | getting sick over time (5 min to collapse), coughing, medicine, the exit, the messages on screen |
+| `birds.gd` | peaceful mode: four birds in the garden singing songs made in code |
 | `monster.gd` | wanders, hears noise, sees you (further when your light is on), hunts; finds its way over the map grid |
 | `main.gd` | builds the 3D bunker from map.txt (like peukenneuker's house): walls, floor, ceiling, lamps, fog, your flashlight |
 | `player.gd`, `controls.gd` | first-person walking: keys + mouse, two thumbs, or a controller (copied from `design/godot`) |

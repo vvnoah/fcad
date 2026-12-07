@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — Birdsong in peace (birds.gd), and no sickness
+Four birds (the tree + hedges) sing in 3D, made in code: short whistles that glide in pitch, some with a trill; a fixed seed = the same four songs.
+In peace you don't get sick (no meter, no cough), and the first line says "Een rustige ochtend."
+Later maybe: my own recorded sounds (singing, beatbox, bass guitar) as WAV/OGG files next to the code-made ones.
+
 ## 2026-12-07 — Peace grows a garden, and the monster stays away
 In peaceful mode the courtyard is grass (you walk through it), hedges stand against its walls (they stop you),
 and ~600 flowers on stems are scattered by a fixed seed, so they grow in the same places every visit (one MultiMesh: cheap on a phone).

@@ -34,19 +34,24 @@ func _ready() -> void:
 	_haze.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(_haze)
-	main.crank.meter(hud, _bar, 68, Color(0.45, 0.8, 0.3), "sick")
+	if not main.peaceful:   # in peace you don't get sick: no meter either
+		main.crank.meter(hud, _bar, 68, Color(0.45, 0.8, 0.3), "sick")
 	_say.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_say.offset_top = 90
 	_say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_say.add_theme_font_size_override("font_size", 24)
 	hud.add_child(_say)
-	message("De ingang is dicht. Zoek een andere uitgang.", 6.0)
+	if main.peaceful:
+		message("Een rustige ochtend.", 4.0)
+	else:
+		message("De ingang is dicht. Zoek een andere uitgang.", 6.0)
 
 
 func _process(delta: float) -> void:
 	if _done:
 		return
-	sick = min(1.0, sick + SICKEN * delta)
+	if not main.peaceful:   # in peace the bunker doesn't make you sick
+		sick = min(1.0, sick + SICKEN * delta)
 	var player: CharacterBody3D = main.player
 	# Cough: the sicker, the more often. A cough is loud for a moment.
 	_coughing = max(0.0, _coughing - delta)
