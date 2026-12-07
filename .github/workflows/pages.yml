@@ -56,22 +56,20 @@ jobs:
             out=site/$b; [ $b = main ] && out=site
             mkdir -p $out
             cp $b/index.html $out/                       # the start page
-            # birdhouse: plain web files, copied as they are
-            rsync -a --exclude tests --exclude mobile-development $b/birdhouse/ $out/birdhouse/
-            # plain web projects: copied as they are (only on branches that have them yet)
-            for p in woordbord woordzoeker roodkapje werkplaats play; do
-              if [ -d $b/$p ]; then rsync -a --exclude tests $b/$p/ $out/$p/; fi
+            # plain web projects: copied as they are (only on branches that still have them)
+            for p in birdhouse woordbord woordzoeker roodkapje werkplaats play; do
+              if [ -d $b/$p ]; then rsync -a --exclude tests --exclude mobile-development $b/$p/ $out/$p/; fi
             done
             # shared by every page: the menu bar (nav.js), the capture pill (capture.js), the look (look.css)
-            for f in nav.js capture.js look.css; do
+            for f in nav.js capture.js look.css app.js sw.js; do
               if [ -f $b/$f ]; then cp $b/$f $out/; fi
             done
             # Godot projects: stage and dev get their own app name, so home-screen icons differ
             if [ $b != main ]; then
-              sed -i "s|<title>Birdhouse</title>|<title>Birdhouse ($b)</title>|" $out/birdhouse/index.html
+              [ -f $out/birdhouse/index.html ] && sed -i "s|<title>Birdhouse</title>|<title>Birdhouse ($b)</title>|" $out/birdhouse/index.html
               sed -i "s/^config\/name=\"\(.*\)\"/config\/name=\"\1 ($b)\"/" $b/*/project.godot $b/*/godot/project.godot 2>/dev/null || true
             fi
-            godot_web $b/peukenneuker $out/peukenneuker
+            [ -f $b/peukenneuker/project.godot ] && godot_web $b/peukenneuker $out/peukenneuker
             [ -f $b/design/godot/project.godot ] && godot_web $b/design/godot $out/design
             [ -f $b/mausebunker/project.godot ] && godot_web $b/mausebunker $out/mausebunker
             # Godot pages are generated, so add the menu here, folded so games keep the whole screen

@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Home tests. Fern is faked (no network), so this checks the page, not the model.
+     Run with tests/run.sh. Clears localStorage: test server only (127.0.0.1), never the real site. -->
+<meta charset="utf-8">
+<title>Home tests</title>
+<style>body { font: 14px monospace; } .bad { color: #c00; font-weight: bold; } .good { color: #070; }
+iframe { width: 375px; height: 640px; border: 1px solid #999; float: right; margin-left: 8px; }</style>
+<body>
+<iframe id="app"></iframe>
+<pre id="out"></pre>
+<script>
+const out = document.querySelector('#out');
+const check = (what, good) => out.insertAdjacentHTML('beforeend',
+  `<span class="${good ? 'good' : 'bad'}">${good ? 'ok   ' : 'WRONG'} ${what}</span>\n`);
+localStorage.clear();
+// A twig caught earlier with the old Birdhouse: must show up, untouched.
+localStorage.setItem('birdhouse.twigs', JSON.stringify([{ id: 'old1', text: 'buy milk', when: '2026-12-01T10:00:00Z', nest: null }]));
+localStorage.setItem('birdhouse.fern', JSON.stringify({ place: 'pc', pc: 'http://127.0.0.1:9/?k=secret' }));
+const twigs = () => JSON.parse(localStorage.getItem('birdhouse.twigs'));
+
+const app = document.querySelector('#app');
+app.onload = async () => {
+  const w = app.contentWindow, $ = s => w.document.querySelector(s);
+  // Firefox screenshots at page load, so no timers: only promise steps, which all finish before load.
+  const tick = async () => { for (let i = 0; i < 20; i++) await null; };
+  const go = async hash => { w.history.pushState(null, '', '#' + hash); w.route(); };   // pushState: no hashchange event
+  try {
+    check('old twig is on Home', $('.continue').textContent.includes('buy milk'));
+
+    // Capture: type, Save → kept as typed, becomes Continue, field empty
+    $('#thought').value = '  Wandelen langs de rivier\nmet de camera  ';
+    $('#capture button').click();
+    check('saved exactly as typed (trimmed)', twigs().at(-1).text === 'Wandelen langs de rivier\nmet de camera');
+    check('field is empty again', $('#thought').value === '');
+    check('new note is Continue', $('.continue b').textContent === 'Wandelen langs de rivier');
+    check('old note is in the list', $('li .t').textContent === 'buy milk');
+
+    // An empty thought is not kept
+    $('#thought').value = '   '; $('#capture button').click();
+    check('empty thought not kept', twigs().length === 2);
+
+    // Open the old one → it becomes Continue; pin it
+    await go('n/old1');
+    check('note shows the original', $('.original').textContent === 'buy milk');
+    check('capture bar hidden in a note', $('#capture').hidden);
+    $('#pin').click();
+    check('pinned', twigs().find(t => t.id === 'old1').pinned === true);
+
+    // Ask Fern: first a sheet with destination + exact text, nothing sent yet
+    let sent = null;
+    w.fetch = async (url, opts) => { sent = { url: String(url), body: opts.body };
+      return { ok: true, json: async () => ({ title: 'Melk kopen', handover: 'Je wilt melk kopen.', model: 'gemma3:4b' }) }; };
+    $('#ask').click();
+    check('sheet is open, nothing sent', $('#send').open && sent === null);
+    check('sheet shows where to', $('#send').textContent.includes('http://127.0.0.1:9/api/handover'));
+    check('sheet hides the key', !$('#send').textContent.includes('secret'));
+    check('sheet shows exactly what is sent', $('#send pre:last-of-type').textContent === JSON.stringify({ text: 'buy milk' }, null, 2));
+    $('#s-yes').click();
+    await tick();
+    check('sent only the note text', sent && sent.body === '{"text":"buy milk"}' && sent.url.includes('k=secret'));
+    check('draft is editable, not kept yet', $('#h-title').value === 'Melk kopen' && !twigs().find(t => t.id === 'old1').handover);
+
+    // Edit, Keep → stored next to the original
+    $('#h-title').value = 'Melk!'; $('#h-keep').click();
+    const t = twigs().find(t => t.id === 'old1');
+    check('kept my edited title', t.title === 'Melk!' && t.handover === 'Je wilt melk kopen.');
+    check('original still intact', t.text === 'buy milk');
+    check('says who drafted it', t.by === 'My PC · Fern (gemma3:4b)');
+
+    // Back home: last opened is Continue, with its title
+    await go('');
+    check('Continue = last opened, by title', $('.continue b').textContent === 'Melk!');
+    check('all done', true);
+  } catch (e) { check('test crashed: ' + e.message, false); }
+};
+app.src = '../index.html';
+</script>

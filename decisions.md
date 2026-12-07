@@ -1,9 +1,18 @@
 # decisions — fcad
 
 ## Current direction
-One repo, one website for everything fcad: capture thoughts (birdhouse), draw designs (design),
-walk and play in them (peukenneuker). Local first; Fern, the AI helper, is optional and only suggests.
-Each project folder keeps its own decisions.md for its own choices.
+Redesign from the "Fern Tree" brief: Home is a short, stable page: Continue, pinned + recent, a capture bar at the bottom.
+Notes are saved offline and never changed; Ask Fern drafts a title + handover you edit and keep next to the original.
+The top bar shows where Fern runs (this iPhone · My PC · external later); nothing is sent before you see where and what.
+
+## 2026-12-07 — Complete redesign of Home on dev; only Mausebunker stays
+A brief (ChatGPT) gave the shape: Continue first, capture always at hand, Ask Fern as a separate, reviewable step.
+The old pages are retired on dev (still on live/stage and in git); old twigs keep working (same storage keys).
+
+## 2026-12-07 — Ask Fern = My PC first; "On this iPhone" and external models later
+fern_web.py got /api/handover (gemma3:4b, names the note's language first so Dutch stays Dutch). Local-first, so the PC comes first.
+On-iPhone needs WebGPU + a ~700 MB model in Safari (PocketPal's 24–29 tok/s is a target, not a given); Codex/Antigravity/Claude are placeholders.
+Open: the site is https, the PC is http, so Safari blocks the call from the phone. Fix still to choose (e.g. Tailscale https).
 
 ## 2026-12-06 — From twigs to seeds: a garden we build ourselves (no Obsidian)
 A thought is a seed; your visits are water (dries up over time), [[links]] from other thoughts are roots (they stay).

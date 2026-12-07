@@ -1,16 +1,19 @@
 # fcad
 
-Fern Computer Aided Design: one place to think, draw and walk through things.
+Fern Computer Aided Design & Development: a local-first workbench. Capture a thought anywhere, pick it up again later.
 The human directs, the computer removes friction, the helper (Fern) only suggests.
 
-| Folder | What it is | Online (main) |
-|---|---|---|
-| `birdhouse/` | Braindump: thoughts are twigs, twigs make nests (plain HTML/JS) | https://vvnoah.github.io/fcad/birdhouse/ |
-| `woordbord/` | Your own word game: where a word lies is its meaning (plain HTML/JS) | https://vvnoah.github.io/fcad/dev/woordbord/ |
-| `mausebunker/` | Urbex horror game in the Berlin Mäusebunker (Godot, first person) | https://vvnoah.github.io/fcad/dev/mausebunker/ |
-| `design/` | Draw in FreeCAD/OpenSCAD, walk through it in Godot | https://vvnoah.github.io/fcad/design/ |
-| `peukenneuker/` | The house as a game, 2D map and 3D (Godot) | https://vvnoah.github.io/fcad/peukenneuker/ |
-| `index.html` | The start page linking the three | https://vvnoah.github.io/fcad/ |
+| Path | What it is |
+|---|---|
+| `index.html` + `app.js` | Home: Continue, pinned + recent notes, capture bar; a note opens with Ask Fern |
+| `sw.js` | Keeps Home available offline |
+| `look.css`, `nav.js` | Shared look; the folded menu inside games |
+| `mausebunker/` | Urbex horror game in the Berlin Mäusebunker (Godot, first person) |
+| `tests/run.sh` | Home tests in headless Firefox → `tests/out/test.png` |
+
+Ask Fern talks to `~/dev/tree/fern-web.sh` (Ollama on the laptop); paste the address it prints under ⌄ My PC · Fern.
+Birdhouse, design, peukenneuker, the word games and Werkplaats were retired on `dev` on 2026-12-07
+(still on live/stage and in git history: `git log -- birdhouse/`).
 
 Each folder keeps its own README/decisions and tests; this root `decisions.md` is for choices about fcad as a whole.
 
