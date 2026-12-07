@@ -2,6 +2,12 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — Sound travels through the corridors, not through walls (sound.gd); your heart and breath (fear.gd)
+Not real raytraced audio (too heavy, no web build): the grid answers "open line?" and "how long is the way around?".
+Blocked = muffled, heard from the last corner you see, as loud as the way around is long; echo indoors, dry in the courtyard.
+The monster hears you the same way: cranking behind a wall is safe when the way around is long. Your heart (60–150 bpm)
+and breathing follow how close it is; the monster can't hear them.
+
 ## 2026-12-07 — You hear the monster: footsteps, breathing, a screech
 In 3D (direction, distance, muffled far away), made in code like the crank. A step per metre: slow wandering, fast hunting.
 Its hearing and yours now mirror each other: standing still in the dark and listening becomes a real choice.

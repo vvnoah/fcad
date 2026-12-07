@@ -34,6 +34,8 @@ var steps := 0                 # footsteps so far (the tests count them)
 var screeches := 0             # times it screeched
 var _walked := 0.0             # metres since the last footstep
 var _was := WANDER             # state last frame: to notice "just started hunting"
+var heard := { metres = INF, direct = false, from = Vector3.ZERO }   # sound.gd: between it and you
+var _listen_again := 0.0
 var _step := AudioStreamPlayer3D.new()
 var _breath := AudioStreamPlayer3D.new()
 var _screech := AudioStreamPlayer3D.new()
@@ -56,6 +58,10 @@ func _physics_process(delta: float) -> void:
 	var crank = main.crank
 	var to_player := player.global_position - global_position
 	var dist := to_player.length()
+	_listen_again -= delta
+	if _listen_again <= 0.0:                    # 5 times a second is plenty, and saves the phone's battery
+		heard = main.sound.travel(global_position, player.global_position)
+		_listen_again = 0.2
 
 	if dist < REACH:
 		main.caught()
@@ -73,7 +79,7 @@ func _physics_process(delta: float) -> void:
 		unseen += delta
 		if state == HUNT and unseen > FORGET:
 			state = LISTEN                 # lost you: go check the last place it saw you
-		if dist < crank.noise_radius():
+		if heard.metres < crank.noise_radius():   # through the corridors, never through a wall (sound.gd)
 			state = LISTEN if state != HUNT else HUNT
 			_go_to(player.global_position)
 	if path.is_empty():
@@ -114,34 +120,16 @@ func cell_of(p: Vector3) -> Vector2i:
 
 
 func walkable(c: Vector2i) -> bool:
-	return main.cell_at(c.x, c.y) != "#"
+	return main.sound.walkable(c)
 
 
 func _go_to(target: Vector3) -> void:
 	path = route(cell_of(global_position), cell_of(target))
 
 
-## Shortest list of cells from `from` to `to` (without `from`), or [] if there is no way.
+## Shortest list of cells from `from` to `to` (without `from`), or [] if there is no way (sound.gd).
 func route(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	var came := {from: from}
-	var queue: Array[Vector2i] = [from]
-	while not queue.is_empty():
-		var c: Vector2i = queue.pop_front()
-		if c == to:
-			break
-		for step in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var n: Vector2i = c + step
-			if not came.has(n) and walkable(n):
-				came[n] = c
-				queue.push_back(n)
-	var out: Array[Vector2i] = []
-	if not came.has(to):
-		return out
-	var c := to
-	while c != from:
-		out.push_front(c)
-		c = came[c]
-	return out
+	return main.sound.route(from, to)
 
 
 func _random_spot() -> Vector3:
@@ -190,25 +178,42 @@ func _sounds() -> void:
 		player.max_distance = 30.0                 # beyond 30 m: silent
 		player.attenuation_filter_cutoff_hz = 1500.0
 		player.attenuation_filter_db = -18.0       # far away = muffled, as through concrete
-		player.position = Vector3(0, 0.6, 0)       # about where its chest is
+		player.top_level = true                    # placed by _place_sounds(), not by the body
 		add_child(player)
 	_breath.play()
 
 
 ## Called every physics frame with how far it just walked (metres).
 func _hear(moved: float) -> void:
+	_place_sounds()
 	_walked += moved
 	if _walked >= STEP:
 		_walked = 0.0
 		steps += 1
 		_step.pitch_scale = randf_range(0.85, 1.1)   # no two steps alike
-		_step.volume_db = 9.0 if state == HUNT else 4.0
+		_step.volume_db = (9.0 if state == HUNT else 4.0) - (0.0 if heard.direct else 5.0)
 		_step.play()
 	_breath.pitch_scale = BREATH[state]
 	if state == HUNT and _was != HUNT:
 		screeches += 1
 		_screech.play()
 	_was = state
+
+
+## Where you hear it from: straight from its body when nothing is in between; otherwise from the
+## last corner you can see, as far away as the way around is long, and muffled by the concrete.
+func _place_sounds() -> void:
+	var ear: Vector3 = main.player.global_position
+	var where: Vector3 = global_position + Vector3(0, 0.6, 0)
+	if not heard.direct:
+		var dir: Vector3 = heard.from - ear
+		dir.y = 0.0
+		var metres: float = min(heard.metres, 99.0)    # INF: no way at all → far beyond hearing
+		where = ear + (dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD) * metres + Vector3(0, 0.6, 0)
+	for player: AudioStreamPlayer3D in [_step, _breath, _screech]:
+		player.global_position = where
+		player.attenuation_filter_cutoff_hz = 1500.0 if heard.direct else 600.0
+		player.bus = main.sound.bus_at(global_position)
 
 
 ## Build a short 8-bit sound from a function of time t (seconds) that returns -1..1.

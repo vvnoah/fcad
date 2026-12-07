@@ -33,6 +33,9 @@ var _monsters: Array[Vector2i] = []   # where M stands in map.txt; placed after 
 var _medicine: Array[Vector2i] = []   # + in map.txt
 var _exits: Array[Vector2i] = []      # E in map.txt
 var health := preload("res://health.gd").new()
+var sound := preload("res://sound.gd").new()   # how sound travels: corridors, walls, echo
+var fear := preload("res://fear.gd").new()     # your own heartbeat and breathing
+var monsters: Array[Node] = []
 var _caught := false
 var console := preload("res://console.gd").new()
 
@@ -42,6 +45,8 @@ func _ready() -> void:
 	concrete.albedo_color = Color(0.42, 0.42, 0.4)   # grey, a bit dirty
 	concrete.roughness = 1.0
 	add_child(daynight)
+	sound.main = self
+	add_child(sound)
 	_add_walls()
 	_add_floor()
 	_add_ceiling()
@@ -130,6 +135,8 @@ func _add_lamps_and_start() -> void:
 		_add_monster(m.x, m.y)
 	health.main = self
 	add_child(health)
+	fear.main = self
+	add_child(fear)
 	for m in _medicine:
 		health.add_medicine(centre(m.x, m.y, 0.0))
 	for e in _exits:
@@ -205,6 +212,7 @@ func _add_monster(x: int, y: int) -> void:
 	var monster := preload("res://monster.gd").new()
 	monster.main = self
 	monster.position = centre(x, y, 1.1)
+	monsters.append(monster)
 	add_child(monster)
 
 
