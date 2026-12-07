@@ -31,7 +31,7 @@
   #fnav{position:fixed;inset:0 0 auto 0;z-index:2147483000;height:var(--fnavh);padding:env(safe-area-inset-top) 8px 0 16px;
     display:flex;align-items:center;gap:8px;background:#f7f6f1f2;border-bottom:1px solid #e3e1da;
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-  #fnav .logo{font-weight:700;font-size:20px;color:#2f6b4f;text-decoration:none;letter-spacing:-.02em;margin-right:auto}
+  #fnav .logo{font-weight:700;font-size:20px;color:#2b62b8;text-decoration:none;letter-spacing:-.02em;margin-right:auto}
   #fnav button,#fnav-tab,#fnav-menu .top button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;
     background:none;color:inherit;cursor:pointer;font:inherit}
   #fnav .br{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:4px 8px;border-radius:999px}
@@ -46,14 +46,14 @@
   #fnav-menu nav{margin-top:16px;border-top:1px solid #e3e1da}
   #fnav-menu nav a{display:flex;justify-content:space-between;padding:18px 0;border-bottom:1px solid #e3e1da;
     color:inherit;text-decoration:none;font-size:22px;font-weight:600;letter-spacing:-.01em}
-  #fnav-menu nav a::after{content:"→";color:#2f6b4f}
-  #fnav-menu nav a[aria-current]{color:#2f6b4f}
+  #fnav-menu nav a::after{content:"→";color:#2b62b8}
+  #fnav-menu nav a[aria-current]{color:#2b62b8}
   #fnav-menu .foot{margin-top:auto;display:flex;align-items:center;gap:8px}
   #fnav-menu .foot a{color:#6b706c;text-decoration:none;font-size:13px;padding:8px 4px}
   #fnav-menu .foot .home{margin-right:auto;font-size:18px}
   #fnav-menu .foot a.br{color:#fff;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
   #fnav-menu .foot a.br:not([aria-current]){background:none;color:#6b706c}
-  #fnav :focus-visible,#fnav-tab:focus-visible,#fnav-menu :focus-visible{outline:2px solid #2f6b4f;outline-offset:2px}`;
+  #fnav :focus-visible,#fnav-tab:focus-visible,#fnav-menu :focus-visible{outline:2px solid #2b62b8;outline-offset:2px}`;
 
   const ICON = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
   const BARS = ICON('<path d="M4 7h16M4 12h16M4 17h16"/>');

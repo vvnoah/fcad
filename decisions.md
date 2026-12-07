@@ -5,6 +5,11 @@ Redesign from the "Fern Tree" brief: Home is a short, stable page: Continue, pin
 Notes are saved offline and never changed; Ask Fern drafts a title + handover you edit and keep next to the original.
 The top bar shows where Fern runs (this iPhone · My PC via Tailscale · external later); nothing is sent before you see where and what.
 
+## 2026-12-07 — The calm look takes my logo's colours too: gold with a gradient instead of green
+Like the logo: the gold leaves get a gradient (light top-left → dark bottom-right) to give the colour life.
+Gold = what matters most (Continue, Save, Ask Fern), with ink on it; FRN blue = links, headings, focus; red = small dots.
+Replaces the one deep green from the Figma "fcad" file (2026-12-06).
+
 ## 2026-12-07 — My own logo in the app, and its colours in the newspaper look
 The round mark (from Birdhouse) sits top-left and is the home-screen icon. Newspaper: FRN's blue for headlines,
 the gold of the leaves instead of newspaper yellow, the red sun only as the dot of a pinned note.

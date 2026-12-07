@@ -1,5 +1,7 @@
 /* fcad look: one file for every page, so the whole site changes together.
-   From the Figma "fcad" file: warm paper, dark ink, one deep green, thin lines, lots of air.
+   Warm paper, dark ink, thin lines, lots of air, and the colours of my own logo (logo.png):
+   gold leaves with a gradient (light top-left → dark bottom-right, like light on a leaf) for what matters most,
+   the blue of FRN for links and headings, the red sun only for a small dot.
    Few words: the layout should speak for itself. Icons get an aria-label so screen readers still hear words.
    Use it with:  <link rel="stylesheet" href="../look.css">  (before the page's own styles)
    Inter if the device has it, otherwise the system font: nothing is loaded from elsewhere. */
@@ -11,8 +13,11 @@
   --ink: #1d211f;       /* text */
   --muted: #6b706c;     /* less important text */
   --line: #e3e1da;      /* dividers */
-  --green: #2f6b4f;     /* the one accent: what you tap, what is on */
-  --on-green: #ffffff;
+  --gold: #efce22;      /* the leaves */
+  --leaf: linear-gradient(135deg, #f7e468 0%, #efce22 38%, #cfb21d 72%, #a88f17 100%);   /* gold with life in it */
+  --on-gold: #1d211f;   /* ink on gold: white would be hard to read */
+  --blue: #2b62b8;      /* FRN's blue: links, headings, focus */
+  --red: #bf2933;       /* the sun: only small dots */
   --radius: 12px;
   --shadow: 0 6px 24px #0000001a;
   color-scheme: light;
@@ -29,7 +34,7 @@ body {
 }
 
 h1, h2 { letter-spacing: -.02em; }
-a { color: var(--green); }
+a { color: var(--blue); }
 
 /* Buttons: quiet by default, green when it is the main thing to do. */
 button {
@@ -43,8 +48,8 @@ button {
   font-weight: 500;
   cursor: pointer;
 }
-button.main, button.accent { background: var(--green); color: var(--on-green); font-weight: 600; }
-button[aria-pressed="true"] { background: var(--green); color: var(--on-green); }
+button.main, button.accent { background: var(--leaf); color: var(--on-gold); font-weight: 600; box-shadow: 0 2px 8px #a88f1733; }
+button[aria-pressed="true"] { background: var(--leaf); color: var(--on-gold); }
 button.icon { width: 44px; padding: 0; display: inline-grid; place-items: center; }
 button svg, .icon svg { width: 20px; height: 20px; }
 
@@ -58,4 +63,4 @@ input, textarea {
   padding: 10px 12px;
 }
 
-:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
