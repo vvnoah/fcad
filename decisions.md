@@ -5,6 +5,11 @@ Redesign from the "Fern Tree" brief: Home is a short, stable page: Continue, pin
 Notes are saved offline and never changed; Ask Fern drafts a title + handover you edit and keep next to the original.
 The top bar shows where Fern runs (this iPhone · My PC via Tailscale · external later); nothing is sent before you see where and what.
 
+## 2026-12-07 — Counting serves me, not the app: no badges, streaks or nudges
+From the Bible app: badges and a ⚡ streak reward what the app wants (share, subscribe, come back). Roots count visits only to
+show me where I return; no rewards, no notifications, nothing to chase. Prediker 5:1–2 ("zeg alleen het hoognodige"): Fern
+gives one fitting suggestion, not a long explanation. The trail found its way back too: Galaten 2:20 "in dit lichaam".
+
 ## 2026-12-07 — Idea: trails with "why this turn", and side paths vs. roots on Home
 From Wikipedia's Year in Review (start → end cards) and Gent → gentilis → a mushroom. Each turn can carry a one-tap why
 (👂 sound · 🔤 spelling · 💡 meaning · 🖼 image); Fern may suggest, never fills it in. Side paths fade; roots (often revisited) stay.
