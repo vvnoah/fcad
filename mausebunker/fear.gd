@@ -28,7 +28,8 @@ func _ready() -> void:
 	_breath.play()
 	var hud := CanvasLayer.new()
 	add_child(hud)
-	main.crank.meter(hud, _wind, 96, Color(0.45, 0.7, 1.0), "breath")
+	# in peace there is no "sick" meter (68), so breath moves up into its place
+	main.crank.meter(hud, _wind, 68 if main.peaceful else 96, Color(0.45, 0.7, 1.0), "breath")
 
 
 func _process(delta: float) -> void:
