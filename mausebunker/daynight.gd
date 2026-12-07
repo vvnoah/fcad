@@ -15,11 +15,15 @@ const NAMED := {"day": 8.0, "noon": 12.0, "night": 21.0, "midnight": 0.0}
 
 var hour := 22.0            # start at night: it's a horror game
 var speed := 1.0
+var peaceful := false       # set by main.gd: then it's a still, sunny morning
 var env := Environment.new()
 var sun := DirectionalLight3D.new()
 
 
 func _ready() -> void:
+	if peaceful:
+		hour = 9.5              # morning sun, low enough for long soft shadows
+		speed = 0.0             # and it stays morning
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled = true
@@ -47,6 +51,11 @@ func _apply() -> void:
 	env.ambient_light_color = Color(0.05, 0.06, 0.07).lerp(Color(0.16, 0.17, 0.19), day)
 	env.fog_light_color = Color(0.02, 0.02, 0.03).lerp(Color(0.3, 0.33, 0.36), day)
 	env.fog_density = lerp(0.06, 0.02, day)
+	if peaceful:   # warmer light, brighter inside, only a thin haze
+		sun.light_color = Color(1.0, 0.93, 0.8)
+		env.ambient_light_color = Color(0.42, 0.4, 0.36)
+		env.fog_light_color = Color(0.75, 0.8, 0.85)
+		env.fog_density = 0.008
 
 
 func clock() -> String:

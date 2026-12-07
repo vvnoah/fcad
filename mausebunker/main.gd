@@ -40,8 +40,18 @@ var keys := preload("res://keys.gd").new()     # Esc / ⚙: choose your own keys
 var _caught := false
 var console := preload("res://console.gd").new()
 
+# Peaceful mode: daylight, warm steady lamps, and a tree instead of the lamp post.
+# Switch it with the ☀ button or by typing "peace"; on the web also with ?peace in the address.
+# static = it stays when the scene reloads (get_tree().reload_current_scene()).
+static var peaceful := false
+static var _asked_url := false
+
 
 func _ready() -> void:
+	if not _asked_url and OS.has_feature("web"):   # once: does the address say ?peace?
+		_asked_url = true
+		peaceful = str(JavaScriptBridge.eval("location.search")).contains("peace")
+	daynight.peaceful = peaceful
 	rows = FileAccess.get_file_as_string(MAP).strip_edges(false, true).split("\n")
 	concrete.albedo_color = Color(0.42, 0.42, 0.4)   # grey, a bit dirty
 	concrete.roughness = 1.0
@@ -129,7 +139,7 @@ func _add_lamps_and_start() -> void:
 			match rows[y][x]:
 				"L": _lamp(x, y, false)
 				"F": _lamp(x, y, true)
-				"P": _lamp_post(x, y)
+				"P": _tree(x, y) if peaceful else _lamp_post(x, y)
 				"S": _add_player(centre(x, y, 1.0))
 				"M": _monsters.append(Vector2i(x, y))
 				"+": _medicine.append(Vector2i(x, y))
@@ -149,7 +159,7 @@ func _add_lamps_and_start() -> void:
 func _lamp(x: int, y: int, flickers: bool) -> void:
 	var light := OmniLight3D.new()
 	light.position = centre(x, y, HEIGHT - 0.3)
-	light.light_color = Color(0.75, 0.85, 1.0)   # cold tube light
+	light.light_color = Color(1.0, 0.88, 0.7) if peaceful else Color(0.75, 0.85, 1.0)   # warm, or cold tube light
 	light.omni_range = 8.0
 	light.light_energy = 0.7
 	add_child(light)
@@ -162,7 +172,7 @@ func _lamp(x: int, y: int, flickers: bool) -> void:
 	tube.material_override = glow
 	tube.position = centre(x, y, HEIGHT - 0.03)
 	add_child(tube)
-	if flickers:
+	if flickers and not peaceful:   # in peace nothing flickers
 		flicker.append(light)
 
 
@@ -184,6 +194,47 @@ func _lamp_post(x: int, y: int) -> void:
 	flicker.append(light)
 
 
+func _tree(x: int, y: int) -> void:
+	# Where the lamp post stands, a tree grows: a trunk you bump into, and a crown of green balls.
+	var bark := StandardMaterial3D.new()
+	bark.albedo_color = Color(0.36, 0.25, 0.16)
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.22
+	trunk.bottom_radius = 0.35
+	trunk.height = 3.0
+	var body := StaticBody3D.new()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = trunk
+	mesh.material_override = bark
+	var shape := CollisionShape3D.new()
+	shape.shape = CylinderShape3D.new()
+	shape.shape.radius = 0.35
+	shape.shape.height = 3.0
+	body.add_child(mesh)
+	body.add_child(shape)
+	body.position = centre(x, y, 1.5)
+	add_child(body)
+	var leaves := StandardMaterial3D.new()
+	leaves.albedo_color = Color(0.3, 0.55, 0.22)
+	leaves.roughness = 0.9
+	# (offset from the top of the trunk, radius): a few overlapping balls look like a crown
+	for ball in [[Vector3(0, 1.2, 0), 1.9], [Vector3(1.1, 0.7, 0.4), 1.3],
+			[Vector3(-1.0, 0.8, -0.5), 1.4], [Vector3(0.3, 0.6, -1.1), 1.2], [Vector3(-0.4, 0.5, 1.1), 1.2]]:
+		var crown := MeshInstance3D.new()
+		crown.mesh = SphereMesh.new()
+		crown.mesh.radius = ball[1]
+		crown.mesh.height = ball[1] * 2
+		crown.material_override = leaves
+		crown.position = centre(x, y, 3.0) + ball[0]
+		add_child(crown)
+
+
+## Switch peaceful mode and build the bunker again (the ☀ button, or typing "peace").
+func toggle_peace() -> void:
+	peaceful = not peaceful
+	get_tree().reload_current_scene()
+
+
 func _process(_delta: float) -> void:
 	# Flicker: mostly on, sometimes a short dip. randf() is a new random number each frame.
 	for light in flicker:
@@ -200,7 +251,7 @@ func _add_player(at: Vector3) -> void:
 	torch.spot_range = 14.0
 	torch.spot_angle = 22.0
 	torch.light_energy = 2.0
-	torch.shadow_enabled = true
+	torch.shadow_enabled = not peaceful   # in daylight its shadows only drew rings on the tree
 	player.camera.add_child(torch)
 	crank.torch = torch          # the crank battery decides how bright it is (crank.gd)
 	crank.player = player

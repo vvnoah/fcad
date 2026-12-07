@@ -2,6 +2,10 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — Peaceful mode (☀): a sunny morning, and the lamp post becomes a tree
+The bunker felt sad; I want it lovely too. ☀ button, typing `peace`, or `?peace` in the address switches it.
+A first step: still 9:30 morning, warm steady lamps, a tree in the courtyard. Next: grass, flowers, hedges, birds; the monster is still there for now.
+
 ## 2026-12-07 — Flash (G): a full battery dumped at once blinds the monster (my own idea, caught on the phone)
 Only with ≥ 90 % battery, within 8 m, in front of you (35°), no wall between: it freezes 3.5 s, screeches, then flees
 to a far spot by a route that never passes you. The price: dark afterwards, the cranking was loud, and a miss wastes it all.

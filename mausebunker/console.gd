@@ -10,6 +10,7 @@ var player: Node            # paused while you type, so W A S D don't walk
 var line := LineEdit.new()
 var answer := Label.new()
 var button := Button.new()
+var sun_button := Button.new()   # ☀ peaceful mode on/off
 var answer_left := 0.0      # seconds until the answer fades
 
 
@@ -31,6 +32,14 @@ func _ready() -> void:
 	button.focus_mode = Control.FOCUS_NONE   # a tap shouldn't steal the keyboard
 	button.pressed.connect(func(): _say(daynight.next_part()))
 	add_child(button)
+
+	sun_button.text = "☀"
+	sun_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	sun_button.offset_left = -156; sun_button.offset_right = -104; sun_button.offset_top = 12; sun_button.offset_bottom = 60
+	sun_button.focus_mode = Control.FOCUS_NONE
+	sun_button.tooltip_text = "peaceful mode"
+	sun_button.pressed.connect(func(): get_parent().toggle_peace())
+	add_child(sun_button)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -63,6 +72,10 @@ func _close() -> void:
 
 
 func _run(text: String) -> void:
+	if text.strip_edges().trim_prefix("/").to_lower() == "peace":
+		_close()
+		get_parent().toggle_peace()
+		return
 	_say(daynight.command(text))
 	_close()
 
