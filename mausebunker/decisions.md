@@ -2,6 +2,10 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — You hear the monster: footsteps, breathing, a screech
+In 3D (direction, distance, muffled far away), made in code like the crank. A step per metre: slow wandering, fast hunting.
+Its hearing and yours now mirror each other: standing still in the dark and listening becomes a real choice.
+
 ## 2026-12-06 — Goal: escape before the bunker makes you too sick
 The monster blocked the entrance; the exit is in the far bottom-left room (59 steps), behind a new doorway.
 Sickness: 5 minutes to collapse; slower, swaying view, green haze, and coughing is noise (12 m) the monster hears.

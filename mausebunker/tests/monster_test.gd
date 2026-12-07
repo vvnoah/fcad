@@ -9,6 +9,7 @@ var monster: CharacterBody3D
 var frames := 0
 var battery_at_start := 0.0
 var dist_at_crank := 0.0
+var steps_at_crank := 0
 
 func _initialize() -> void:
 	main = load("res://main.tscn").instantiate()
@@ -35,6 +36,9 @@ func _process(_delta: float) -> bool:
 		monster.path.clear()
 		monster.state = monster.WANDER
 		dist_at_crank = monster.global_position.distance_to(player.global_position)
+		ok(monster.steps > 0, "you hear it walk: %d footsteps in 2 s of wandering" % monster.steps)
+		ok(monster._breath.playing, "you hear it breathe")
+		steps_at_crank = monster.steps
 		Input.action_press("crank")
 	if frames == 130:
 		ok(crank.cranking and crank.noise_radius() == crank.LOUD_CRANK, "cranking is loud: heard up to %d m" % crank.LOUD_CRANK)
@@ -44,9 +48,18 @@ func _process(_delta: float) -> bool:
 		var d := monster.global_position.distance_to(player.global_position)
 		ok(monster.state != monster.WANDER, "the monster heard you (state %d)" % monster.state)
 		ok(d < dist_at_crank - 2.0, "and it came closer: %.1f m → %.1f m" % [dist_at_crank, d])
+		var walked := dist_at_crank - d     # roughly how far it came (straight down your corridor)
+		ok(abs((monster.steps - steps_at_crank) - walked) <= 1.0, "one footstep per metre: %d steps for %.1f m" % [monster.steps - steps_at_crank, walked])
+		# Make it see you: right in front, light on → hunt, screech once, fast breathing.
+		crank.on = true
+		monster.global_position = player.global_position + Vector3(3, 0.2, 0)
+	if frames == 255:
+		ok(monster.state == monster.HUNT and monster.screeches == 1, "it sees you: hunts and screeches once (%d)" % monster.screeches)
+		ok(monster._breath.pitch_scale > 1.0, "breathing faster when hunting: %.2f" % monster._breath.pitch_scale)
 		Input.action_release("crank")
+	if frames == 256:
 		monster.global_position = player.global_position + Vector3(0.6, 0.2, 0)
-	if frames == 260:
+	if frames == 262:
 		ok(main._caught, "close enough: caught")
 		return true
 	return false

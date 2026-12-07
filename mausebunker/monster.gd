@@ -6,6 +6,10 @@
 #   caught       close enough: main.gd shows "Je bent gepakt" and starts again
 #
 # It sees you further when your light is on (a light in the dark is easy to spot).
+# You can hear it too (all sounds made in code, in 3D: direction and distance, muffled further away):
+#   footsteps   one heavy thud per metre walked: slow while wandering, fast when it hunts
+#   breathing   a hoarse loop, faster and higher when it is after you
+#   screech     once, the moment it starts hunting you
 # Finding the way: map.txt is a grid, so a breadth-first search over the walkable cells gives the
 # shortest route through the corridors; the monster then walks from cell centre to cell centre.
 extends CharacterBody3D
@@ -24,6 +28,16 @@ var unseen := 0.0              # seconds since it last saw you
 var _again := 0.0              # countdown to the next route update while hunting
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+const STEP := 1.0              # metres per footstep
+const BREATH := { WANDER: 0.75, LISTEN: 1.0, HUNT: 1.6 }   # breathing speed (and pitch) per state
+var steps := 0                 # footsteps so far (the tests count them)
+var screeches := 0             # times it screeched
+var _walked := 0.0             # metres since the last footstep
+var _was := WANDER             # state last frame: to notice "just started hunting"
+var _step := AudioStreamPlayer3D.new()
+var _breath := AudioStreamPlayer3D.new()
+var _screech := AudioStreamPlayer3D.new()
+
 
 func _ready() -> void:
 	var shape := CollisionShape3D.new()
@@ -34,6 +48,7 @@ func _ready() -> void:
 	collision_layer = 2           # its own layer: walls stop it, it doesn't push the player around
 	collision_mask = 1
 	_body()
+	_sounds()
 
 
 func _physics_process(delta: float) -> void:
@@ -78,7 +93,9 @@ func _physics_process(delta: float) -> void:
 		velocity.z = v.z
 		look_at(global_position + flat, Vector3.UP)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
+	var before := global_position
 	move_and_slide()
+	_hear(Vector2(global_position.x - before.x, global_position.z - before.z).length())
 
 
 func _sees(player: Node3D, dist: float, lit: bool) -> bool:
@@ -159,3 +176,83 @@ func _body() -> void:
 		eye.material_override = glow
 		eye.position = Vector3(side, 0.8, -0.3)   # front = -z, the way look_at() faces
 		add_child(eye)
+
+
+# --- what it sounds like ---------------------------------------------------------------------
+# AudioStreamPlayer3D: Godot places the sound where the monster is and plays it from the camera's
+# point of view, so left/right and near/far come for free. attenuation_filter: further = more muffled.
+func _sounds() -> void:
+	for p in [[_step, _thud(), 6.0], [_breath, _breathing(), 0.0], [_screech, _shriek(), 10.0]]:
+		var player: AudioStreamPlayer3D = p[0]
+		player.stream = p[1]
+		player.volume_db = p[2]
+		player.unit_size = 4.0                     # full loudness within ~4 m, then it fades
+		player.max_distance = 30.0                 # beyond 30 m: silent
+		player.attenuation_filter_cutoff_hz = 1500.0
+		player.attenuation_filter_db = -18.0       # far away = muffled, as through concrete
+		player.position = Vector3(0, 0.6, 0)       # about where its chest is
+		add_child(player)
+	_breath.play()
+
+
+## Called every physics frame with how far it just walked (metres).
+func _hear(moved: float) -> void:
+	_walked += moved
+	if _walked >= STEP:
+		_walked = 0.0
+		steps += 1
+		_step.pitch_scale = randf_range(0.85, 1.1)   # no two steps alike
+		_step.volume_db = 9.0 if state == HUNT else 4.0
+		_step.play()
+	_breath.pitch_scale = BREATH[state]
+	if state == HUNT and _was != HUNT:
+		screeches += 1
+		_screech.play()
+	_was = state
+
+
+## Build a short 8-bit sound from a function of time t (seconds) that returns -1..1.
+func _make(seconds: float, wave: Callable, loop := false) -> AudioStreamWAV:
+	var rate := 22050
+	var data := PackedByteArray()
+	data.resize(int(rate * seconds))
+	for i in data.size():
+		data[i] = int(clamp(wave.call(float(i) / rate), -1.0, 1.0) * 110.0) & 0xFF
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_8_BITS
+	wav.mix_rate = rate
+	wav.data = data
+	if loop:
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_end = data.size()
+	return wav
+
+
+## A heavy footstep: a low thump (55 Hz, dying fast) with a little grit on top.
+func _thud() -> AudioStreamWAV:
+	var wave := func(t: float) -> float:
+		return (sin(TAU * 55.0 * t) + 0.3 * randf_range(-1, 1)) * exp(-t * 18.0)
+	return _make(0.25, wave)
+
+
+## Hoarse breathing, 3 s: in (quieter, shorter), out (louder, longer). The noise is smoothed
+## (each sample moves only part of the way to a new random value) so it sounds like air, not hiss.
+func _breathing() -> AudioStreamWAV:
+	var air := [0.0]                 # in an array, so the function below can change it
+	var wave := func(t: float) -> float:
+		air[0] += 0.18 * (randf_range(-1, 1) - air[0])
+		var breath := 0.0
+		if t < 1.2:
+			breath = 0.5 * pow(sin(PI * t / 1.2), 2)          # in
+		elif t > 1.4:
+			breath = pow(sin(PI * (t - 1.4) / 1.6), 2)        # out
+		return air[0] * 3.0 * breath * (0.8 + 0.2 * sin(TAU * 70.0 * t))
+	return _make(3.0, wave, true)
+
+
+## The screech when it sees you: a tone sliding down (900 → 300 Hz), rough, fading out.
+func _shriek() -> AudioStreamWAV:
+	var wave := func(t: float) -> float:
+		var f := 900.0 - 750.0 * t
+		return (sin(TAU * f * t) * 0.7 + randf_range(-1, 1) * 0.4) * min(t * 20.0, 1.0) * exp(-t * 2.5)
+	return _make(0.8, wave)
