@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-07 — The bunker looks used: concrete, water streaks, stains, room signs (grime.gd)
+Made in code like the sounds; a fixed seed (1975) keeps every stain in its place. Flat planes, not Decals, because the
+phone/web renderer (compatibility) only gets decals in Godot 4.8: when 4.8 is stable, switch them over (they wrap corners).
+Signs only light up in your torch: a number is a landmark, so finding your way becomes part of the game. Peace: signs, no grime.
+
 ## 2026-12-07 — Peace has days and nights: by night the tree becomes a camera pole
 The clock runs again in peace (start 9:30). Day: the garden and the tree. Night: soft blue moonlight, the birds sleep,
 and where the tree stood a security camera on a pole slowly looks around with a blinking red light.

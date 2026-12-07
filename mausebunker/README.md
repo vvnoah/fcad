@@ -22,9 +22,10 @@ Play on a phone or laptop: https://vvnoah.github.io/fcad/dev/mausebunker/
 | `console.gd` | test command line like Minecraft: press `/` or `T`, type `time set day` / `night` / `13` or `time speed 60`. Phone: the TIME button |
 | `crank.gd` | the hand-crank lamp: battery drains while lit, cranking charges it, makes noise and slows you; the two meters top-left |
 | `health.gd` | getting sick over time (5 min to collapse), coughing, medicine, the exit, the messages on screen |
+| `grime.gd` | the abandoned look, made in code: concrete texture, water streaks, floor stains (not in peace), enamel room signs by every doorway (`1.07`, some with a word: LABOR, TIERHALTUNG…) |
 | `birds.gd` | peaceful mode: four birds in the garden singing songs made in code |
 | `monster.gd` | wanders, hears noise, sees you (further when your light is on), hunts; finds its way over the map grid |
 | `main.gd` | builds the 3D bunker from map.txt (like peukenneuker's house): walls, floor, ceiling, lamps, fog, your flashlight |
 | `player.gd`, `controls.gd` | first-person walking: keys + mouse, two thumbs, or a controller (copied from `design/godot`) |
 
-Run locally: `godot --path mausebunker` · check: `godot --headless --path mausebunker --script tests/walk_test.gd` `tests/monster_test.gd` and `tests/health_test.gd` · the site build exports it on every push.
+Run locally: `godot --path mausebunker` · check: `godot --headless --path mausebunker --script tests/walk_test.gd` `tests/monster_test.gd` and `tests/health_test.gd` `tests/grime_test.gd` · screenshots (needs a screen): `godot --path mausebunker --script tests/shot.gd` → `tests/out/shot-*.png` · the site build exports it on every push.

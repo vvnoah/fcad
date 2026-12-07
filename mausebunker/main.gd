@@ -10,6 +10,7 @@
 #
 # The flashlight runs on a hand-crank battery (crank.gd); cranking makes noise the monster hears.
 #
+# Concrete texture, water streaks, stains and room signs are in grime.gd.
 # The sun, sky and hour are in daynight.gd; the test command line (time set day) in console.gd.
 #
 # One map cell is CELL metres. Map x goes to 3D x, map y goes to 3D z (north = away, -z).
@@ -39,6 +40,7 @@ var monsters: Array[Node] = []
 var keys := preload("res://keys.gd").new()     # Esc / ⚙: choose your own keys
 var _caught := false
 var console := preload("res://console.gd").new()
+var grime := preload("res://grime.gd").new()   # concrete texture, water streaks, stains, room signs
 var tree_nodes: Array[Node3D] = []     # peace: the tree, shown by day
 var camera_nodes: Array[Node3D] = []   # peace: the camera pole, shown by night
 var _camera_heads: Array[Node3D] = []  # the part that turns and looks around
@@ -66,6 +68,8 @@ func _ready() -> void:
 	_add_walls()
 	_add_floor()
 	_add_ceiling()
+	grime.main = self
+	add_child(grime)
 	if peaceful:
 		_add_garden()
 	_add_lamps_and_start()
