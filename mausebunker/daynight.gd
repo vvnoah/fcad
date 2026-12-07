@@ -59,6 +59,17 @@ func _apply() -> void:
 		env.fog_density = lerp(0.02, 0.008, day)
 
 
+func part_of_day() -> String:
+	"""ochtend 6–12, middag 12–18, avond 18–23, nacht 23–6: for the greeting in peace."""
+	if hour >= 6.0 and hour < 12.0:
+		return "ochtend"
+	if hour >= 12.0 and hour < 18.0:
+		return "middag"
+	if hour >= 18.0 and hour < 23.0:
+		return "avond"
+	return "nacht"
+
+
 func clock() -> String:
 	return "%02d:%02d" % [int(hour), int(fmod(hour, 1.0) * 60)]
 

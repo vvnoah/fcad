@@ -24,6 +24,7 @@ var _bar := ProgressBar.new()
 var _haze := ColorRect.new()
 var _say := Label.new()
 var _done := false
+var _part := ""                # peace: the part of the day we last greeted
 
 
 func _ready() -> void:
@@ -41,15 +42,17 @@ func _ready() -> void:
 	_say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_say.add_theme_font_size_override("font_size", 24)
 	hud.add_child(_say)
-	if main.peaceful:
-		message("Een rustige ochtend.", 4.0)
-	else:
+	if not main.peaceful:
 		message("De ingang is dicht. Zoek een andere uitgang.", 6.0)
 
 
 func _process(delta: float) -> void:
 	if _done:
 		return
+	# In peace: greet each part of the day as it begins (and at the start): "Een rustige avond."
+	if main.peaceful and main.daynight.part_of_day() != _part:
+		_part = main.daynight.part_of_day()
+		message("Een rustige " + _part + ".", 4.0)
 	if not main.peaceful:   # in peace the bunker doesn't make you sick
 		sick = min(1.0, sick + SICKEN * delta)
 	var player: CharacterBody3D = main.player

@@ -25,6 +25,7 @@ func _process(_delta: float) -> bool:
 	var dn = main.daynight
 	if frames == 60:
 		check(dn.hour > 9.4 and dn.hour < 10.0 and dn.speed == 1.0, "a morning, and the clock runs: " + dn.clock())
+		check(main.health._say.text == "Een rustige ochtend.", "greeted: " + main.health._say.text)
 		check(main.flicker.is_empty(), "nothing flickers")
 		check(main.tree_nodes.size() == 1 and main.tree_nodes[0].visible, "by day: a tree in the courtyard")
 		check(not main.camera_nodes[0].visible, "and no camera pole")
@@ -50,6 +51,7 @@ func _process(_delta: float) -> bool:
 	if frames == 620:
 		check(not main.tree_nodes[0].visible, "at midnight the tree is gone")
 		check(main.camera_nodes[0].visible, "and a camera pole stands there")
+		check(main.health._say.text == "Een rustige nacht.", "greeted: " + main.health._say.text)
 		main.set_meta("turn", main._camera_heads[0].rotation.y)
 		birds().sung = 0
 	if frames == 900:
