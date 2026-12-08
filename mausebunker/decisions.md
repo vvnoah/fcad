@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-08 — Peace: a whitewashed bunker with a mint band, terracotta floor, bright lamps
+The corridors were grey and gloomy even on a sunny morning: the sun never reaches inside. Now walls and ceiling are
+smooth white, the bottom 1.2 m mint green with a yellow stripe (like an old school), lamps twice as bright, ambient
+light warm white, the haze golden and thin. Horror keeps its grey concrete: nothing changed there.
+
 ## 2026-12-08 — One UI style (ui.gd): round icons instead of words, buttons in an arc around jump
 Five word buttons covered the middle of the phone screen and overlapped the hints. Now: icons drawn in code, an arc
 bottom-right where the thumb already is, ≥ 44 pt each. Noise and breath meters only show when they change something.

@@ -11,7 +11,7 @@ Medicine boxes (white, green cross) make you better. Fully sick, you collapse.
 
 Controls: walk W A S D + mouse · **hold C to crank** · **F light on/off** · phone: round icon buttons in an arc around jump (bottom-right) ·
 controller: X / Square crank, Y / Triangle light.
-**☀ peaceful mode** (or type `peace`, or add `?peace` to the address): a sunny morning, warm lamps, a garden in the courtyard (grass, flowers, hedges, a tree), birdsong, no monster and no sickness. At night the tree becomes a camera pole and the birds sleep.
+**☀ peaceful mode** (or type `peace`, or add `?peace` to the address): a sunny morning, a whitewashed bunker with a mint-green painted band and a terracotta floor, bright warm lamps, a garden in the courtyard (grass, flowers, hedges, a tree), birdsong, no monster and no sickness. At night the tree becomes a camera pole and the birds sleep.
 
 Play on a phone or laptop: https://vvnoah.github.io/fcad/dev/mausebunker/
 
@@ -30,4 +30,4 @@ Play on a phone or laptop: https://vvnoah.github.io/fcad/dev/mausebunker/
 | `main.gd` | builds the 3D bunker from map.txt (like peukenneuker's house): walls, floor, ceiling, lamps, fog, your flashlight |
 | `player.gd`, `controls.gd` | first-person walking: keys + mouse, two thumbs, or a controller (copied from `design/godot`) |
 
-Run locally: `godot --path mausebunker` · check: `godot --headless --path mausebunker --script tests/walk_test.gd` `tests/monster_test.gd` and `tests/health_test.gd` `tests/grime_test.gd` `tests/furniture_test.gd` · screenshots (needs a screen): `godot --path mausebunker --script tests/shot.gd` → `tests/out/shot-*.png`; the phone screen: `tests/ui_shot.gd` (add `-- horror` or `-- laptop`) → `tests/out/ui-*.png` · the site build exports it on every push.
+Run locally: `godot --path mausebunker` · check: `godot --headless --path mausebunker --script tests/walk_test.gd` `tests/monster_test.gd` and `tests/health_test.gd` `tests/grime_test.gd` `tests/furniture_test.gd` · screenshots (needs a screen): `godot --path mausebunker --script tests/shot.gd` (add `-- peace` for peaceful mode) → `tests/out/shot-*.png`; the phone screen: `tests/ui_shot.gd` (add `-- horror` or `-- laptop`) → `tests/out/ui-*.png` · the site build exports it on every push.
