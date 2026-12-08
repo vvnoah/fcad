@@ -17,7 +17,7 @@ var beats := 0
 var _until_beat := 1.0
 var _heart := AudioStreamPlayer.new()
 var _breath := AudioStreamPlayer.new()
-var _wind := ProgressBar.new()   # breath for sprinting (player.stamina)
+var _wind = preload("res://ui.gd").Meter.new("breath", Color(0.45, 0.7, 1.0))   # breath for sprinting (player.stamina)
 
 
 func _ready() -> void:
@@ -28,8 +28,9 @@ func _ready() -> void:
 	_breath.play()
 	var hud := CanvasLayer.new()
 	add_child(hud)
-	# in peace there is no "sick" meter (68), so breath moves up into its place
-	main.crank.meter(hud, _wind, 68 if main.peaceful else 96, Color(0.45, 0.7, 1.0), "breath")
+	# in peace there are no noise and sick meters, so breath sits right under the light
+	main.crank.add_meter(hud, _wind, 1 if main.peaceful else 3)
+	_wind.modulate.a = 0.0                     # only shows while you are out of breath
 
 
 func _process(delta: float) -> void:
@@ -50,7 +51,8 @@ func _process(delta: float) -> void:
 
 	var sick: float = main.health.sick
 	var puff: float = 1.0 - main.player.stamina      # out of breath after sprinting
-	_wind.value = main.player.stamina * 100.0
+	_wind.bar.value = main.player.stamina * 100.0
+	_wind.fade(main.player.stamina < 0.99, delta)
 	_breath.pitch_scale = 0.8 + 0.9 * max(fear, puff) + 0.2 * sick
 	_breath.volume_db = lerp(-26.0, -8.0, max(fear, puff, sick * 0.6))
 

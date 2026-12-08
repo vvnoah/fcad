@@ -9,7 +9,7 @@ You need light to see, but making light gives you away.
 Meanwhile the bunker makes you **sick**: you get slower, the view sways, and you **cough** (noise!).
 Medicine boxes (white, green cross) make you better. Fully sick, you collapse.
 
-Controls: walk W A S D + mouse · **hold C to crank** · **F light on/off** · phone: CRANK and LIGHT buttons ·
+Controls: walk W A S D + mouse · **hold C to crank** · **F light on/off** · phone: round icon buttons in an arc around jump (bottom-right) ·
 controller: X / Square crank, Y / Triangle light.
 **☀ peaceful mode** (or type `peace`, or add `?peace` to the address): a sunny morning, warm lamps, a garden in the courtyard (grass, flowers, hedges, a tree), birdsong, no monster and no sickness. At night the tree becomes a camera pole and the birds sleep.
 
@@ -26,7 +26,8 @@ Play on a phone or laptop: https://vvnoah.github.io/fcad/dev/mausebunker/
 | `furniture.gd` | T R C from map.txt: lab tables with old bottles, racks of yellowed animal cages (you can hide behind them), lockers; drawn as 4 MultiMeshes |
 | `birds.gd` | peaceful mode: four birds in the garden singing songs made in code |
 | `monster.gd` | wanders, hears noise, sees you (further when your light is on), hunts; finds its way over the map grid |
+| `ui.gd` | how the screen looks: one style (warm in peace, cold in horror), round icon buttons drawn in code (no words), thin meters with an icon; buttons in an arc around jump, thumb-sized (≥ 44 pt on a phone) |
 | `main.gd` | builds the 3D bunker from map.txt (like peukenneuker's house): walls, floor, ceiling, lamps, fog, your flashlight |
 | `player.gd`, `controls.gd` | first-person walking: keys + mouse, two thumbs, or a controller (copied from `design/godot`) |
 
-Run locally: `godot --path mausebunker` · check: `godot --headless --path mausebunker --script tests/walk_test.gd` `tests/monster_test.gd` and `tests/health_test.gd` `tests/grime_test.gd` `tests/furniture_test.gd` · screenshots (needs a screen): `godot --path mausebunker --script tests/shot.gd` → `tests/out/shot-*.png` · the site build exports it on every push.
+Run locally: `godot --path mausebunker` · check: `godot --headless --path mausebunker --script tests/walk_test.gd` `tests/monster_test.gd` and `tests/health_test.gd` `tests/grime_test.gd` `tests/furniture_test.gd` · screenshots (needs a screen): `godot --path mausebunker --script tests/shot.gd` → `tests/out/shot-*.png`; the phone screen: `tests/ui_shot.gd` (add `-- horror` or `-- laptop`) → `tests/out/ui-*.png` · the site build exports it on every push.

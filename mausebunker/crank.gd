@@ -1,7 +1,7 @@
 # crank.gd — the flashlight runs on a battery you charge with a hand crank. Cranking is loud.
 #
 #   Laptop:      hold C to crank · F light on/off
-#   Phone:       hold CRANK · tap LIGHT            Controller: hold X / Square · Y / Triangle light
+#   Phone:       hold ↻ · tap the bulb               Controller: hold X / Square · Y / Triangle light
 #
 # The dilemma of the game: you need light to see, but making light makes noise, and the monster
 # hears noise (monster.gd asks noise_radius()). Walking is quiet, standing still is silent.
@@ -37,8 +37,11 @@ var _pop := AudioStreamPlayer.new()
 
 var _touch_crank := false
 var _sound := AudioStreamPlayer.new()
-var _bar := ProgressBar.new()
-var _noise := ProgressBar.new()
+const UI = preload("res://ui.gd")
+var _light_meter := UI.Meter.new("light", Color(1.0, 0.85, 0.3))
+var _noise_meter := UI.Meter.new("noise", Color(0.9, 0.3, 0.3))   # not in peace: nothing listens
+var _light_button: Control     # phone buttons that show a state (lit = on)
+var _sneak_button: Control
 
 
 func _ready() -> void:
@@ -52,15 +55,36 @@ func _ready() -> void:
 	add_child(_sound)
 	var hud := CanvasLayer.new()
 	add_child(hud)
-	meter(hud, _bar, 12, Color(1.0, 0.85, 0.3), "light")
-	meter(hud, _noise, 40, Color(0.9, 0.3, 0.3), "noise")
+	add_meter(hud, _light_meter, 0)
+	if not UI.peaceful:
+		add_meter(hud, _noise_meter, 1)
+		_noise_meter.modulate.a = 0.0                       # appears when you make noise
+	# Phone buttons, in an arc around jump (bottom-right), from left to straight up.
+	# Hold: crank, run. Tap: light on/off, sneak on/off, flash. Peace has no flash: nothing to blind.
+	var buttons := [["light", false], ["crank", true], ["sneak", false], ["run", true]]
+	if not UI.peaceful:
+		buttons.append(["flash", false])
 	var touch := DisplayServer.is_touchscreen_available()
-	_touch_button(hud, "CRANK", -300, func(down): _touch_crank = down, true, touch)
-	_touch_button(hud, "LIGHT", -420, func(_down): on = not on, false, touch)
-	# A row higher: sprint while held, sneak on/off (player.gd)
-	_touch_button(hud, "RUN", -300, func(down): player.touch_run = down, true, touch, -60)
-	_touch_button(hud, "SNEAK", -420, func(_down): player.touch_sneak = not player.touch_sneak, false, touch, -60)
-	_touch_button(hud, "FLASH", -300, func(_down): _touch_flash = true, false, touch, -120)
+	for i in buttons.size():
+		var b := UI.IconButton.new(buttons[i][0])
+		b.place_from_bottom_right(UI.arc_slot(i, buttons.size()))
+		b.visible = touch
+		hud.add_child(b)
+		match buttons[i][0]:
+			"light":
+				b.down.connect(func(): on = not on)
+				_light_button = b
+			"crank":
+				b.down.connect(func(): _touch_crank = true)
+				b.up.connect(func(): _touch_crank = false)
+			"sneak":
+				b.down.connect(func(): player.touch_sneak = not player.touch_sneak)
+				_sneak_button = b
+			"run":
+				b.down.connect(func(): player.touch_run = true)
+				b.up.connect(func(): player.touch_run = false)
+			"flash":
+				b.down.connect(func(): _touch_flash = true)
 	_white.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_white.color = Color(1, 1, 1, 0)
 	_white.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -92,8 +116,15 @@ func _process(delta: float) -> void:
 	elif not cranking and _sound.playing:
 		_sound.stop()
 	_sound.pitch_scale = 0.8 + battery * 0.6           # the whirr rises as the battery fills
-	_bar.value = battery * 100.0
-	_noise.value = noise_radius() / LOUD_CRANK * 100.0
+	_light_meter.bar.value = battery * 100.0
+	_noise_meter.bar.value = noise_radius() / LOUD_CRANK * 100.0
+	_noise_meter.fade(_noise_meter.bar.value > 0.0, delta)
+	if _light_button and _light_button.lit != on:          # the bulb button glows while the light is on
+		_light_button.lit = on
+		_light_button.queue_redraw()
+	if _sneak_button and _sneak_button.lit != player.touch_sneak:
+		_sneak_button.lit = player.touch_sneak
+		_sneak_button.queue_redraw()
 
 
 ## How far away you can be heard right now, in metres.
@@ -170,39 +201,11 @@ func _whirr() -> AudioStreamWAV:
 	return wav
 
 
-# --- on screen: two thin meters top-left, and two buttons on a phone ---------------------------
-func meter(hud: CanvasLayer, bar: ProgressBar, top: int, colour: Color, label: String) -> void:
-	bar.show_percentage = false
-	bar.position = Vector2(12, top)
-	bar.size = Vector2(160, 18)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = colour
-	bar.add_theme_stylebox_override("fill", fill)
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0, 0, 0, 0.45)
-	bar.add_theme_stylebox_override("background", back)
-	hud.add_child(bar)
-	var text := Label.new()
-	text.text = label
-	text.position = Vector2(180, top - 3)
-	text.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
-	hud.add_child(text)
-
-
-func _touch_button(hud: CanvasLayer, text: String, from_right: int, act: Callable, hold: bool, show: bool, up := 0) -> void:
-	var b := Button.new()
-	b.text = text
-	b.visible = show
-	b.focus_mode = Control.FOCUS_NONE
-	b.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	b.offset_left = from_right; b.offset_right = from_right + 100
-	b.offset_top = -90 + up; b.offset_bottom = -40 + up
-	if hold:                                   # CRANK: works while held down
-		b.button_down.connect(func(): act.call(true))
-		b.button_up.connect(func(): act.call(false))
-	else:
-		b.pressed.connect(func(): act.call(true))
-	hud.add_child(b)
+# --- on screen: thin meters top-left, one per row (light, noise, sick, breath) ------------------------
+## Rows are 36 units apart; health.gd and fear.gd add theirs below with the same call.
+func add_meter(hud: CanvasLayer, meter: Control, row: int) -> void:
+	meter.position = Vector2(16, 16 + 36 * row)
+	hud.add_child(meter)
 
 
 # --- input action helpers (like controls.gd) ---------------------------------------------------

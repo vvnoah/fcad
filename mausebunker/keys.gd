@@ -18,7 +18,7 @@ var defaults := {}            # action → physical keycode, as the game set the
 var waiting := ""             # the action waiting for a key, or ""
 var _panel := PanelContainer.new()
 var _buttons := {}            # action → its Button
-var _gear := Button.new()
+var _gear = preload("res://ui.gd").IconButton.new("gear", 32.0)   # = UI.SMALL_RADIUS
 
 
 func _ready() -> void:
@@ -106,13 +106,10 @@ func _refresh() -> void:
 
 # --- what it looks like: a dark panel in the middle, one row per action ------------------------
 func _build() -> void:
-	_gear.text = "⚙"
 	_gear.tooltip_text = "Keys"
-	_gear.focus_mode = Control.FOCUS_NONE
 	_gear.visible = not DisplayServer.is_touchscreen_available()   # phones have touch buttons instead
-	_gear.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_gear.offset_left = -52; _gear.offset_right = -12; _gear.offset_top = 12; _gear.offset_bottom = 52
-	_gear.pressed.connect(func(): open(not _panel.visible))
+	_gear.place_from_top_right(Vector2(-200, 48))          # left of the clock and the sun (console.gd)
+	_gear.down.connect(func(): open(not _panel.visible))
 	add_child(_gear)
 
 	var style := StyleBoxFlat.new()

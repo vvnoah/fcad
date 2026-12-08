@@ -9,8 +9,10 @@ var daynight: Node          # set by main.gd
 var player: Node            # paused while you type, so W A S D don't walk
 var line := LineEdit.new()
 var answer := Label.new()
-var button := Button.new()
-var sun_button := Button.new()   # ☀ peaceful mode on/off
+const UI = preload("res://ui.gd")
+# Top-right, one row of round icons (right to left): ☀ peaceful mode · clock: next part of the day · ⚙ keys (keys.gd)
+var sun_button := UI.IconButton.new("sun", UI.SMALL_RADIUS)   # glows while peaceful
+var button := UI.IconButton.new("clock", UI.SMALL_RADIUS)
 var answer_left := 0.0      # seconds until the answer fades
 
 
@@ -18,7 +20,7 @@ func _ready() -> void:
 	line.placeholder_text = "time set day"
 	line.visible = false
 	line.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	line.offset_left = 12; line.offset_right = -110; line.offset_top = 12; line.offset_bottom = 52
+	line.offset_left = 12; line.offset_right = -250; line.offset_top = 12; line.offset_bottom = 52
 	line.text_submitted.connect(_run)
 	add_child(line)
 
@@ -26,20 +28,16 @@ func _ready() -> void:
 	answer.add_theme_color_override("font_color", Color(0.99, 0.85, 0.14))   # logo yellow
 	add_child(answer)
 
-	button.text = "TIME"
-	button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	button.offset_left = -96; button.offset_right = -12; button.offset_top = 12; button.offset_bottom = 60
-	button.focus_mode = Control.FOCUS_NONE   # a tap shouldn't steal the keyboard
-	button.pressed.connect(func(): _say(daynight.next_part()))
-	add_child(button)
-
-	sun_button.text = "☀"
-	sun_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	sun_button.offset_left = -156; sun_button.offset_right = -104; sun_button.offset_top = 12; sun_button.offset_bottom = 60
-	sun_button.focus_mode = Control.FOCUS_NONE
+	sun_button.place_from_top_right(Vector2(-48, 48))
 	sun_button.tooltip_text = "peaceful mode"
-	sun_button.pressed.connect(func(): get_parent().toggle_peace())
+	sun_button.lit = UI.peaceful
+	sun_button.down.connect(func(): get_parent().toggle_peace())
 	add_child(sun_button)
+
+	button.place_from_top_right(Vector2(-124, 48))
+	button.tooltip_text = "time of day"
+	button.down.connect(func(): _say(daynight.next_part()))
+	add_child(button)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

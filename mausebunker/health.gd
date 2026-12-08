@@ -20,7 +20,7 @@ var medicine: Array[Node3D] = []
 var exits: Array[Vector3] = []
 var _coughing := 0.0           # seconds left of the current cough
 var _sound := AudioStreamPlayer.new()
-var _bar := ProgressBar.new()
+var _meter = preload("res://ui.gd").Meter.new("sick", Color(0.45, 0.8, 0.3))
 var _haze := ColorRect.new()
 var _say := Label.new()
 var _done := false
@@ -36,9 +36,12 @@ func _ready() -> void:
 	_haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(_haze)
 	if not main.peaceful:   # in peace you don't get sick: no meter either
-		main.crank.meter(hud, _bar, 68, Color(0.45, 0.8, 0.3), "sick")
-	_say.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_say.offset_top = 90
+		main.crank.add_meter(hud, _meter, 2)
+	# Messages: a band across the top, between the meters (left) and the round buttons (right), wrapped
+	# onto a second line when long, so they never run off the screen or under a button.
+	_say.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_say.offset_left = 260; _say.offset_right = -260; _say.offset_top = 24
+	_say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_say.add_theme_font_size_override("font_size", 24)
 	hud.add_child(_say)
@@ -65,7 +68,7 @@ func _process(delta: float) -> void:
 	# What sickness does to you: slower, swaying view, green edges.
 	player.sick = sick
 	_haze.color = Color(0.15, 0.3, 0.05, sick * 0.35)
-	_bar.value = sick * 100.0
+	_meter.bar.value = sick * 100.0
 	# Medicine within reach?
 	for box in medicine.duplicate():
 		if box.global_position.distance_to(player.global_position) < PICK:

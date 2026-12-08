@@ -2,6 +2,11 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-08 — One UI style (ui.gd): round icons instead of words, buttons in an arc around jump
+Five word buttons covered the middle of the phone screen and overlapped the hints. Now: icons drawn in code, an arc
+bottom-right where the thumb already is, ≥ 44 pt each. Noise and breath meters only show when they change something.
+Peace drops FLASH and the noise meter (nothing to blind, nothing listens); hint texts became a faint ↔ until first touch.
+
 ## 2026-12-07 — Furniture as letters in map.txt: T lab table, R cage rack, C locker (furniture.gd)
 Letters, so I can move furniture by editing the map like everything else; each piece backs onto the nearest wall.
 Routes (yours, the monster's) go around it, sound goes over it; a rack blocks the monster's sight: somewhere to hide.

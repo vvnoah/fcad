@@ -61,6 +61,7 @@ func _ready() -> void:
 		_asked_url = true
 		peaceful = str(JavaScriptBridge.eval("location.search")).contains("peace")
 	daynight.peaceful = peaceful
+	preload("res://ui.gd").use_style(peaceful)   # first: every button and meter built below takes its colours
 	rows = FileAccess.get_file_as_string(MAP).strip_edges(false, true).split("\n")
 	concrete.albedo_color = Color(0.42, 0.42, 0.4)   # grey, a bit dirty
 	concrete.roughness = 1.0

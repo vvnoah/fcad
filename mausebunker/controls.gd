@@ -9,7 +9,7 @@
 #   Keyboard     W A S D move (Z Q S D on AZERTY), Space jump, Shift sprint, Ctrl sneak
 #                (mouse look is in player.gd; keys can be changed in keys.gd's menu)
 #   Controller   left stick move (click it to sprint), right stick look, A / Cross jump, B / Circle sneak
-#   Touch        left thumb walks (joystick), right thumb looks, JUMP bottom-right;
+#   Touch        left thumb walks (joystick), right thumb looks, jump (↑) bottom-right;
 #                each thumb keeps its job until lifted, so both can move at once
 #
 # Keyboard and controller go through Godot's input actions (set up in _ready),
@@ -30,7 +30,8 @@ var _stick_finger := -1        # which finger is on the joystick (-1 = none)
 var _look_finger := -1
 var _stick_centre := Vector2.ZERO
 var _look_last := Vector2.ZERO # where the look finger was last seen
-var _hint := true              # show "move / look" labels until the first touch
+var _hint := true              # show a faint ↔ where to look until the first touch
+const UI = preload("res://ui.gd")
 
 
 func _ready() -> void:
@@ -124,24 +125,19 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	var faint := Color(1, 1, 1, 0.3)
-	var font := get_theme_default_font()
-	# Joystick: always drawn, at rest bottom-left or under the thumb.
+	# Same look as the buttons in ui.gd: dark glass, a thin ring, icons instead of words.
+	var ring := Color(UI.ink(), 0.3)
+	# Joystick: always drawn, at rest bottom-left or under the thumb. It explains itself.
 	var centre := _stick_centre if _stick_finger != -1 else _stick_rest()
-	draw_circle(centre, STICK_RADIUS, Color(0, 0, 0, 0.2))
-	draw_arc(centre, STICK_RADIUS, 0, TAU, 48, faint, 3)
-	draw_circle(centre + _stick * STICK_RADIUS, 28, Color(1, 1, 1, 0.5))
+	draw_circle(centre, STICK_RADIUS, UI.back())
+	draw_arc(centre, STICK_RADIUS, 0, TAU, 48, ring, 2, true)
+	draw_circle(centre + _stick * STICK_RADIUS, 28, Color(UI.ink(), 0.55))
 	# Jump button.
-	draw_circle(_jump_button(), JUMP_RADIUS, faint)
-	draw_string(font, _jump_button() + Vector2(-26, 7), "JUMP", HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
-	if _hint:
-		draw_string(font, _stick_rest() + Vector2(-60, -STICK_RADIUS - 16), "thumb here to walk",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-		# Centre the look hint in the right half, but never past the screen edge.
-		var text := "drag here to look"
-		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		var x: float = min(_screen().x * 0.75 - w / 2, _screen().x - w - 12)
-		draw_string(font, Vector2(x, _screen().y * 0.4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+	draw_circle(_jump_button(), JUMP_RADIUS, UI.back())
+	draw_arc(_jump_button(), JUMP_RADIUS, 0, TAU, 48, ring, 2, true)
+	UI.draw_icon(self, "jump", _jump_button(), JUMP_RADIUS * 0.45, UI.ink())
+	if _hint:   # until the first touch: a faint ↔ in the right half says "drag here to look"
+		UI.draw_icon(self, "look", Vector2(_screen().x * 0.72, _screen().y * 0.42), 34.0, Color(UI.ink(), 0.45))
 
 
 # --- input action helpers -----------------------------------------------------------
