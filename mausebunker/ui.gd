@@ -221,6 +221,25 @@ static func draw_icon(canvas: CanvasItem, name: String, c: Vector2, s: float, co
 				var d := Vector2.from_angle(TAU * i / 6)
 				canvas.draw_line(c + d * s * 0.4, c + d * s * 0.75, colour, w, true)
 				canvas.draw_circle(c + d * s * 0.8, s * 0.13, colour)
+		"ghost":     # normal mode: something haunts the bunker
+			var body := PackedVector2Array()
+			for i in 13:                                       # the round head, left to right over the top
+				var a := PI + PI * i / 12.0
+				body.append(c + Vector2(cos(a) * 0.62, -0.1 + sin(a) * 0.62) * s)
+			for p in [Vector2(0.62, 0.75), Vector2(0.41, 0.55), Vector2(0.2, 0.75), Vector2(0.0, 0.55),
+					Vector2(-0.2, 0.75), Vector2(-0.41, 0.55), Vector2(-0.62, 0.75)]:   # the wavy hem
+				body.append(c + p * s)
+			canvas.draw_colored_polygon(body, colour)
+			for eye in [-0.24, 0.24]:
+				canvas.draw_circle(c + Vector2(eye, -0.15) * s, s * 0.13, Color(0.08, 0.08, 0.1))
+		"play":      # back to the game
+			canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(-0.4, -0.6) * s, c + Vector2(0.6, 0) * s,
+				c + Vector2(-0.4, 0.6) * s]), colour)
+		"reset":     # back to the standard keys: an arrow turning back
+			canvas.draw_arc(c, s * 0.62, deg_to_rad(-200), deg_to_rad(60), 24, colour, w, true)
+			var start := c + Vector2.from_angle(deg_to_rad(-200)) * s * 0.62
+			canvas.draw_colored_polygon(PackedVector2Array([start + Vector2(-0.3, 0.05) * s,
+				start + Vector2(0.3, 0.05) * s, start + Vector2(0, -0.35) * s]), colour)
 		"look":      # arrows left and right: drag to turn
 			for side in [-1.0, 1.0]:
 				canvas.draw_polyline(PackedVector2Array([c + Vector2(side * 0.55, -0.35) * s,

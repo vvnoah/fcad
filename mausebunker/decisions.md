@@ -2,6 +2,16 @@
 
 **Current direction:** survival horror. Your light runs on a hand crank that makes noise, and something in the bunker hunts you by sound and sight. My own idea, from before I knew Amnesia: The Bunker.
 
+## 2026-12-08 — Switch modes in ⚙ settings or by command; the ☀ left the top bar
+⚙ now on phones too: ☀ peaceful / 👻 normal at the top (the one you're in glows), keys below on a keyboard only.
+Commands `peaceful`, `normal`, `mode` (and `peace` still switches). The choice is remembered on the web;
+`?peace` / `?normal` in the address still win. One place for settings instead of a button that's easy to hit by accident.
+
+## 2026-12-08 — The peaceful night is lovely, not just dark
+Moonlit blue instead of grey, a deep-blue sky with stars and a moon, fireflies in the garden, crickets when the birds
+sleep, lamps turn amber, and small amber night-lights low on the walls make a warm trail through dark rooms.
+All glowing shapes without real light, in MultiMeshes (a handful of draws): cheap on a phone.
+
 ## 2026-12-08 — Peace: a whitewashed bunker with a mint band, terracotta floor, bright lamps
 The corridors were grey and gloomy even on a sunny morning: the sun never reaches inside. Now walls and ceiling are
 smooth white, the bottom 1.2 m mint green with a yellow stripe (like an old school), lamps twice as bright, ambient

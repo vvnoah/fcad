@@ -2,6 +2,7 @@
 #   godot --path mausebunker --script tests/ui_shot.gd                 → tests/out/ui-phone.png   (peaceful mode)
 #   godot --path mausebunker --script tests/ui_shot.gd -- horror       → tests/out/ui-phone-horror.png
 #   godot --path mausebunker --script tests/ui_shot.gd -- laptop       → tests/out/ui-laptop.png  (no touch buttons)
+#   … add  menu  to any of these: the ⚙ settings menu open             → tests/out/ui-…-menu.png
 # "Phone" = an iPhone held sideways (844 x 390 points, see the size below). A laptop has no touchscreen, so its touch buttons stay hidden:
 # this script switches them on by hand, to see what the phone sees.
 extends SceneTree
@@ -19,6 +20,8 @@ func _initialize() -> void:
 	main_script.peaceful = not words.has("horror")         # peaceful is a static var: set it before the bunker is built
 	if words.has("horror"):
 		name_of_shot += "-horror"
+	if words.has("menu"):
+		name_of_shot += "-menu"
 	# The game stretches to 648 units of height (project.godot: canvas_items + expand, base 1152 x 648),
 	# so an iPhone sideways (844 x 390 points) is 648 * 844 / 390 = 1402 units wide: the same picture, smaller.
 	root.size = Vector2i(1402, 648) if phone else Vector2i(1280, 720)
@@ -29,6 +32,10 @@ func _process(_delta: float) -> bool:
 	frames += 1
 	if frames == 5 and phone:
 		show_touch_buttons(main)
+	if frames == 50 and OS.get_cmdline_user_args().has("menu"):
+		main.keys.open(true)
+		for part in main.keys.keyboard_part:
+			part.visible = not phone                # a phone has no keys to set
 	if frames == 5:
 		main.player.position = main.centre(26, 7, 1.0)      # the start, looking west down the corridor
 		main.player.yaw = deg_to_rad(90)

@@ -1,5 +1,7 @@
-# keys.gd — choose your own keys. Esc (or the ⚙ top-right) opens it and pauses the game.
+# keys.gd — the settings menu. Esc (or the ⚙ top-right, also on a phone) opens it and pauses the game.
 #
+#   Top: two round buttons, ☀ peaceful and 👻 normal; the mode you're in glows. Tap the other to switch.
+#   Below (keyboard only, a phone has no keys to set): your own keys —
 #   click an action → "press a key…" → the key you press next becomes that action's key (Esc = never mind)
 #   Default puts everything back. Your choice is kept in user://keys.cfg, so it is there next time.
 #
@@ -18,7 +20,10 @@ var defaults := {}            # action → physical keycode, as the game set the
 var waiting := ""             # the action waiting for a key, or ""
 var _panel := PanelContainer.new()
 var _buttons := {}            # action → its Button
-var _gear = preload("res://ui.gd").IconButton.new("gear", 32.0)   # = UI.SMALL_RADIUS
+const UI = preload("res://ui.gd")
+var _gear = UI.IconButton.new("gear", UI.SMALL_RADIUS)
+var _modes := {}              # "peaceful" / "normal" → its round button in the menu
+var keyboard_part: Array[Control] = []   # the key list and ↺: hidden on a touchscreen
 
 
 func _ready() -> void:
@@ -106,16 +111,15 @@ func _refresh() -> void:
 
 # --- what it looks like: a dark panel in the middle, one row per action ------------------------
 func _build() -> void:
-	_gear.tooltip_text = "Keys"
-	_gear.visible = not DisplayServer.is_touchscreen_available()   # phones have touch buttons instead
-	_gear.place_from_top_right(Vector2(-200, 48))          # left of the clock and the sun (console.gd)
+	_gear.tooltip_text = "Settings"
+	_gear.place_from_top_right(Vector2(-48, 48))           # top-right corner; the clock sits left of it (console.gd)
 	_gear.down.connect(func(): open(not _panel.visible))
 	add_child(_gear)
 
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.05, 0.06, 0.92)
+	style.bg_color = Color(UI.back(), 0.92)
 	style.set_content_margin_all(20)
-	style.set_corner_radius_all(10)
+	style.set_corner_radius_all(22)
 	_panel.add_theme_stylebox_override("panel", style)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -123,16 +127,32 @@ func _build() -> void:
 	add_child(_panel)
 
 	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", 12)
 	_panel.add_child(list)
-	var title := Label.new()
-	title.text = "Keys"
-	title.add_theme_font_size_override("font_size", 22)
-	list.add_child(title)
+	# The mode: ☀ peaceful · 👻 normal. The one you're in glows; the other switches (main.set_peaceful).
+	var modes := HBoxContainer.new()
+	modes.alignment = BoxContainer.ALIGNMENT_CENTER
+	modes.add_theme_constant_override("separation", 28)
+	list.add_child(modes)
+	for mode in [["peaceful", "sun"], ["normal", "ghost"]]:
+		var b = UI.IconButton.new(mode[1])
+		b.tooltip_text = mode[0]
+		b.lit = (mode[0] == "peaceful") == UI.peaceful
+		var choose_peaceful: bool = mode[0] == "peaceful"
+		b.down.connect(func():
+			if main:
+				main.set_peaceful(choose_peaceful))
+		modes.add_child(b)
+		_modes[mode[0]] = b
+	# Your keys: only with a keyboard.
+	var keyboard := VBoxContainer.new()
+	keyboard.add_theme_constant_override("separation", 6)
+	keyboard.visible = not DisplayServer.is_touchscreen_available()
+	list.add_child(keyboard)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 24)
-	list.add_child(grid)
+	keyboard.add_child(grid)
 	for a in ACTIONS:
 		var name := Label.new()
 		name.text = a[1]
@@ -143,20 +163,22 @@ func _build() -> void:
 		b.pressed.connect(func(): waiting = a[0]; _refresh())
 		grid.add_child(b)
 		_buttons[a[0]] = b
+	# Bottom row: ↺ standard keys (keyboard only) · ▶ back to the game
 	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 28)
 	list.add_child(row)
-	var reset := Button.new()
-	reset.text = "Default"
-	reset.focus_mode = Control.FOCUS_NONE
-	reset.pressed.connect(func():
+	var reset = UI.IconButton.new("reset", UI.SMALL_RADIUS)
+	reset.tooltip_text = "standard keys"
+	reset.visible = keyboard.visible
+	keyboard_part = [keyboard, reset]
+	reset.down.connect(func():
 		for a in ACTIONS:
 			set_key(a[0], defaults[a[0]])
 		_save(); _refresh())
 	row.add_child(reset)
-	var back := Button.new()
-	back.text = "Play"
-	back.focus_mode = Control.FOCUS_NONE
-	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back.pressed.connect(func(): open(false))
+	var back = UI.IconButton.new("play")
+	back.tooltip_text = "play"
+	back.down.connect(func(): open(false))
 	row.add_child(back)
 	_refresh()

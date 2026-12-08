@@ -1,6 +1,7 @@
 # Headless check of peaceful mode:
 #   by day:   a sunny morning, a tree, flowers, birds, no monster, not sick; grass you walk over, hedges that stop you
-#   by night: the tree becomes a camera pole that looks around, and the birds sleep
+#   by night: the tree becomes a camera pole that looks around, the birds sleep and crickets chirp,
+#             stars and fireflies come out, the lamps turn amber
 #   godot --headless --path mausebunker --script tests/peace_test.gd
 extends SceneTree
 
@@ -10,7 +11,7 @@ var walk_from: Vector3
 
 func _initialize() -> void:
 	var scene: Node = load("res://main.tscn").instantiate()
-	scene.get_script().peaceful = true      # static var: the switch the ☀ button flips
+	scene.get_script().peaceful = true      # static var: the switch the ⚙ menu flips
 	main = scene
 	root.add_child(main)
 
@@ -57,11 +58,19 @@ func _process(_delta: float) -> bool:
 		check(main.health._say.text == "Een rustige nacht.", "greeted: " + main.health._say.text)
 		main.set_meta("turn", main._camera_heads[0].rotation.y)
 		birds().sung = 0
+		birds().chirps = 0
+		var lamp: OmniLight3D = main.peace_lamps[0][0]
+		check(lamp.light_color.is_equal_approx(main.night.NIGHT_LAMP), "the lamps are amber night-lights now")
+		check(main.night.darkness == 1.0 and main.night._stars.visible, "stars over the courtyard")
 	if frames == 900:
 		check(not is_equal_approx(main._camera_heads[0].rotation.y, main.get_meta("turn")), "the camera looks around")
 		check(birds().sung == 0, "the birds sleep")
+		check(birds().chirps >= 1, "crickets chirp instead: " + str(birds().chirps))
 		dn.command("time set day")
 	if frames == 910:
 		check(main.tree_nodes[0].visible and not main.camera_nodes[0].visible, "morning: the tree is back")
+		var lamp: OmniLight3D = main.peace_lamps[0][0]
+		check(lamp.light_color.is_equal_approx(main.peace_lamps[0][2]) and not main.night._stars.visible,
+			"and the lamps are bright again, the stars gone")
 		return true
 	return false

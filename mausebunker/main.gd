@@ -27,6 +27,8 @@ const OUTSIDE := ",P"     # map characters with open sky above
 
 var rows: PackedStringArray
 var concrete := StandardMaterial3D.new()
+var peace_lamps: Array = []            # peace: [light, tube glow, day colour, day energy]; night.gd dims them at night
+var night: Node                      # peace only: stars, fireflies, night-lights (night.gd)
 var floor_material := concrete         # peace: a warm terracotta floor of its own (_peaceful_colours)
 var flicker: Array[OmniLight3D] = []
 var daynight := preload("res://daynight.gd").new()
@@ -58,9 +60,10 @@ static var _asked_url := false
 
 
 func _ready() -> void:
-	if not _asked_url and OS.has_feature("web"):   # once: does the address say ?peace?
+	if not _asked_url and OS.has_feature("web"):   # once: ?peace in the address, or else the mode chosen last time
 		_asked_url = true
-		peaceful = str(JavaScriptBridge.eval("location.search")).contains("peace")
+		var address := str(JavaScriptBridge.eval("location.search"))
+		peaceful = address.contains("peace") or (not address.contains("normal") and _saved_mode() == "peaceful")
 	daynight.peaceful = peaceful
 	preload("res://ui.gd").use_style(peaceful)   # first: every button and meter built below takes its colours
 	rows = FileAccess.get_file_as_string(MAP).strip_edges(false, true).split("\n")
@@ -253,6 +256,8 @@ func _lamp(x: int, y: int, flickers: bool) -> void:
 	tube.material_override = glow
 	tube.position = centre(x, y, HEIGHT - 0.03)
 	add_child(tube)
+	if peaceful:
+		peace_lamps.append([light, glow, light.light_color, light.light_energy])
 	if flickers and not peaceful:   # in peace nothing flickers
 		flicker.append(light)
 
@@ -371,9 +376,12 @@ func _add_garden() -> void:
 				at.x += side.x * (CELL - DEEP) / 2
 				_box(Vector3(DEEP, TALL, (y - start) * CELL), at, hedge)
 	_add_flowers()
-	var birds := preload("res://birds.gd").new()   # birdsong, made in code
+	var birds := preload("res://birds.gd").new()   # birdsong, made in code (and crickets at night)
 	birds.main = self
 	add_child(birds)
+	night = preload("res://night.gd").new()        # stars, fireflies, amber night-lights
+	night.main = self
+	add_child(night)
 
 
 func _hedge_here(x: int, y: int, side: Vector2i) -> bool:
@@ -541,10 +549,31 @@ func _day_or_night(delta: float) -> void:
 		d.get_parent().get_child(2).visible = d.visible
 
 
-## Switch peaceful mode and build the bunker again (the ☀ button, or typing "peace").
+## Switch peaceful mode and build the bunker again (typing "peace").
 func toggle_peace() -> void:
-	peaceful = not peaceful
+	set_peaceful(not peaceful)
+
+
+## Peaceful or normal (the ⚙ menu, or typing "peaceful" / "normal"). Remembered for next time.
+## Changing builds the bunker again; choosing the mode you're already in does nothing.
+const SETTINGS := "user://settings.cfg"
+func set_peaceful(yes: bool) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	cfg.set_value("game", "mode", "peaceful" if yes else "normal")
+	cfg.save(SETTINGS)
+	if yes == peaceful:
+		return
+	peaceful = yes
+	get_tree().paused = false                    # the menu paused the game; the new bunker should run
 	get_tree().reload_current_scene()
+
+
+static func _saved_mode() -> String:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS) != OK:
+		return "normal"
+	return cfg.get_value("game", "mode", "normal")
 
 
 func _process(_delta: float) -> void:
@@ -566,6 +595,9 @@ func _add_player(at: Vector3) -> void:
 	torch.spot_angle = 22.0
 	torch.light_energy = 2.0
 	torch.shadow_enabled = not peaceful   # in daylight its shadows only drew rings on the tree
+	if peaceful:                          # a warm torch with a soft edge, not a hard white disc
+		torch.light_color = Color(1.0, 0.9, 0.75)
+		torch.spot_angle_attenuation = 2.5
 	player.camera.add_child(torch)
 	crank.torch = torch          # the crank battery decides how bright it is (crank.gd)
 	crank.player = player

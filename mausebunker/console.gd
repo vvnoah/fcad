@@ -10,8 +10,7 @@ var player: Node            # paused while you type, so W A S D don't walk
 var line := LineEdit.new()
 var answer := Label.new()
 const UI = preload("res://ui.gd")
-# Top-right, one row of round icons (right to left): ☀ peaceful mode · clock: next part of the day · ⚙ keys (keys.gd)
-var sun_button := UI.IconButton.new("sun", UI.SMALL_RADIUS)   # glows while peaceful
+# Top-right, one row of round icons (right to left): ⚙ settings (keys.gd) · clock: next part of the day
 var button := UI.IconButton.new("clock", UI.SMALL_RADIUS)
 var answer_left := 0.0      # seconds until the answer fades
 
@@ -20,19 +19,13 @@ func _ready() -> void:
 	line.placeholder_text = "time set day"
 	line.visible = false
 	line.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	line.offset_left = 12; line.offset_right = -250; line.offset_top = 12; line.offset_bottom = 52
+	line.offset_left = 12; line.offset_right = -180; line.offset_top = 12; line.offset_bottom = 52
 	line.text_submitted.connect(_run)
 	add_child(line)
 
 	answer.position = Vector2(14, 58)
 	answer.add_theme_color_override("font_color", Color(0.99, 0.85, 0.14))   # logo yellow
 	add_child(answer)
-
-	sun_button.place_from_top_right(Vector2(-48, 48))
-	sun_button.tooltip_text = "peaceful mode"
-	sun_button.lit = UI.peaceful
-	sun_button.down.connect(func(): get_parent().toggle_peace())
-	add_child(sun_button)
 
 	button.place_from_top_right(Vector2(-124, 48))
 	button.tooltip_text = "time of day"
@@ -70,9 +63,18 @@ func _close() -> void:
 
 
 func _run(text: String) -> void:
-	if text.strip_edges().trim_prefix("/").to_lower() == "peace":
+	# The mode: "peace" switches; "peaceful" / "normal" (or "mode peaceful" / "mode normal") choose one.
+	var said := text.strip_edges().trim_prefix("/").to_lower().trim_prefix("mode ").strip_edges()
+	if said in ["peace", "peaceful", "normal"]:
 		_close()
-		get_parent().toggle_peace()
+		if said == "peace":
+			get_parent().toggle_peace()
+		else:
+			get_parent().set_peaceful(said == "peaceful")
+		return
+	if said == "mode":
+		_say("peaceful" if get_parent().peaceful else "normal")
+		_close()
 		return
 	_say(daynight.command(text))
 	_close()
