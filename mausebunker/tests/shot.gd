@@ -1,5 +1,6 @@
 # Screenshots from inside the game (needs a screen, not --headless):
 #   godot --path mausebunker --script tests/shot.gd      → tests/out/shot-1.png, shot-2.png, …
+#   … tests/shot.gd -- peace                            → the same spots in peaceful mode
 # Each shot: stand somewhere (map x, y), look in a direction, wait a moment for the light, save what the camera sees.
 extends SceneTree
 
@@ -16,6 +17,7 @@ var frames := 0
 var shot := 0
 
 func _initialize() -> void:
+	load("res://main.gd").peaceful = OS.get_cmdline_user_args().has("peace")   # static: set before building
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 

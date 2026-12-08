@@ -27,6 +27,7 @@ const OUTSIDE := ",P"     # map characters with open sky above
 
 var rows: PackedStringArray
 var concrete := StandardMaterial3D.new()
+var floor_material := concrete         # peace: a warm terracotta floor of its own (_peaceful_colours)
 var flicker: Array[OmniLight3D] = []
 var daynight := preload("res://daynight.gd").new()
 var crank := preload("res://crank.gd").new()
@@ -65,10 +66,14 @@ func _ready() -> void:
 	rows = FileAccess.get_file_as_string(MAP).strip_edges(false, true).split("\n")
 	concrete.albedo_color = Color(0.42, 0.42, 0.4)   # grey, a bit dirty
 	concrete.roughness = 1.0
+	if peaceful:
+		_peaceful_colours()
 	add_child(daynight)
 	sound.main = self
 	add_child(sound)
 	_add_walls()
+	if peaceful:
+		_add_paint()
 	_add_floor()
 	_add_ceiling()
 	grime.main = self
@@ -115,7 +120,7 @@ func _add_floor() -> void:
 		for cx in range(0, width, CHUNK):
 			var size := Vector3(CHUNK * CELL, 0.2, CHUNK * CELL)
 			var mid := Vector3((cx + CHUNK / 2.0) * CELL, 0, (cy + CHUNK / 2.0) * CELL)
-			_box(size, mid + Vector3(0, -0.1, 0))
+			_box(size, mid + Vector3(0, -0.1, 0), floor_material)
 
 
 func _add_ceiling() -> void:
@@ -131,6 +136,60 @@ func _add_ceiling() -> void:
 				x += 1
 			var run := x - start
 			_box(Vector3(run * CELL, 0.2, CELL), centre(start + run / 2.0 - 0.5, y, HEIGHT + 0.1))
+
+
+# --- peace: a whitewashed bunker with a painted band, like an old school ---------------------------
+## Warm white walls and ceiling, a terracotta floor. grime.gd puts the concrete grain on both, softer in peace.
+func _peaceful_colours() -> void:
+	concrete.albedo_color = Color(0.98, 0.96, 0.91)     # whitewash, a touch warm
+	floor_material = StandardMaterial3D.new()
+	floor_material.albedo_color = Color(0.78, 0.5, 0.36) # terracotta
+	floor_material.roughness = 0.85
+
+
+## The bottom 1.2 m of every wall painted mint green, with a thin sunny-yellow stripe on top.
+## One box per wall run, 1 cm proud of the wall so it covers it; all of them in two MultiMeshes (2 draws).
+const PAINT_HEIGHT := 1.2
+const STRIPE_HEIGHT := 0.07
+func _add_paint() -> void:
+	var bands: Array[Transform3D] = []
+	var stripes: Array[Transform3D] = []
+	for y in rows.size():
+		var x := 0
+		while x < rows[y].length():
+			if rows[y][x] != "#":
+				x += 1
+				continue
+			var start := x
+			while x < rows[y].length() and rows[y][x] == "#":
+				x += 1
+			var run := x - start
+			var middle := centre(start + run / 2.0 - 0.5, y, 0)
+			var width := Vector3(run * CELL + 0.02, 1, CELL + 0.02)     # a unit box stretched to the run
+			bands.append(Transform3D(Basis.from_scale(width * Vector3(1, PAINT_HEIGHT, 1)),
+				middle + Vector3(0, PAINT_HEIGHT / 2, 0)))
+			stripes.append(Transform3D(Basis.from_scale(width * Vector3(1.001, STRIPE_HEIGHT, 1.001)),
+				middle + Vector3(0, PAINT_HEIGHT + STRIPE_HEIGHT / 2, 0)))
+	_paint_layer(bands, Color(0.58, 0.87, 0.72))     # mint
+	_paint_layer(stripes, Color(1.0, 0.82, 0.25))    # sunny yellow
+
+
+func _paint_layer(boxes: Array[Transform3D], colour: Color) -> void:
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = colour
+	paint.roughness = 0.6                            # gloss paint: catches the lamp light a little
+	var mesh := BoxMesh.new()
+	mesh.material = paint
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = mesh
+	many.instance_count = boxes.size()
+	for i in boxes.size():
+		many.set_instance_transform(i, boxes[i])
+	var drawn := MultiMeshInstance3D.new()
+	drawn.name = "Paint"                             # tests tell it apart from the flowers by this name
+	drawn.multimesh = many
+	add_child(drawn, true)                           # true: the second one becomes "Paint2"
 
 
 func _box(size: Vector3, at: Vector3, material: Material = concrete) -> void:
@@ -181,9 +240,9 @@ func _add_lamps_and_start() -> void:
 func _lamp(x: int, y: int, flickers: bool) -> void:
 	var light := OmniLight3D.new()
 	light.position = centre(x, y, HEIGHT - 0.3)
-	light.light_color = Color(1.0, 0.88, 0.7) if peaceful else Color(0.75, 0.85, 1.0)   # warm, or cold tube light
-	light.omni_range = 8.0
-	light.light_energy = 0.7
+	light.light_color = Color(1.0, 0.93, 0.82) if peaceful else Color(0.75, 0.85, 1.0)   # warm, or cold tube light
+	light.omni_range = 10.0 if peaceful else 8.0
+	light.light_energy = 1.4 if peaceful else 0.7    # peace: bright, friendly rooms
 	add_child(light)
 	var tube := MeshInstance3D.new()               # the tube itself, glowing
 	tube.mesh = BoxMesh.new()

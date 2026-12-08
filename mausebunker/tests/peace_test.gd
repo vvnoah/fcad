@@ -32,7 +32,10 @@ func _process(_delta: float) -> bool:
 		check(main.health.sick == 0.0, "not sick")
 		check(birds().birds.size() == 4, "four birds in the garden")
 		check(main.monsters.is_empty(), "no monster in peace")
-		var flowers := main.get_children().filter(func(n): return n is MultiMeshInstance3D)
+		var paint := main.get_children().filter(func(n): return n is MultiMeshInstance3D and n.name.begins_with("Paint"))
+		check(paint.size() == 2 and paint[0].multimesh.instance_count > 100,
+			"the walls are painted: a mint band and a yellow stripe (" + str(paint[0].multimesh.instance_count) + " pieces)")
+		var flowers := main.get_children().filter(func(n): return n is MultiMeshInstance3D and not n.name.begins_with("Paint"))
 		check(flowers.size() == 2 and flowers[0].multimesh.instance_count > 100,
 			"flowers on stems (" + str(flowers[0].multimesh.instance_count) + ")")
 		# walk west across the courtyard: the grass mustn't trip you, the hedge must stop you

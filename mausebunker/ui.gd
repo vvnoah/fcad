@@ -31,7 +31,7 @@ static func use_style(is_peaceful: bool) -> void:
 	peaceful = is_peaceful
 	var theme := ThemeDB.get_default_theme()
 	theme.set_color("font_color", "Label", ink())
-	theme.set_color("font_outline_color", "Label", Color(0, 0, 0, 0.6))
+	theme.set_color("font_outline_color", "Label", Color(0.3, 0.2, 0.1, 0.9) if peaceful else Color(0, 0, 0, 0.6))   # peace: readable on white walls
 	theme.set_constant("outline_size", "Label", 5)          # readable on bright sky and dark walls alike
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var box := StyleBoxFlat.new()

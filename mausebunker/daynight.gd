@@ -54,9 +54,10 @@ func _apply() -> void:
 	env.fog_density = lerp(0.06, 0.02, day)
 	if peaceful:   # day: warm and bright, a thin haze. Night: soft blue moonlight, calm, not black.
 		sun.light_color = Color(1.0, 0.93, 0.8)
-		env.ambient_light_color = Color(0.1, 0.11, 0.17).lerp(Color(0.42, 0.4, 0.36), day)
-		env.fog_light_color = Color(0.05, 0.06, 0.1).lerp(Color(0.75, 0.8, 0.85), day)
-		env.fog_density = lerp(0.02, 0.008, day)
+		# Indoors the sun doesn't reach: the warm ambient light is what makes the corridors bright.
+		env.ambient_light_color = Color(0.14, 0.15, 0.22).lerp(Color(0.82, 0.79, 0.72), day)
+		env.fog_light_color = Color(0.05, 0.06, 0.1).lerp(Color(0.98, 0.9, 0.76), day)   # a golden haze, not grey
+		env.fog_density = lerp(0.015, 0.004, day)
 
 
 func part_of_day() -> String:

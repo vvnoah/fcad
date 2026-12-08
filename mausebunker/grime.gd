@@ -49,12 +49,24 @@ func _concrete() -> void:
 	ramp.set_color(1, Color(1.15, 1.13, 1.1))    # a bit over 1: lighter than the base grey
 	tex.color_ramp = ramp
 	var c: StandardMaterial3D = main.concrete    # the one material every box already uses
-	c.albedo_texture = tex
+	if not main.peaceful:                        # peace: whitewashed walls are smooth; only the floor keeps grain
+		c.albedo_texture = tex
 	# Triplanar = project the texture from the side, the top and the front, in world space:
 	# long walls and short walls get the same grain, nothing stretched, without any UV work.
 	c.uv1_triplanar = true
 	c.uv1_world_triplanar = true
 	c.uv1_scale = Vector3(0.35, 0.35, 0.35)      # one repeat ≈ 3 m
+	var f: StandardMaterial3D = main.floor_material   # peace: its own terracotta floor, same grain
+	if f != c:
+		var calm := tex.duplicate() as NoiseTexture2D  # the same grain, much softer: worn tiles, not marble
+		var soft := Gradient.new()
+		soft.set_color(0, Color(0.88, 0.88, 0.88))
+		soft.set_color(1, Color(1.06, 1.06, 1.06))
+		calm.color_ramp = soft
+		f.albedo_texture = calm
+		f.uv1_triplanar = true
+		f.uv1_world_triplanar = true
+		f.uv1_scale = c.uv1_scale
 
 
 # --- 2. Water streaks: dark drips running down from the ceiling ----------------------------------
